@@ -43,6 +43,13 @@ function ukMidnight(y, mo, d) {
   return t - h * 3600000;
 }
 const BF_SIX_START = ukMidnight(2027, 1, 4);   // Monday 4 January 2027
+/* Free December (2026): the offer is on the normal /join checkout, so there is no tag to look
+   for. Anyone who pays between these two times gets the same free weeks as Black Friday, with
+   their six weeks starting on BF_SIX_START. Window = when the offer went live (Wed 9 Dec) to the
+   end of the last sign-up day (Fri 18 Dec). Added 10 Dec 2026 at Ash's request.
+   NEXT YEAR: change or remove these. */
+const FREE_DEC_FROM = ukMidnight(2026, 12, 9);
+const FREE_DEC_TO = ukMidnight(2026, 12, 19);   // exclusive: midnight at the end of Fri 18 Dec
 function sixStartFrom(data, query) {
   const raw = String((data && (data.sixStart || data.six_start || data.six)) || (query && (query.six || query.sixStart)) || '').trim();
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
@@ -147,7 +154,7 @@ async function addToTracker(event) {
       return resp(200, { ok: true, skipped: 'duplicate', name });
     }
 
-    // Black Friday payers: the day their six weeks begin. Null for everyone else.
+    // Black Friday and Free December payers: the day their six weeks begin. Null for everyone else.
     const sixStart = await sixStartFor(data, event.queryStringParameters, email);
     if (sixStart) console.log('FREE WEEKS: ' + name + ' starts their six weeks on ' + new Date(sixStart).toISOString().slice(0, 10));
 
@@ -215,9 +222,10 @@ function resp(status, body) {
 /* The day this payer's six weeks begin, or null for the day of their first session.
    If GHL can't be reached it tries once more, then gives up and says so in the log: they are
    still added to the tracker, and a coach can type the date on their card. */
-async function sixStartFor(data, query, email, lookup = findContact) {
+async function sixStartFor(data, query, email, lookup = findContact, now = Date.now()) {
   const sent = sixStartFrom(data, query);
   if (sent) return sent;
+  if (now >= FREE_DEC_FROM && now < FREE_DEC_TO) return BF_SIX_START;   // Free December payer
   if (!email) return null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -233,3 +241,5 @@ async function sixStartFor(data, query, email, lookup = findContact) {
 exports.sixStartFrom = sixStartFrom;
 exports.sixStartFor = sixStartFor;
 exports.BF_SIX_START = BF_SIX_START;
+exports.FREE_DEC_FROM = FREE_DEC_FROM;
+exports.FREE_DEC_TO = FREE_DEC_TO;

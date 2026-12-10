@@ -9,7 +9,7 @@
 const assert = require("assert");
 const { boot, daysFromToday, dateInput } = require("./lib/env.cjs");
 const tick = require("../netlify/functions/challenge-tick.js");
-const { sixStartFrom, sixStartFor, BF_SIX_START } = require("../netlify/functions/new-challenger.js");
+const { sixStartFrom, sixStartFor, BF_SIX_START, FREE_DEC_FROM, FREE_DEC_TO } = require("../netlify/functions/new-challenger.js");
 
 const fmt = (ts) => new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const challenger = (id, name, day, extra) => Object.assign({
@@ -206,19 +206,30 @@ const challenger = (id, name, day, extra) => Object.assign({
 /* ---------- Black Friday payers are known by their GHL tag ---------- */
 (async () => {
   const JAN4 = Date.UTC(2027, 0, 4);
+  const NOV = Date.UTC(2026, 10, 20, 12);
   assert.strictEqual(BF_SIX_START, JAN4);
   const tagged = async () => ({ tags: ["6wc signed up", "Black Friday "] });
   const plain = async () => ({ tags: ["6wc signed up", "email list"] });
   const nobody = async () => null;
-  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", tagged), JAN4, "tagged black friday: six weeks start 4 January");
-  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain), null, "a normal payer starts at their first session");
-  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", nobody), null, "not found in GHL: a normal start");
-  assert.strictEqual(await sixStartFor({}, {}, "", tagged), null, "no email, nothing to look up");
-  assert.strictEqual(await sixStartFor({ sixStart: "2027-02-01" }, {}, "a@b.c", plain), Date.UTC(2027, 1, 1), "a date the workflow sends wins");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", tagged, NOV), JAN4, "tagged black friday: six weeks start 4 January");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain, NOV), null, "a normal payer starts at their first session");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", nobody, NOV), null, "not found in GHL: a normal start");
+  assert.strictEqual(await sixStartFor({}, {}, "", tagged, NOV), null, "no email, nothing to look up");
+  assert.strictEqual(await sixStartFor({ sixStart: "2027-02-01" }, {}, "a@b.c", plain, NOV), Date.UTC(2027, 1, 1), "a date the workflow sends wins");
   let calls = 0;
   const flaky = async () => { calls++; if (calls === 1) throw new Error("GHL down"); return { tags: ["black friday"] }; };
-  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", flaky), JAN4, "GHL failing once is tried again");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", flaky, NOV), JAN4, "GHL failing once is tried again");
   const down = async () => { throw new Error("GHL down"); };
-  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", down), null, "GHL down twice: they are still added, with a normal start");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", down, NOV), null, "GHL down twice: they are still added, with a normal start");
+
+  /* Free December payers are known by when they pay (normal checkout, no tag) */
+  const DEC10 = Date.UTC(2026, 11, 10, 12), DEC18_LATE = Date.UTC(2026, 11, 18, 23, 30), DEC19 = Date.UTC(2026, 11, 19, 0, 30);
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain, DEC10), JAN4, "paid on 10 Dec: six weeks start 4 January");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain, DEC18_LATE), JAN4, "paid late on Fri 18 Dec: still in");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain, DEC19), null, "paid on Sat 19 Dec: a normal start");
+  assert.strictEqual(await sixStartFor({}, {}, "a@b.c", plain, Date.UTC(2026, 11, 8, 12)), null, "paid before the offer went live: a normal start");
+  assert.strictEqual(await sixStartFor({}, {}, "", nobody, DEC10), JAN4, "no GHL lookup needed in December");
+  assert.strictEqual(await sixStartFor({ sixStart: "2027-02-01" }, {}, "a@b.c", plain, DEC10), Date.UTC(2027, 1, 1), "a date the workflow sends still wins");
+  assert.ok(FREE_DEC_FROM < FREE_DEC_TO);
   console.log("free-weeks: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

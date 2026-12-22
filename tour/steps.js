@@ -24,6 +24,8 @@
     if(fill) fill(f);
     renderShifts();
   };
+  const cards = () => { retCardsOpen = true; ret(); renderRetentionToday(); document.querySelectorAll('#retTodayList .action').forEach(e=>e.classList.add('open')); };
+  const sam = () => { board(); ciOpen('c4'); };
   const profile = (name, panel) => () => { ret('ret-attendance'); taMenu = !!panel; taPanel = panel && panel!=='menu' ? panel : null; taResult = null; openTaProfile(tuMembers().find(t=>t.name===name).id, true); };
   const risk = () => { ret('ret-attendance'); setTaView('risk'); };
   const riskRow = n => text('#taTable tbody tr', n);
@@ -58,7 +60,7 @@
     { h:'Your checklist is waiting', p:'If you’re coaching today, this is here. The tracker reads the timetable on GoTeamUp, so it knows it’s your shift.', go:()=>{ goHome(); renderShiftHome(); }, at:'#homeShift .sh-job' },
     { h:'Red means late', p:'If a checklist isn’t in 24 hours after the last session, this box goes red and Ash can see it’s missing.', go:()=>{ goHome(); shHome.mine.forEach(s=>{ s.late = true; }); renderShiftHome(); shHome.mine.forEach(s=>{ s.late = false; }); }, at:'#homeShift .sh-job' },
     { h:'Every Monday: the At Risk members', p:'Members who’ve gone quiet. We check in with them by the end of Tuesday. It goes red on Wednesday.', go:goHome, at:text('#homeShift .sh-job','at risk') },
-    { h:'Overdue jobs', p:'These should already be done, so do them first. Tap one and it takes you there.', go:goHome, at:'#homeUrgent' },
+    { h:'Your jobs, then everyone else’s', p:'Yours come first, with the latest at the top. Each one says what to do, who it’s for and how late it is. Tap one to open it.', go:goHome, at:'#homeUrgent' },
     { h:'What did the last shift say?', p:'Tap here to read everyone’s shift notes before you start.', go:goHome, at:'.sh-homelink[onclick*="shiftNotes"]' },
   ]},
 
@@ -86,7 +88,7 @@
 
   { name:'Someone new joins', line:'From paying us, to their first session.', steps:[
     { k:'flow', h:'Someone buys the 6 Week Challenge', n:[['client','Pays on our website.'],['ghl','Takes the payment and tells the tracker.'],['tracker','Adds them to our Challengers list.'],['trainerize','They get their app login.'],['teamup','They get an account, so they can book in.']] },
-    { h:'This is Today’s moves', p:'Every job for today, for everyone on their 6 weeks. Work down it until it’s empty.', go:today, at:'#todayList' },
+    { h:'This is Today’s moves', p:'One list for everyone on their 6 weeks. Late jobs come first. Work down it until it’s empty.', go:today, at:'#todayList' },
     { h:'Job one: the Intro', p:'Nina’s just joined. Tap her card to see everything she needs.', go:()=>openCard('c1','intro'), at:'#act-c1-intro' },
     { h:'Tick each thing as you do it', p:'GoTeamUp, Trainerize, InBody, and her welcome pack. Someone else can carry on where you stopped.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .checklist, #act-c1-intro .detail' },
     { h:'Then press Done', p:'Press it once she’s been to her intro. It starts her emails and puts her guides on Trainerize, so don’t press it early.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .mark-btns' },
@@ -96,19 +98,19 @@
   ]},
 
   { name:'Looking after the 6 weeks', line:'One proper check-in, every week, for every person.', steps:[
-    { h:'The morning after their first session', p:'Send a text about something they did well. The first session is the hardest one.', go:()=>openCard('c3','d1_text'), at:'#act-c3-d1_text' },
-    { h:'Done, or Missed', p:'Done means you did it. Missed means it didn’t happen. Be honest, so we can all see what’s true.', go:()=>openCard('c3','d1_text'), at:'#act-c3-d1_text .mark-btns' },
+    { h:'The morning after their first session', p:'Send a text about something they did well. The first session is the hardest one.', go:today, at:'#act-c3-d1_text' },
+    { h:'Done, or Couldn’t reach them', p:'Done means you did it. The other one means you tried and got nowhere. Be honest, so we can all see what’s true.', go:today, at:'#act-c3-d1_text .mark-btns' },
     { h:'The check-in board', p:'One column for each week. One card for each person. They move along when you’ve checked in.', go:board, at:'#ciBoard' },
     { h:'Each card tells you how it’s going', p:'It says when the check-in is due. Red means it’s late, so start with those.', go:board, at:'[data-id="c6"]' },
-    { h:'Open the card before you message', p:'Everything you need to know about Sam’s week is in here.', go:()=>{ board(); ciOpen('c4'); }, at:'#ciDrawer .cb' },
-    { h:'First, the numbers', p:'Sessions from GoTeamUp. Food and app from Trainerize. Green is good. Red needs a chat.', go:()=>{ board(); ciOpen('c4'); }, at:'#ciDrawer .cb-tiles' },
-    { h:'Then, what the coaches said', p:'This came from Grace’s checklist. This is why we fill it in.', go:()=>{ board(); ciOpen('c4'); }, at:'#ciDrawer .cb-notes, #ciDrawer .cb-note-meta' },
-    { h:'Then, a message to start you off', p:'Copy it, make it sound like you, and send it on Trainerize. A voice note is even better.', go:()=>{ board(); ciOpen('c4'); }, at:'#ciDrawer .cb-send' },
-    { h:'Sent it? Press Checked in', p:'The tracker doesn’t send messages for you. This just tells the team it’s done.', go:()=>{ board(); ciOpen('c4'); }, at:'#ciDrawer .ci-go' },
+    { h:'Open the card before you message', p:'It starts with what this check-in is for, and anything Sam needs asking about.', go:sam, at:'#ciDrawer .cb' },
+    { h:'A message to start you off', p:'Copy it, make it sound like you, and send it on Trainerize. A voice note is even better.', go:sam, at:'#ciDrawer .cb-send' },
+    { h:'Sent it? Press Done', p:'The tracker doesn’t send messages for you. This just tells the team it’s done.', go:sam, at:'#ciDrawer .ci-go' },
+    { h:'Want to know more? The numbers', p:'Sessions from GoTeamUp. Food and app from Trainerize. Green is good. Red needs a chat.', go:sam, at:'#ciDrawer .cb-tiles' },
+    { h:'And what the coaches said', p:'This came from Grace’s checklist. This is why we fill it in.', go:sam, at:'#ciDrawer .cb-notes, #ciDrawer .cb-note-meta' },
     { h:'No answer?', p:'Press “Couldn’t reach them”. Pressed the wrong thing? You can untick it.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','reach them') },
     { h:'The whole journey', p:'Today’s moves has a second page. It shows everyone and every job in one big table.', go:()=>{ today(); setTodayView('table'); }, at:'#todayTable' },
     { h:'The Playbook', p:'Not sure what to say, or why we do it? Every step is explained in here. New coaches, start with this.', go:()=>tab('onboarding','playbook'), at:'.pbx-hero' },
-    { k:'quiz', h:'You press “Checked in” on Sam’s card. Has Sam had a message?', a:'No. You send it on Trainerize first. Then you press Checked in.' },
+    { k:'quiz', h:'You press Done on Sam’s card. Has Sam had a message?', a:'No. You send it on Trainerize first. Then you press Done.' },
   ]},
 
   { name:'Staying, pausing or stopping', line:'Everyone on their 6 weeks, and what happens next.', steps:[
@@ -127,10 +129,10 @@
   ]},
 
   { name:'Looking after members', line:'They stayed. Now we keep them.', steps:[
-    { h:'Members have their own Today’s moves', p:'It’s shorter, but it works the same way. Work down it until it’s empty.', go:()=>ret(), at:'#retTodayList' },
-    { h:'Day one: a welcome card', p:'Their address is here, and something personal to write. The personal bit comes from your shift notes.', go:()=>{ ret(); document.querySelectorAll('#retTodayList .action').forEach(e=>e.classList.add('open')); }, at:text('#retTodayList .action','Ellie Example') },
-    { h:'Day 30 and day 60: a voice note from Gaz', p:'“How are you finding it?” Send it on Trainerize, then press Done.', go:()=>{ ret(); document.querySelectorAll('#retTodayList .action').forEach(e=>e.classList.add('open')); }, at:text('#retTodayList .action','Gus Goodman') },
-    { h:'One year: a card and a bottle of fizz', p:'The card message and the bottle label are written for you. Copy them, order it, send it.', go:()=>{ ret(); document.querySelectorAll('#retTodayList .action').forEach(e=>e.classList.add('open')); }, at:text('#retTodayList .action','Ann Iversary') },
+    { h:'Members have their own Today’s moves', p:'Voice notes first. Cards and gifts are tucked in one line lower down. Work down it until it’s empty.', go:()=>ret(), at:'#retTodayList' },
+    { h:'Day one: a welcome card', p:'Their address is here, and something personal to write. The personal bit comes from your shift notes.', go:cards, at:text('#retTodayList .action','Ellie Example') },
+    { h:'Day 30 and day 60: a voice note from Gaz', p:'“How are you finding it?” Send it on Trainerize, then press Done.', go:cards, at:text('#retTodayList .action','Gus Goodman') },
+    { h:'One year: a card and a bottle of fizz', p:'The card message and the bottle label are written for you. Copy them, order it, send it.', go:cards, at:text('#retTodayList .action','Ann Iversary') },
     { h:'The Members list', p:'Everyone who’s with us now. If they’re paused or leaving, it says so next to their name.', go:()=>ret('ret-members'), at:'#retMemberList' },
     { h:'Tap a name to see how they’re doing', p:'How often they come, week by week. Two sessions a week is good.', go:profile('Mia Member'), at:'#taProfileBg .modal, #taProfileBg > div' },
     { h:'The little notes icon', p:'You’ll see this next to people’s names. If it’s filled in, there’s something to read.', go:()=>ret('ret-members'), at:()=>{ const c = text('#retMemberList .mcard','Ruby Risk')(); return c && c.querySelector('.notes-btn'); } },
@@ -157,7 +159,7 @@
     { k:'flow', h:'How a catch-up gets booked', n:[['ghl','Emails members once a month: “Fancy a catch-up?”'],['client','Taps the link. Picks Dan in the gym, or Ash on Zoom. Says what it’s about.'],['tracker','It lands on the Catch-ups calendar.'],['slack','It’s posted in the coaches’ chat.'],['ghl','Emails them to say they’re booked in.']] },
     { h:'It lands here', p:'Dan in the gym on one side. Ash on Zoom on the other.', go:()=>ret('ret-catchups'), at:'#cuCal' },
     { h:'Tap a booking to see what it’s about', p:'Read it before you sit down with them.', go:()=>{ ret('ret-catchups'); cuOpen('booking','b1'); }, at:'#cuModalBg .modal, #cuModalBg > div' },
-    { h:'It’s on Today’s moves as well', p:'New bookings, and anyone coming in today. Press “Got it” when you’ve seen it, and Done when you’ve had the chat.', go:()=>ret(), at:'#retTodayList .cu-act' },
+    { h:'It’s on Today’s moves as well', p:'New bookings, and anyone coming in today. Press “Got it” when you’ve seen it, and Done when you’ve had the chat.', go:()=>ret(), at:'#retTodayList [data-kind="booking"], #retTodayList [data-kind="catchup"]' },
     { h:'Busy at that time? Block it', p:'Tap a free time and say why. Members can’t book it then. Tap it again to free it up.', go:()=>ret('ret-catchups'), at:'.cu-cell.blocked' },
     { h:'If you cancel one, tell them', p:'The tracker won’t email them. Message them yourself first, then cancel it here.', go:()=>{ ret('ret-catchups'); cuOpen('booking','b1'); }, at:text('#cuModalBg button','Cancel booking') },
     { h:'Want to send someone the link?', p:'Copy it here. They can book themselves in.', go:()=>ret('ret-catchups'), at:'#view-ret-catchups .sec-head button' },

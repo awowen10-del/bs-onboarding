@@ -32,11 +32,11 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
   assert.ok(hasStartTask(app), "the start-the-clock task is on Today's moves");
   assert.ok(today.includes("Waiting on a first session"), "…under its own group heading");
   assert.ok(today.includes("Sophie Webhook"), "…naming the challenger");
-  assert.ok(/Confirm their first session to start their 42 days/.test(today),
+  assert.ok(/Confirm their first session\./.test(today),
     "…and saying what the coach has to do");
 
   // it carries the action itself — the whole point is not having to go to the Challengers tab
-  assert.ok(/First session attended — start clock/.test(today), "the start control is on the task");
+  assert.ok(/They came, start their 6 weeks/.test(today), "the start control is on the task");
   assert.ok(/startClock\('c1'\)/.test(today), "…wired to the real start handler");
   assert.ok(/setBookedDate\('c1'/.test(today), "…and the booked-date field comes with it");
   assert.ok(today.includes("Booked " ), "the booked date shows on the row");
@@ -52,9 +52,10 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
     .exec(today)[0];
   assert.ok(!/toggleDone\('c1'/.test(task), "no Done button — only the clock resolves this");
   assert.ok(!/markMissed\('c1'/.test(task), "and no Missed button either");
-  assert.ok(/class="action awaiting"/.test(task), "…and it renders in the quiet style");
+  assert.ok(/They came, start their 6 weeks/.test(task), "…the button says what it does");
 
-  assert.strictEqual(app.el("todayCount").textContent, "1", "it counts on the tab badge");
+  assert.strictEqual(app.el("todayCount").textContent, "0", "their session is still to come, so it isn't a job for today");
+  assert.strictEqual(boot({ members: [introDone()] }).el("todayCount").textContent, "1", "no date yet is");
 }
 
 /* ---------- 2: no double-show — the intro card is gone once its admin is done ---------- */
@@ -164,14 +165,9 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
   const today = app.html("todayList");
   assert.ok(hasStartTask(app), "the waiting challenger has her task");
   assert.ok(today.includes("Katie Leicester"), "…and the live challenger still has her touchpoints");
-  // The waiting group sits between the intro lane and the check-ins: below the intros, which
-  // are what create the people in it, and above the six weeks, which is the long section.
-  assert.ok(today.indexOf("Intro sessions to run") < today.indexOf("Waiting on a first session"),
-    "the waiting group sits under the intro sessions");
-  assert.ok(today.indexOf("Waiting on a first session") < today.indexOf('class="week-tabs"'),
-    "…and above the check-ins, where it is easy to find");
-  // the badge counts both kinds
-  assert.ok(Number(app.el("todayCount").textContent) >= 2, "both are counted");
+  // it comes last: her session is tomorrow, so there is nothing to do about it today
+  assert.ok(today.indexOf(">Late<") < today.indexOf("Waiting on a first session"));
+  assert.strictEqual(app.el("todayCount").textContent, "1", "…and only the late one is counted");
 }
 
 /* ---------- 10: the Challengers tab points at whichever card is actually showing ---------- */

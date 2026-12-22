@@ -68,12 +68,12 @@ async function cloudTests() {
   assert.ok(cards.includes("Paid for a membership through the link"), "Annie's card says so");
   assert.ok(cards.includes(fmt(monthAfter(end))), "…with the date to move the next payment to: a month after the end");
   assert.strictEqual((cards.match(/Paid for a membership through the link/g) || []).length, 1, "and only Annie's");
-  assert.ok(app.html("todayList").includes("Move a membership payment"), "it's on Today's moves");
+  assert.ok(app.html("todayList").includes("Paid through the memberships link"), "it's on Today's moves");
 
   app.ctx.paymentMoved("a");
   assert.strictEqual(app.find("a").paymentMoved, true);
   assert.strictEqual(app.find("a").outcome, "stayed", "paying means they stayed on");
-  assert.ok(!app.html("todayList").includes("Move a membership payment"), "the task clears");
+  assert.ok(!app.html("todayList").includes("Paid through the memberships link"), "the task clears");
   assert.ok(!app.html("memberList").includes("Paid for a membership through the link"));
   assert.strictEqual(app.retention().length, 1, "they're on the members tracker");
   assert.strictEqual(app.retention()[0].joined, end, "…from the day their challenge ends");

@@ -99,7 +99,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     assert.strictEqual(app.ctx.birthdayMilestone(app.findMember("r")), age, age + " is a milestone");
     assert.ok(tabRow(app, "Milestone Mo").includes("🎉 Turning " + age), "…flagged on the tab");
     assert.ok(/\bmilestone\b/.test(classesOf(tabRow(app, "Milestone Mo"))), "…with the accent");
-    assert.ok(taskFor(app, "Milestone Mo").includes("🎉 Turning " + age), "…and on the task");
+    assert.ok(taskFor(app, "Milestone Mo").includes("Turning " + age), "…and on the task");
   }
   const plain = boot({ retention: [member("r", "Ordinary Olive", at(4, 51))] });
   assert.ok(!/🎉/.test(tabRow(plain, "Ordinary Olive")), "51 is an ordinary birthday");
@@ -219,8 +219,8 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     ["Tess Today", "Milo Midweek", "Edge Eddie"], "soonest first");
 
   // when, in words, and the four steps
-  assert.strictEqual(/class="day">([^<]*)/.exec(taskFor(app, "Tess Today"))[1], "today");
-  assert.strictEqual(/class="day">([^<]*)/.exec(taskFor(app, "Milo Midweek"))[1], "in 3 days");
+  assert.strictEqual(/class="job-when">([^<]*)/.exec(taskFor(app, "Tess Today"))[1], "Today");
+  assert.strictEqual(/class="job-when">([^<]*)/.exec(taskFor(app, "Milo Midweek"))[1], "In 3 days");
   for (const step of [...app.ctx.__t.BIRTHDAY_STEPS]) {
     assert.ok(taskFor(app, "Milo Midweek").includes(step), "the card lists “" + step + "”");
   }
@@ -311,9 +311,9 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     member("n", "New Nadia", at(3, 30), { joined: daysFromToday(0), completed: [], missed: [] }),
   ] });
   const h = app.html("retTodayList");
-  assert.ok(h.includes("Welcome card"), "the member journey still surfaces its touchpoints");
+  assert.ok(h.includes("act-n-welcome_card"), "the member journey still surfaces its touchpoints");
   assert.ok(h.includes("Birthdays this week"), "…alongside the birthday group");
-  assert.ok(h.indexOf("Birthdays this week") < h.indexOf("Cards & gifts to send"),
+  assert.ok(h.indexOf("Birthdays this week") < h.indexOf("Cards and gifts to send"),
     "…with birthdays above the journey groups");
 
   // the badge counts both kinds of work

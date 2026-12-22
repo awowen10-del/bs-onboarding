@@ -56,11 +56,11 @@ const json = JSON.stringify;
   /* 3. "Checked in" and "Card and fizz sent" wait for the Undo time too */
   const card = { cards: { k1: { contactId: "k1", name: "Ann Iversary", email: "", address: [], date: ymd(0), card: "", label: "" }, k2: { contactId: "k2", name: "Tom Orrow", address: [], date: ymd(1) }, k3: { contactId: "k3", name: "Yes Terday", address: [], date: ymd(-1) } } };
   a = boot(cloud([], { "anniversary-cards": card })); await settle(60);
-  assert.ok(/>Today</.test(row(a, "act-ac-k1", "retTodayList")), "an anniversary today says Today");
-  assert.ok(/In 1 day \(/.test(row(a, "act-ac-k2", "retTodayList")) && /1 day ago/.test(row(a, "act-ac-k3", "retTodayList")));
+  assert.ok(/>Today</.test(row(a, "act-ac-k1", "retTodayList") || ""), "an anniversary today says Today");
+  assert.ok(/>Tomorrow</.test(row(a, "act-ac-k2", "retTodayList")) && />1 day late</.test(row(a, "act-ac-k3", "retTodayList")));
   const sent = () => a.cloud.table.get("anniversary-cards").cards.k1.sent;
   a.ctx.acMarkSent("k1"); assert.ok(/ held/.test(row(a, "act-ac-k1", "retTodayList"))); await settle(50); assert.ok(!sent(), "GHL isn't told yet");
-  a.ctx.undoHeld("ac|k1"); await settle(50); assert.ok(!sent() && /Card and fizz sent/.test(row(a, "act-ac-k1", "retTodayList")));
+  a.ctx.undoHeld("ac|k1"); await settle(50); assert.ok(!sent() && />Done<\/button>/.test(row(a, "act-ac-k1", "retTodayList")));
   a.ctx.acMarkSent("k1"); await a.release(); assert.equal(sent().by, "Dan"); assert.equal(row(a, "act-ac-k1", "retTodayList"), null);
   a.ctx.taMarkCheckedIn("g1"); await settle(50); assert.ok(!a.cloud.table.get("member-notes").g1);
   a.ctx.undoHeld("risk|g1"); await a.release(); assert.ok(!a.cloud.table.get("member-notes").g1);

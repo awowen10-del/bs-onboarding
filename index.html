@@ -348,63 +348,23 @@
      is the layout that shipped before this — no fallback needed. */
   body:has(#view-today.active) .wrap{max-width:1240px}
 
-  /* ---------- Today's moves BOARD ----------
-     The day's touchpoints, arranged. Nothing here decides what is due and nothing drags: the
-     cards are sorted into their place by the same journey logic that has always grouped them,
-     and the layout only decides where you read them.
-
-     Two blocks stacked, both full width: the intro sessions to run, and then the six weeks as
-     a FOLDER — a row of tabs with one week open under it.
-
-     It was seven side-by-side lanes, and the reason it is not any more is width. Seven columns
-     inside even a very wide page leave each card about 180px to hold a name, a touchpoint
-     title, a day, two buttons and a chevron, and a card that narrow does not wrap so much as
-     shred: a word or two per line, sometimes a letter. One week at a time is the trade — you
-     stop seeing all six at once, and in exchange the week you are working through is readable.
-     The tab row carries every week's count, so the five you cannot see still say so. */
-  .board{display:flex;flex-direction:column;gap:16px;margin-top:22px}
-  .board-col{min-width:0;background:var(--navy-2);border:1px solid var(--line);border-radius:14px;padding:12px 12px 4px}
-  .board-col-head{display:flex;align-items:center;gap:10px;margin:2px 2px 12px;padding-bottom:11px;
-    border-bottom:1px solid var(--line)}
-  .board-col-title{flex:1;min-width:0;font-size:12px;letter-spacing:.5px;text-transform:uppercase;
-    font-weight:800;color:var(--ink);line-height:1.4}
   /* the same count pill the stacked group headings carried, on the card tone rather than the
      recessed one, because here it sits ON the recess instead of on the page */
-  .board-col-head .gcount{flex-shrink:0;font-size:11px;font-weight:700;color:var(--ink-faint);
-    background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 9px;letter-spacing:0}
   /* ---------- The week folder ----------
      Six tabs and one open week. The tabs are a row that WRAPS rather than scrolls: six of them
      fit a laptop on one line and a phone on two, and a tab you have to swipe sideways to find
      is a tab nobody presses. The open tab joins the panel below it — same tone, no line between
      them — which is what makes the pair read as a folder rather than as a toolbar above a list. */
-  .weekfolder{min-width:0}
-  .week-tabs{display:flex;flex-wrap:wrap;gap:6px}
-  .week-tab{position:relative;display:inline-flex;align-items:center;gap:8px;font:inherit;
-    font-size:12.5px;font-weight:700;color:var(--ink-dim);background:var(--card);
-    border:1px solid var(--line);border-bottom-color:transparent;border-radius:11px 11px 0 0;
-    padding:10px 15px;margin-bottom:-1px;cursor:pointer;white-space:nowrap;
-    transition:color .15s ease,background .15s ease}
-  .week-tab:hover{color:var(--ink)}
-  .week-tab.on{color:var(--ink);background:var(--navy-2);border-color:var(--line);
-    border-bottom-color:var(--navy-2)}
   /* The count, and the one piece of colour on the row. Red is reserved for a week holding
      something overdue — the only thing on this screen worth pulling somebody out of the week
      they are working through. A week with nothing outstanding carries no count at all. */
-  .wk-count{font-size:11px;font-weight:800;line-height:1;color:var(--ink-faint);
-    background:var(--navy-2);border:1px solid var(--line);border-radius:20px;padding:3px 8px}
   /* :not(.late) matters. Without it this rule out-specifies the red one below — three classes
      against two — and paints the open tab's count white ON white, which is a count that is not
      there at all on exactly the week somebody is looking at. */
-  .week-tab.on .wk-count:not(.late){background:var(--card)}
-  .wk-count.late{color:var(--on-accent);background:var(--red);border-color:var(--red)}
-  .week-panel{min-width:0;background:var(--navy-2);border:1px solid var(--line);
-    border-radius:0 14px 14px 14px;padding:14px 14px 6px}
 
   /* An empty lane keeps its place and says so rather than collapsing, so the screen still
      reads the same shape on a quiet day. Dashed and faint on purpose — it is the absence of
      work, not a piece of it. */
-  .board-empty{margin-bottom:8px;padding:20px 12px;text-align:center;font-size:12.5px;
-    color:var(--ink-faint);border:1px dashed var(--line);border-radius:11px}
 
   /* ---------- The card ----------
      One full-width row: who it is and what the touchpoint is on the left, where it stands and
@@ -417,28 +377,20 @@
      The card carries no channel chip. Which channel a touchpoint is was being spelled out on
      every card to a team that already knows a postcard from a text; the coloured stripe down
      the left edge says it for anyone who wants it. */
-  .board .action{flex-wrap:wrap;align-items:center;gap:10px 14px;padding:13px 15px;margin-bottom:8px}
 
   /* display:contents dissolves the body's own box so its two halves become flex items of the
      card itself: the name block takes the line, and the detail drops to a row of its own at
      FULL card width rather than being sized to whatever is left beside the buttons. The body
      keeps its click handler — display:contents removes the box, not the element, so clicks on
      the name or the detail still bubble through it. */
-  .board .action .body{display:contents}
   /* flex:1 1 240px — it takes the line and gives way to the rail and the buttons rather than
      pushing them off it, and below 240px of its own it wraps them onto the next line instead
      of squeezing. min-width:0 and break-word between them mean a long unbroken name wraps
      inside the card rather than widening it: break-word, NOT anywhere, because anywhere is
      what turns a narrow card into one letter per line, which is the bug this layout fixes. */
-  .board .action .who{order:1;flex:1 1 240px;min-width:0;display:flex;flex-wrap:wrap;
-    align-items:baseline;gap:2px 10px;line-height:1.45;overflow-wrap:break-word}
-  .board .action .who .nm{flex-shrink:0}
 
   /* The top rail: where the touchpoint stands, and the chevron that opens it, in the card's
      right-hand end. */
-  .board .action .card-top{order:2;flex:0 0 auto;display:flex;align-items:center;gap:10px;
-    line-height:1}
-  .board .action .card-top .chev{margin:0}
 
   /* The status line: DAY 8 · then, only when it is late, a hairline and OVERDUE. One line
      answering one question — where this touchpoint stands — instead of a pill beside the title
@@ -447,8 +399,6 @@
      The two halves share a size, a weight and a case so the line reads as one thing; only the
      colour separates them, which is what makes the red mean something. The day sets the line's
      colour, so the hairline can take currentColor and stay in step with it. */
-  .board .action .card-status{display:flex;align-items:center;gap:8px;min-width:0;
-    color:var(--ink-faint)}
   .status-day{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
     line-height:1;white-space:nowrap}
   .status-sep{flex-shrink:0;width:1px;height:10px;background:currentColor;opacity:.4}
@@ -457,16 +407,10 @@
   .overdue-flag{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
     color:var(--red);line-height:1;white-space:nowrap}
 
-  .board .action .mark-btns{order:3;flex:0 0 auto;flex-direction:row;gap:8px}
-  .board .action .detail{order:4;flex-basis:100%;margin-top:2px;padding-top:12px;line-height:1.6}
   /* An expanded card is read top to bottom, so the blocks inside it get a little more air than
      they need in the row above: enough that the walkthrough link, the start-clock box, the
      checklist and its tools each read as their own section rather than one long column of
      boxes. */
-  .board .action .detail > .walk-link{margin-top:13px}
-  .board .action .detail > .startblock{margin-top:13px}
-  .board .action .detail > .checklist{margin-top:15px}
-  .board .action .detail > .checklist-progress{margin-top:12px}
 
   /* "Waiting on a first session" — the standing task between the intro and Day 0.
      The quietest row on Today by design: it is a waiting-for state, not work due today, so it
@@ -1446,6 +1390,45 @@
   .held-word{display:inline-flex;align-items:center;font-weight:700;font-size:14px;color:var(--green);white-space:nowrap;-webkit-user-select:none;user-select:none}
   .action .mark-btns:has(.held-word){flex-direction:row;align-items:center}
   .held-word::before{content:"✓";margin-right:6px}
+  /* one job, one row: what to do, who for and why, how late, who does it, the buttons */
+  .action.job{flex-wrap:wrap;gap:10px 14px;padding:12px 12px 12px 18px;margin-bottom:8px}
+  .action.job::before{background:var(--line)}
+  .action.job.late::before{background:var(--red)}
+  .action.job.held::before{background:var(--green)}
+  .action.job .body{display:contents}
+  .action.job > .ch{flex:0 0 116px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;padding:6px 10px;border-radius:8px;background:var(--navy-2);color:var(--ink)}
+  .action.job > .ch svg{width:16px;height:16px;flex:0 0 auto}
+  .action.job .who{flex:1 1 220px;min-width:0;gap:0 8px;cursor:pointer;overflow-wrap:break-word}
+  .action.job .who .nm{font-size:15.5px}
+  .action.job .who .ttl{flex:1 1 100%;font-size:14px;line-height:1.45;color:var(--ink-dim)}
+  .job-day{color:var(--ink-dim);white-space:nowrap}
+  .job-day::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 7px;vertical-align:middle}
+  .job-end{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;white-space:nowrap}
+  .job-when{font-size:13px;font-weight:600;color:var(--ink-dim)}
+  .job-who{font-size:13px;font-weight:650;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--ink);background:var(--card);min-width:64px;text-align:center}
+  .job-who.me{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .action.job .mark-btns{flex-direction:row;align-items:center;gap:6px}
+  .action.job .chev{appearance:none;background:none;border:0;padding:0}
+  .chev-gap{width:28px;flex:0 0 28px}
+  .action.job .detail{order:9;flex:1 1 100%;margin-top:4px;padding-top:14px}
+  .notes-btn span{font-size:12.5px;font-weight:600;margin-left:5px}
+  .notes-btn:has(span){display:inline-flex;align-items:center}
+  .job-fold{margin-top:34px}
+  .job-fold > summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+  .job-fold > summary::-webkit-details-marker{display:none}
+  .job-fold > summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--ink-dim);border-bottom:2px solid var(--ink-dim);transform:rotate(45deg) translate(-2px,-2px)}
+  .job-fold[open] > summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+  .job-fold .gcount{font-size:12.5px;font-weight:650;color:var(--ink-dim);background:var(--navy-2);border-radius:999px;padding:2px 9px}
+  .home-day{font-size:15px;font-weight:600;color:var(--ink-dim);margin-bottom:2px}
+  .home-date .is-late{color:var(--red)}
+  .home-more{appearance:none;font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .sh-job.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:10px}
+  .sh-job.quiet:hover{background:var(--card);border-color:var(--ink)}
+  .decision-early{margin-top:12px}
+  .decision-early summary{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:600;color:var(--ink-dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+  .decision-early summary::-webkit-details-marker{display:none}
+  .decision-early .decision{margin-top:2px}
+  .ci-again{margin:16px 0 26px}
   /* the home screen's overdue list */
   .urgent{display:flex;flex-direction:column;gap:8px}
   .urgent-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;appearance:none;font-family:inherit;
@@ -1511,9 +1494,8 @@
      old one.) The selectors that start with .view are there to outrank that block's padding,
      which would otherwise slide a row's words under its coloured edge. */
   @media (max-width:900px){
-    .view .action,.view .board .action{padding-left:20px}
+  .view .action{padding-left:20px}
     .action .chev{width:38px;height:38px}
-    .view .board-col-title{font-size:15px;letter-spacing:0}
   }
   @media (max-width:639px){
     .findbtn{font-size:0;gap:0;padding:10px 11px}
@@ -1858,16 +1840,12 @@
   .lbl-opt,.field-note{font-weight:500}
 
   /* ---------- words that used to be capitals ---------- */
-  .group-label,.board-col-title,.sec-head h2,.cb-step,.status-day,.overdue-flag,.overdue,.cg-label,.wm-h,
-  .seed-line .seed-label,.startblock .sb-label,.nut-grid label,.conv-lbl,.att-howto-head,.bday-now,.bday-today,
-  .bday-type,.bday-example-tag,.today-example-label,.cu-heads,.ta-sec h4,table.ta th,table.journey thead th,
-  .action .ch,.mcard .name .tag,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,
-  .pbx-when,.pbx-tag,.pbx-edit-toggle,.pb-reset,.pbx-chapter-num,.pbx-eyebrow{text-transform:none;letter-spacing:0}
+  .group-label,.sec-head h2,.cb-step,.status-day,.overdue-flag,.overdue,.cg-label,.wm-h,.seed-line .seed-label,.startblock .sb-label,.nut-grid label,.conv-lbl,.att-howto-head,.bday-now,.bday-today,.bday-type,.bday-example-tag,.today-example-label,.cu-heads,.ta-sec h4,table.ta th,table.journey thead th,.action .ch,.mcard .name .tag,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,.pbx-when,.pbx-tag,.pbx-edit-toggle,.pb-reset,.pbx-chapter-num,.pbx-eyebrow{text-transform:none;letter-spacing:0}
 
   /* ---------- section headings inside a screen ---------- */
   .group-label{margin:34px 0 12px;gap:10px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
   .group-label::after{display:none}
-  .group-label .gcount,.board-col-head .gcount{font-size:12.5px;font-weight:650;color:var(--ink-dim);background:var(--navy-2);
+  .group-label .gcount{font-size:12.5px;font-weight:650;color:var(--ink-dim);background:var(--navy-2);
     border:0;border-radius:999px;padding:1px 9px;min-width:24px;text-align:center}
   .sec-head{margin-bottom:10px}
   .sec-head h2{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;letter-spacing:.015em;
@@ -1890,11 +1868,7 @@
   .day-banner .bn-rest strong{font-weight:700;color:var(--ink)}
 
   /* ---------- a row of work ---------- */
-  .board{gap:14px;margin-top:26px}
-  .board-col{background:none;border:0;border-radius:0;padding:0}
-  .board-col-head{margin:0 0 12px;padding:0;border:0}
-  .board-col-title{flex:0 1 auto;font-size:16px;font-weight:700;letter-spacing:-.01em}
-  .action,.board .action{border-radius:12px;border-color:var(--line);border-left-width:1px;padding:13px 16px 13px 20px;
+  .action{border-radius:12px;border-color:var(--line);border-left-width:1px;padding:13px 16px 13px 20px;
     position:relative;transition:border-color .15s ease,box-shadow .15s ease}
   .action::before{content:"";position:absolute;left:7px;top:11px;bottom:11px;width:3px;border-radius:3px;
     background:var(--line)}
@@ -1924,19 +1898,10 @@
   .action .missed-btn{font-size:13px;padding:6px 12px;border-color:transparent}
   .action .missed-btn:hover{background:rgba(var(--red-rgb),.07);border-color:transparent}
   .action .detail{border-top:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--ink-dim)}
-  .board .action .detail{margin-top:4px;padding-top:14px}
   .cb-chip{font-size:12.5px;font-weight:600;background:var(--navy);border:0;padding:3px 10px 3px 8px}
   .cb svg,.cb-chip svg{stroke:var(--ink-dim)}
-  .board-empty{border-radius:12px;font-size:13.5px;padding:22px 12px;background:var(--card-2)}
 
   /* the six weeks: a row of tabs with the open week's cards under it, no grey box round them */
-  .week-tabs{gap:6px;border-bottom:1px solid var(--line);padding-bottom:0}
-  .week-tab,.week-tab.on{background:none;border:0;border-radius:0;margin:0 0 -1px;padding:10px 14px 12px;font-size:14px;
-    font-weight:600;border-bottom:2px solid transparent}
-  .week-tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
-  .wk-count{border:0;font-size:12px;font-weight:700;padding:2px 7px;min-width:20px;text-align:center}
-  .week-tab.on .wk-count:not(.late){background:var(--navy-2)}
-  .week-panel{background:none;border:0;border-radius:0;padding:14px 0 0}
 
   /* what is inside an opened row */
   .seed-line,.pbx-seed{background:var(--card-2);border:1px solid var(--line);border-left:3px solid var(--spark);border-radius:10px}
@@ -2240,13 +2205,6 @@
      with the board's other breakpoints, so it lands after the base rules it is overriding
      rather than in front of them. */
   @media (max-width:900px){
-    .board{gap:12px}
-    .board-col{padding:10px 10px 2px;border-radius:12px}
-    .board-col-title{font-size:11px;letter-spacing:.4px}
-    .week-panel{padding:11px 11px 3px;border-radius:0 12px 12px 12px}
-    .week-tab{padding:9px 12px;font-size:12px}
-    .board .action{padding:11px 12px;gap:9px 12px}
-    .board .action .mark-btns{gap:6px}
   }
 
   @media (max-width:640px){
@@ -2266,25 +2224,19 @@
     .action .body{flex-basis:calc(100% - 130px)}
     /* Nothing about the layout has to change on a phone — one week at full width is one week
        at full width — so this is the same screen with less air in it. */
-    .board{gap:12px;margin-top:18px}
     /* Six tabs across two rows rather than one row you have to swipe. flex:1 1 auto — an AUTO
        basis, not zero: from zero they would all claim the same line, be unable to shrink below
        "Week 1" and run off the side of it. A basis of 28% takes three to a row at any phone
        width and lets them grow to fill it, so the six land as two rows of three rather than
        five and a stranded one. */
-    .week-tab{flex:1 1 28%;justify-content:center;padding:9px 10px;font-size:12px;gap:6px}
-    .wk-count{padding:2px 6px}
-    /* On a phone the status line takes the top row of the card instead of sitting beside the
+        /* On a phone the status line takes the top row of the card instead of sitting beside the
        name. Beside it, "DAY 8 · OVERDUE" and a name leave too little between them: the notes
        icon gets bumped onto a line of its own, orphaned under the name. A row of its own costs
        one line and reads cleanly — and it is a row with something in it, which is the whole
        difference between this and the empty band that used to sit here. Still top-RIGHT: the
        row is justified to the end. */
-    .board .action .card-top{order:0;flex-basis:100%;justify-content:flex-end;margin-top:0}
     /* …and the two buttons take the bottom of the card, side by side and half each, which is a
        thumb-sized target where a pair of small buttons squeezed beside a name is not. */
-    .board .action .mark-btns{flex-basis:100%;margin-top:2px}
-    .board .action .mark-btns .btn{flex:1 1 0;text-align:center}
     /* the waiting row's control is a date field AND a full-sentence button, far wider than the
        130px column the rule above reserves, so on a phone it takes the next line to itself */
     .action.awaiting .body{flex-basis:100%}
@@ -2482,6 +2434,8 @@
      opens comes up from the bottom where the thumb is. Laptops never see this block. */
   /* laptops: check-ins fill the screen, a member is one line, buttons sit side by side */
   @media (min-width:1024px){
+    .action.job .mark-btns{min-width:222px}
+    .job-end .job-who{width:72px}
     .ci-col{min-height:calc(100vh - 210px)}
     .action > .mark-btns{flex-direction:row;align-items:center;gap:8px}
     #retMemberList .mcard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px;padding:14px 22px}
@@ -2490,11 +2444,11 @@
     #retMemberList .mcard > .controls{grid-column:2;grid-row:1;margin:0}
   }
   @media (max-width:1023px){
+    .action.job{column-gap:10px}
+    .action.job .who{flex-basis:110px}
     /* the bar above says who and the menu below says where, so the title row is only for home */
     body.has-who.in-tracker .mast-inner{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
     body.has-who.in-tracker header.mast{padding-top:10px;padding-bottom:0}
-    .board-col{padding:0;border-radius:0}
-    .week-panel{padding:14px 0 0;border-radius:0}
   }
   @media (max-width:1023px) and (max-height:480px){
     body{--dock:calc(48px + env(safe-area-inset-bottom))}
@@ -2534,26 +2488,29 @@
     .sh-job .go{margin-left:auto}
 
     /* a job card: name and arrow, what to do, then the buttons across the bottom */
-    .action,.board .action{padding:14px 14px 14px 20px;gap:8px 10px;border-radius:14px}
+  .action{padding:14px 14px 14px 20px;gap:8px 10px;border-radius:14px}
     .action .body{flex:1 1 100%;order:1}
     .action > .ch{order:0}
     .action > .chev{order:0;margin-left:auto}
-    .board .action > .ch{order:2}
-    .board .action .card-top{display:contents}
-    .board .action .who{order:0;flex:1 1 calc(100% - 60px);gap:2px 8px;align-items:center}
-    .board .action .chev{order:1;width:44px;height:44px;margin:-6px -8px -6px 0}
-    .board .action .card-status{order:2;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .board .action .detail{order:3;flex:1 1 100%}
-    .board .action .mark-btns{order:4}
     .action .who .nm{font-size:16.5px}
     .action .who .ttl{flex:1 1 100%;font-size:15px;line-height:1.45}
-    .action .mark-btns,.board .action .mark-btns{order:4;flex:1 1 100%;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .action .mark-btns{order:4;flex:1 1 100%;flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:4px}
     .action .mark-btns .btn,.action .await-actions .btn{flex:1 1 0;min-height:44px;font-size:15px;white-space:nowrap;justify-content:center;text-align:center}
     .action.awaiting .await-actions{order:4;display:flex;flex-wrap:wrap;gap:8px}
     .action.awaiting .await-date{flex:1 1 100%;width:100%;min-width:0;min-height:44px}
     .action.awaiting .await-actions .start-btn{flex:1 1 100%;white-space:normal}
 
     .action .who .day{border-radius:8px;padding:4px 9px;line-height:1.4}
+    .action.job{padding:14px 14px 14px 20px;gap:10px;margin-bottom:10px}
+    .action.job > .ch{order:0;flex:0 0 auto}
+    .action.job .job-end{order:0;margin-left:auto;gap:8px}
+    .action.job > .chev,.action.job > .chev-gap{display:none}
+    .action.job .who{order:2;flex:1 1 100%}
+    .action.job .who .nm{font-size:17px}
+    .action.job .who .ttl{font-size:15px}
+    .action.job .await-date{order:3;flex:1 1 100%;min-height:44px}
+    .action.job .mark-btns{order:4;gap:8px}
+    .action.job .detail{order:9}
     .day-banner .txt > strong{display:block}
     .day-banner .bn-rest{display:block;margin-top:6px}
     .group-label .gcount{white-space:normal;border-radius:8px}
@@ -2764,10 +2721,12 @@
        different questions, so the first thing we do is ask which one you came for rather
        than guess from last time. -->
   <section class="home" id="homeScreen">
-    <div class="home-date" id="homeDate"></div>
+    <div class="home-day" id="homeDate"></div>
+    <h1 class="home-date" id="homeLead"></h1>
     <div id="homeShift"></div>
     <div id="homeUrgent"></div>
     <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
+    <div id="homePractice"></div>
     <button type="button" class="tour-start" hidden onclick="startTour()"><span><b>How it all works</b><small>The team tutorial. Only you can see this</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>
   </section>
 
@@ -3203,7 +3162,7 @@ const MS_DAY = 86400000;
    missed lists, every doneMeta stamp and every wording override is keyed by them. Renaming a
    touchpoint must never mean losing a tick somebody made. */
 const JOURNEY = [
-  {day:-1, id:'intro', ch:'inperson', title:'Intro / Welcome experience', owner:'coach', phase:'intro',
+  {day:-1, id:'intro', ch:'inperson', act:'person', title:'Intro / Welcome experience', owner:'coach', phase:'intro',
    what:'Straight after the intro session, get them set up on the systems while it’s fresh — and put their welcome pack together.',
    /* ONE FLAT LIST, and the order of it is load-bearing. A challenger's ticks are stored as an
       array of booleans INDEXED BY POSITION (m.checks.intro), and a wording override is keyed
@@ -3232,18 +3191,18 @@ const JOURNEY = [
    ],
    welcomeMsg:true,
    walkthrough:'https://www.loom.com/share/084d5cdcb55e47198783d4d84803741c?sid=a5a966e2-f4c8-4666-9b38-4b54ffd3e61c'},
-  {day:1,  id:'d1_text', ch:'digital',  title:'Morning-after-first-session text', owner:'coach', phase:'journey',
+  {day:1,  id:'d1_text', ch:'digital', act:'text', row:'The morning after their first session', title:'Morning-after-first-session text', owner:'coach', phase:'journey',
    what:'The morning after their <b>first session</b>. Not generic — prove we noticed them. Mention something specific from the session, something they told us, or something they did well. The hardest session is the first one — make them feel seen after it.'},
-  {day:7,  id:'wk2', ch:'digital', title:'Week 2 check-in', owner:'coach', phase:'journey', win:true,
+  {day:7,  id:'wk2', ch:'digital', act:'voice', title:'Week 2 check-in', owner:'coach', phase:'journey', win:true,
    what:'Voice note (or text if better). Warm personal check-in, reference their effort/attendance, give a <b>named win</b>, set a focus for the week, and remind them they can ask for help before they struggle.'},
-  {day:14, id:'wk3', ch:'digital', title:'Week 3 check-in', owner:'coach', phase:'journey', win:true,
+  {day:14, id:'wk3', ch:'digital', act:'voice', title:'Week 3 check-in', owner:'coach', phase:'journey', win:true,
    what:'The midpoint. Gently frame the challenge as the start of a longer routine — don’t hard-sell membership. Still give a <b>named win</b>. End the voice note with the seed line below.',
    seed:'You’re starting to settle in now. This is the bit we want — not just a 6-week push, but getting you into a routine you can actually keep. Over the next couple of weeks we’ll help you figure out what that looks like after the challenge.'},
-  {day:21, id:'wk4', ch:'digital', title:'Week 4 check-in', owner:'coach', phase:'journey', win:true,
+  {day:21, id:'wk4', ch:'digital', act:'voice', title:'Week 4 check-in', owner:'coach', phase:'journey', win:true,
    what:'Voice note check-in. Warm, reference their effort, give a <b>named win</b>, set a focus, remind them help is there before they struggle.'},
-  {day:28, id:'wk5', ch:'digital', title:'Week 5 check-in', owner:'coach', phase:'journey', win:true,
+  {day:28, id:'wk5', ch:'digital', act:'voice', title:'Week 5 check-in', owner:'coach', phase:'journey', win:true,
    what:'Voice note check-in. Warm, reference their effort, give a <b>named win</b>, set a focus for the week.'},
-  {day:35, id:'wk6', ch:'digital', title:'Week 6 check-in', owner:'coach', phase:'journey', win:true,
+  {day:35, id:'wk6', ch:'digital', act:'voice', title:'Week 6 check-in', owner:'coach', phase:'journey', win:true,
    what:'The last check-in of the six weeks. Celebrate how far they’ve come, give a <b>named win</b>, and set up the where-next chat from a place of genuine care.'},
   /* NOTHING IS POSTED TO A HOUSE ANY MORE. There was a handwritten postcard at day 7
      ('d3_postcard') — the one physical touchpoint in the onboarding journey. We no longer post
@@ -3269,7 +3228,6 @@ const JOURNEY = [
      in JOURNEY — so no migration was needed. */
 ];
 
-const CH_LABEL = {physical:'Physical', digital:'Digital', inperson:'In person'};
 
 /* Trainerize welcome message — sent at the end of the intro (last checklist step).
    Kept as structured sections so it renders formatted, and copies as clean plain text. */
@@ -3603,23 +3561,6 @@ async function cuMark(id, field){
   catch(e){ alert("Couldn't save: "+e.message); return; }
   renderAll();
 }
-function cuTodayHtml(){
-  const { today, fresh } = cuTodayRows();
-  if(!today.length && !fresh.length) return '';
-  const line = b => `${esc(CU_LANES[b.who].label)}${b.note?'. Wants to talk about: '+esc(b.note):''}`;
-  let h = `<div class="group-label">Catch-ups<span class="gcount">${today.length+fresh.length}</span></div>`;
-  today.forEach(b=>{ h += `<div class="action cu-act">
-      <span class="ch cu">Today ${cuHour(b.time)}</span>
-      <div class="body" onclick="cuOpen('booking','${esc(b.id)}')"><div class="who"><span class="nm">${esc(b.name)}</span>
-        <span class="ttl">Catch-up today at ${cuHour(b.time)}</span><span class="day">${line(b)}</span></div></div>
-      <div class="mark-btns"><button class="btn sm primary mark" onclick="event.stopPropagation();cuMark('${esc(b.id)}','done')">Done</button></div></div>`; });
-  fresh.forEach(b=>{ h += `<div class="action cu-act">
-      <span class="ch cu">New booking</span>
-      <div class="body" onclick="cuOpen('booking','${esc(b.id)}')"><div class="who"><span class="nm">${esc(b.name)}</span>
-        <span class="ttl">${esc(b.name.split(' ')[0])} has booked in: ${esc(cuDayLabel(b.date))}, ${cuHour(b.time)}</span><span class="day">${line(b)}</span></div></div>
-      <div class="mark-btns"><button class="btn sm primary mark" onclick="event.stopPropagation();cuMark('${esc(b.id)}','seen')">Got it</button></div></div>`; });
-  return h;
-}
 async function cuCopyLink(btn){
   try{ await navigator.clipboard.writeText(CU_LINK); btn.textContent = 'Copied ✓'; setTimeout(()=>btn.textContent='Copy booking link',1600); }
   catch(e){ prompt('Copy this link:', CU_LINK); }
@@ -3712,7 +3653,7 @@ function cbAppTile(a){
     a.bodyStats ? 'Body stats: logged' : a.bodyStatsMissed ? 'Body stats: <b>due, not logged</b>' : ''].filter(Boolean).join('<br>');
   return cbTile(CB_ICON.app,'Last opened the app', big, sub, tone);
 }
-function cbDetailHtml(m, item){
+function cbDetailHtml(m, item, doneAgain){
   const b = cbBriefs[m.id];
   const first = esc(String(m.name).split(' ')[0]);
   const asked = cbAsked[m.id] && Date.now()-cbAsked[m.id] < 4*60000;
@@ -3736,28 +3677,30 @@ function cbDetailHtml(m, item){
   const send = (kind,label,hint,text) => text ? `<div class="cb-send">
         <div class="cb-send-head"><span><b>${label}</b><span class="cb-send-hint">${hint}</span></span><button class="btn sm" onclick="event.stopPropagation();cbCopy('${m.id}','${kind}',this)">Copy</button></div>
         <div class="cb-send-text">${esc(text)}</div></div>` : '';
+  const pts = (b.points||[]).length, step = (n,t)=>`<div class="cb-step"><span class="cb-num">${n}</span>${t}</div>`;
   return `<div class="cb" onclick="event.stopPropagation()">
+      ${pts ? `${step(1,'What to bring up')}
+      <ol class="cb-points">${b.points.map(p=>`<li>${esc(p.replace(/^named win:\s*/i,'Win: '))}</li>`).join('')}</ol>` : ''}
+
+      ${step(pts?2:1,'Send one of these on Trainerize')}
+      ${send('voice','Voice note', item && item.seed ? 'Say it your way, then finish with the line above' : 'Say it your way, don’t read it word for word', b.voice)}
+      ${send('message','Or a written message','Tweak it, then copy and send', b.message)}
+      ${doneAgain||''}
+
       <div class="cb-head">
         <div class="cb-head-txt"><span class="cb-title">${first}'s week at a glance</span>
           <span class="cb-at${stale?' cb-warn':''}">${esc(per)} · ${stale?'from':'updated'} ${esc(when.toLocaleString('en-GB',{weekday:'short',hour:'numeric',minute:'2-digit'}))}</span></div>
         ${weekToggle}${refresh}</div>
 
-      <div class="cb-step"><span class="cb-num">1</span>The numbers</div>
+      ${step(pts?3:2,'The numbers')}
       <div class="cb-tiles">${cbSessionsTile(sView, cur ? cur.days : 0)}${cbFoodTile(aView, cur ? cur.days : 0)}${cbAppTile(aView)}</div>
       <div class="cb-legend"><span class="cb-dot cb-good"></span>On track <span class="cb-dot cb-watch"></span>Worth a word <span class="cb-dot cb-flag"></span>Raise it</div>
       ${sessList}
 
-      <div class="cb-step"><span class="cb-num">2</span>${cur ? 'What the coaches have said this week' : 'What the coaches said last week'}</div>
+      ${step(pts?4:3, cur ? 'What the coaches have said this week' : 'What the coaches said last week')}
       ${notes ? `<ul class="cb-notes">${notes}</ul>` : `<p class="cb-empty">Nothing about ${first} in the coaches’ notes ${cur ? 'so far this week' : 'last week'}.</p>`}
-
       ${cur ? `<p class="cb-empty cb-lastnote">What to bring up and the message are written from last week.
-        <button type="button" class="cb-link" onclick="event.stopPropagation();cbSetWeek('last')">Back to last week</button></p>` : `
-      ${(b.points||[]).length ? `<div class="cb-step"><span class="cb-num">3</span>What to bring up</div>
-      <ol class="cb-points">${b.points.map(p=>`<li>${esc(p.replace(/^named win:\s*/i,'Win: '))}</li>`).join('')}</ol>` : ''}
-
-      <div class="cb-step"><span class="cb-num">${(b.points||[]).length?4:3}</span>Send one of these on Trainerize</div>
-      ${send('voice','Voice note', item && item.seed ? 'Say it your way, then finish with the line above' : 'Say it your way, don’t read it word for word', b.voice)}
-      ${send('message','Or a written message','Tweak it, then copy and send', b.message)}`}
+        <button type="button" class="cb-link" onclick="event.stopPropagation();cbSetWeek('last')">Back to last week</button></p>` : ''}
       ${(b.errors||[]).length?`<p class="cb-empty">Couldn’t read everything: ${esc(b.errors.join('; '))}</p>`:''}
     </div>`;
 }
@@ -4722,18 +4665,18 @@ function birthdayDaysAway(m){
    `which` picks the roster: 'retention' for a member, anything else for a challenger. A
    member's card is otherwise identical, and identical on purpose — a birthday is a birthday
    whichever list somebody is on, and the four steps are the same four steps. */
+function birthdayDetailHtml(x, age, isExample){
+  // the four steps, as the checklist a touchpoint uses. Not tickable: Done is the one thing that finishes this
+  return (age ? `Their <b>${ordinal(age)}</b>. This is one to go above and beyond for — the card, the bar and the balloons are the floor, not the plan.`
+              : `Get it ready before the day so it is waiting for them when they walk in.`)
+    + `<div class="checklist">` + BIRTHDAY_STEPS.map(t=>`<div class="ci"><span class="box" aria-hidden="true"></span><span>${esc(t)}</span></div>`).join('') + `</div>`
+    + (!isExample && x.personal ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '');
+}
 function birthdayTaskHtml(x, which, isExample){
   const nb = nextBirthday(x), days = birthdayDaysAway(x), age = birthdayMilestone(x);
   const when = new Date(nb.year, nb.m-1, nb.d);
   const dayName = when.toLocaleDateString('en-GB',{weekday:'long'});
   const near = days===0 ? 'today' : days===1 ? 'tomorrow' : `in ${days} days`;
-  // the four steps, rendered as the checklist a journey touchpoint uses so they read the
-  // same. Deliberately not tickable: the one thing that resolves this task is Done, and a
-  // second, per-step state to keep would be a second answer to "has this been handled".
-  const steps = `<div class="checklist">` + BIRTHDAY_STEPS.map(t=>
-    `<div class="ci"><span class="box" aria-hidden="true"></span><span>${esc(t)}</span></div>`).join('')
-    + `</div>`;
-  const personal = (!isExample && x.personal) ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '';
   const done = isExample ? `toggleExampleActioned('${x.id}')`
             : `birthdayTick('${x.id}'${which==='retention'?",'retention'":''})`;
   return `<div class="action birthday${age?' milestone':''}${isExample?' example':heldCls(x.id,'birthday')}" id="act-${x.id}-birthday">
@@ -4745,11 +4688,7 @@ function birthdayTaskHtml(x, which, isExample){
         <span class="day">${near}</span>
         ${age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}
       </div>
-      <div class="detail">
-        ${age ? `Their <b>${ordinal(age)}</b>. This is one to go above and beyond for — the card, the
-          bar and the balloons are the floor, not the plan.`
-              : `Get it ready before the day so it is waiting for them when they walk in.`}
-        ${steps}${personal}
+      <div class="detail">${birthdayDetailHtml(x, age, isExample)}
       </div>
     </div>
     <span class="chev" onclick="toggleExpand('${x.id}','birthday')">▶</span>
@@ -4805,63 +4744,6 @@ function checklistGroupAt(item, i){
   return null;
 }
 
-/* ---- Which week of the six a touchpoint belongs to ----
-   Read off the day it FIRES, not off any challenger: DAY 0 IS THE FIRST DAY OF WEEK 1, so week
-   1 is days 0–6, week 2 is days 7–13, and so on to week 6 at days 35–41. The first session is a
-   day they trained and it counts — a week is seven days beginning with it.
-
-   This was ceil(day/7) once, which is the same sum with day 0 thrown away, making week 1 days
-   1–7. Every check-in falls exactly on a multiple of 7, so that one discarded day filed every
-   one of them under the week BEFORE the one it lands in: the day-35 check-in, which opens week
-   6, sat under Week 5. Derived rather than declared, so a touchpoint carries a
-   day and nothing else and the board still knows where to put it — and so the columns can
-   never drift out of step with the days, because there is only one set of numbers.
-
-   Deliberately it.day and not effectiveDay(): added time moves when a touchpoint is DUE for
-   one challenger, and the board's columns are the shape of the challenge, not of any one
-   person's copy of it. A card whose owner has extra days still appears in the week its
-   touchpoint belongs to; which day it is due, and whether it is overdue, is untouched.
-
-   Clamped at both ends so nothing can fall off the board: a touchpoint on a negative day reads
-   as week 1 and one on day 42 or later as week 6, rather than matching no column and quietly
-   vanishing. */
-const BOARD_WEEKS = [1,2,3,4,5,6];
-function journeyWeek(it){
-  if(!it || it.phase==='intro') return 0;             // the intro is before day zero
-  if(it.free) return 1;                               // free weeks check-ins sit under Week 1, ahead of the six weeks
-  const d = Number(it.day);
-  return Math.min(6, Math.max(1, Math.floor((isFinite(d) ? d : 1)/7) + 1));
-}
-/* ---- Which week the folder has open ----
-   In memory, for this tab, for as long as it is open — exactly like the Today's moves / Whole
-   journey toggle above it. There is nothing here worth persisting and certainly nothing worth
-   syncing: which week a coach is looking at is not a fact about the gym, and one coach's tap
-   moving another's screen mid-tick would be a bug, not a feature.
-
-   null means FOLLOW THE WORK: the folder opens on the earliest week with something outstanding,
-   which on most mornings is the week the day actually starts in. The moment a coach taps a tab
-   it is pinned, and it stays pinned even on a week they have just emptied — a screen that jumps
-   out from under somebody the instant they finish a card is worse than one that waits to be
-   told where to go. */
-let openWeek = null;
-function setOpenWeek(w){
-  if(BOARD_WEEKS.indexOf(w)!==-1) openWeek = w;
-  renderToday();
-  return openWeek;
-}
-function defaultOpenWeek(byWeek){
-  for(let i=0;i<byWeek.length;i++){ if(byWeek[i].length) return BOARD_WEEKS[i]; }
-  return BOARD_WEEKS[0];                       // a clear day opens on week 1
-}
-
-/* Has this week got any touchpoint at all, or is it a week the journey has not filled in yet?
-   That is the difference between an empty column saying "nothing here today" and one saying
-   "nothing here yet". All six hold something now — the morning-after text in week 1 and a
-   check-in in each of the other five — so the second answer is one nothing currently gives.
-   Week 6 used to be the empty one, and stopped being it the moment the weeks were counted from
-   day 0 and the day-35 check-in landed where it belongs. Kept, and still asked of JOURNEY
-   rather than written down: drop a touchpoint and the column speaks for itself again. */
-function weekHasTouchpoints(w){ return JOURNEY.some(it=>journeyWeek(it)===w); }
 function isDone(m,key){ return (m.completed||[]).includes(key); }
 function isMissed(m,key){ return (m.missed||[]).includes(key); }
 function isHandled(m,key){ return isDone(m,key) || isMissed(m,key); }
@@ -4981,274 +4863,152 @@ function retJobs(withHeld){
   return out;
 }
 
-/* ---------------- TODAY view ---------------- */
+/* ---------------- One job, one row ----------------
+   Home and both Today's moves draw every job with this, so it always reads the same way:
+   what to do, who for, why, who on the team does it, how late, and the buttons.
+   `home` is for the Home screen: its rows open the job rather than unfolding. */
+const jIcon = d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ACTS = {
+  voice:   ['Voice note', jIcon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')],
+  text:    ['Text', jIcon('<path d="M4 5h16v11H10l-5 4v-4H4z"/>')],
+  card:    ['Card', jIcon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>')],
+  gift:    ['Gift', jIcon('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.500 3 8.500 3.500 8 7 12 7s2-3 3.500-3.500S16 7 12 7"/>')],
+  birthday:['Birthday', jIcon('<path d="M4 20h16v-7H4zM4 16c2.500 2 5.500-2 8 0s5.500 2 8 0M12 13V9M12 6V4"/>')],
+  person:  ['In person', jIcon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')],
+  checkin: ['Check in', jIcon('<path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z"/>')],
+  zoom:    ['Zoom', jIcon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-3v8l-6-3"/>')],
+  payment: ['Payment', jIcon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>')]
+};
+const actOf = it => (it && it.act) || ({ physical:'card', inperson:'person', digital:'voice' })[it && it.ch] || 'checkin';
+const actPill = a => `<span class="ch act-${a}">${ACTS[a][1]}${ACTS[a][0]}</span>`;
+/* "coach" on a touchpoint means that person's own coach; "team" means whoever gets to it first. */
+const ANYONE = 'Anyone';
+const ownerOf = (it,m) => !it || it.owner==='team' ? ANYONE : it.owner==='coach' ? (m.coach||ANYONE) : it.owner;
+const daysWord = n => n+' day'+(n===1?'':'s');
+/* How late, or when it's for. Nothing at all for a job with no date on it. */
+function jobWhen(j){
+  if(j.late>0) return `<span class="overdue-flag">${daysWord(j.late)} late</span>`;
+  if(!j.due) return '';
+  const d = dayGap(today0(), j.due);
+  return `<span class="job-when">${d<=0?(j.kind==='birthday'||j.kind==='anniversary'||j.kind==='catchup'?'Today':'Due today'):d===1?'Tomorrow':'In '+daysWord(d)}</span>`;
+}
+/* Waiting for a day that hasn't come yet: on the screen, but not something to do today. */
+const jobWaiting = j => j.kind==='start' && !!j.due && j.due > today0();
+const jobNow = j => !jobWaiting(j);
+const jobSort = (a,b)=> b.late-a.late || (a.due||0)-(b.due||0) || String(a.m.name||'').localeCompare(String(b.m.name||''));
+const lastSeenWord = d => d===null||d===undefined ? 'No sessions yet' : 'Last in '+(d===0?'today':d===1?'yesterday':daysWord(d)+' ago');
+function jobSpec(j){
+  const m = j.m, id = j.id||m.id, q = v=>`'${esc(v)}'`;
+  const done = (fn,label)=>({ fn, label:label||'Done' });
+  const base = { id, act:'checkin', who:ANYONE, why:esc(j.what), detail:'', name:ciName(m.name) };
+  const missed = { voice:'Couldn’t reach them', text:'Couldn’t reach them', card:'Not sent', gift:'Not sent', person:'Didn’t happen' };
+  if(j.kind==='intro' || j.kind==='touch'){
+    const it = j.item, act = actOf(it), onb = j.tk==='onboarding', own = onb && pbOverrideFor(it,'title');
+    const why = own || it.row || it.title;
+    const day = j.kind==='intro' ? '' : !onb ? '' : usesRealDays(m,it) ? 'Free weeks, day '+realDay(m) : 'Day '+currentDay(m);
+    return Object.assign(base, { act, who:ownerOf(it,m), person:m,
+      why:esc(it.id==='welcome_card' ? 'Joined '+fmt(m.joined) : why)+(day?` <span class="job-day">${day}</span>`:'')+(it.id==='anniversary' && tuFor(m) ? `<span class="job-day">${lastSeenWord(taInfo(tuFor(m)).daysSince)}</span>` : ''),
+      detail: !onb ? esc(stripTags(it.what))+(it.id==='welcome_card'?wcDetailHtml(wcCardFor(m)):'')+(it.id==='anniversary'?acDetailHtml(acCardFor(m)):'')
+        : j.kind==='intro' ? esc(tpWhatText(it))+(it.checklist?buildChecklist(m,it):'') : '',
+      open: onb && j.kind==='touch' ? `ciOpen(${q(m.id)})` : '',
+      done: done(`${onb?'toggleDone':'retToggleDone'}(${q(m.id)},${q(j.key)},true)`),
+      alt: { fn:`${onb?'markMissed':'retMarkMissed'}(${q(m.id)},${q(j.key)})`, label:missed[act]||'Couldn’t reach them' } });
+  }
+  if(j.kind==='alert') return Object.assign(base, { person:m,
+    why:`${esc(j.run.counts.join(' → '))} sessions, three weeks running`,
+    detail:`Their sessions have fallen three weeks running (${esc(j.run.weeks.map(attWeekLabel).join(', '))}) and they’re still inside their first ${ATT_WATCH_MONTHS} months. No pitch: ask how they’re getting on, find out what’s changed, and make it easy to come back.`
+      +(m.personal?`<div style="margin-top:8px">Remember: <b>${esc(m.personal)}</b></div>`:''),
+    done:done(`retToggleDone(${q(m.id)},${q(j.key)},true)`), alt:{ fn:`retMarkMissed(${q(m.id)},${q(j.key)})`, label:'Couldn’t reach them' } });
+  if(j.kind==='followup') return Object.assign(base, { who:m.coach||ANYONE, person:m, why:'They left. We said we’d check back in',
+    detail:`They left after the challenge and we said we'd check back in. No pitch — ask how it's going, mean it, and leave the door open.`
+      +(m.personal?`<div style="margin-top:8px">Remember: <b>${esc(m.personal)}</b></div>`:''),
+    done:done(`followUpDone(${q(m.id)})`), alt:{ fn:`followUpSnooze(${q(m.id)})`, label:'Snooze 30 days' } });
+  if(j.kind==='paymove'){ const end = challengeEnd(m);
+    return Object.assign(base, { act:'payment', who:'Ash', person:m, why:`Paid through the memberships link. In GHL, move their next payment to ${end?fmt(monthAfter(end)):'a month after their challenge ends'}`,
+      done:done(`paymentMoved(${q(m.id)})`) }); }
+  if(j.kind==='start') return Object.assign(base, { act:'person', who:m.coach||ANYONE, person:m,
+    why:`Confirm their first session. ${esc(bookedLabel(m))}${j.late>0?'. Session date passed':''}`,
+    done:done(`startClock(${q(m.id)})`,'They came, start their 6 weeks'), date:true });
+  if(j.kind==='birthday'){ const nb = nextBirthday(m), age = birthdayMilestone(m), ret = j.tk==='retention';
+    const day = new Date(nb.year, nb.m-1, nb.d).toLocaleDateString('en-GB',{weekday:'long'})+' '+ordinal(nb.d);
+    return Object.assign(base, { act:'birthday', person:m, mile:!!age, why:day+(age?` <span class="bday-milestone">Turning ${age}</span>`:''),
+      detail:birthdayDetailHtml(m, age, false), done:done(`birthdayTick(${q(m.id)}${ret?`,'retention'`:''})`) }); }
+  if(j.kind==='risk'){ const r = j.r;
+    return Object.assign(base, { why:`${taSessions(r.last4)} in 4 weeks, was ${r.prev4} <span class="job-day">${lastSeenWord(r.i.daysSince)}</span>`,
+      open:`openTaProfile(${q(r.t.id)})`, tid:r.t, extra:`<button class="btn sm" onclick="event.stopPropagation();taCopyMsg(${q(r.t.id)},this)">Copy message</button>`,
+      done:done(`taMarkCheckedIn(${q(r.t.id)})`) }); }
+  if(j.kind==='welcome') return Object.assign(base, { act:'card', why:'Joined '+esc(new Date(j.c.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})),
+    detail:'They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.'+wcDetailHtml(j.c), done:done(`wcMarkSent(${q(j.c.contactId)})`) });
+  if(j.kind==='anniversary'){ const t = tuMembers().find(x=>String(x.id)===String(j.c.contactId));
+    return Object.assign(base, { act:'gift', why:`1 year as a member, ${esc(acDay(j.c.date))}`+(t?` <span class="job-day">${lastSeenWord(taInfo(t).daysSince)}</span>`:''),
+      detail:'A year with us. A full year is a genuine achievement, so mark it properly with a card and fizz.'+acDetailHtml(j.c), done:done(`acMarkSent(${q(j.c.contactId)})`) }); }
+  // a catch-up today, or a new booking to look at
+  const b = j.b, z = b.who==='ash', note = b.note?`. Wants to talk about: ${esc(b.note)}`:'';
+  return Object.assign(base, { act:z?'zoom':'person', who:(CU_LANES[b.who]||{}).short||ANYONE, open:`cuOpen('booking',${q(b.id)})`,
+    why:(j.kind==='catchup'?`Catch-up at ${cuHour(b.time)}`:`New booking: ${esc(cuDayLabel(b.date))}, ${cuHour(b.time)}`)+note,
+    done:j.kind==='catchup'?done(`cuMark(${q(b.id)},'done')`):done(`cuMark(${q(b.id)},'seen')`,'Got it') });
+}
+const isMine = (who)=> !!me && String(who||'').toLowerCase()===String(me.name||'').toLowerCase();
+function jobRow(j, home){
+  const x = jobSpec(j), id = esc(x.id), key = esc(j.key), k = x.id+'-'+j.key;
+  const open = home ? `jobGo('${j.tk}','${id}','${key}',${x.open?`()=>${x.open}`:'null'})` : x.open || (x.detail ? `toggleExpand('${id}','${key}')` : '');
+  const heldNow = isHeld(x.id,j.key);
+  // an intro and a first session need more than a tick, so Home opens those instead
+  const only = home && (j.kind==='intro' || j.kind==='start') && !heldNow;
+  const btn = (b,cls)=> b ? `<button type="button" class="btn sm ${cls}" onclick="event.stopPropagation();${b.fn}">${b.label}</button>` : '';
+  const btns = only ? `<button type="button" class="btn sm primary" onclick="event.stopPropagation();${esc(open)}">Open</button>` : (x.extra||'')+btn(x.done,'primary mark')+btn(x.alt,'ghost missed-btn');
+  const date = x.date && !home && !heldNow ? `<input type="date" class="await-date" value="${x.person.booked?toDateInput(x.person.booked):''}" aria-label="First session date for ${esc(x.person.name)}" onclick="event.stopPropagation()" onchange="setBookedDate('${id}', this.value)">` : '';
+  const nm = home || !x.person || x.open ? `<span class="nm">${esc(x.name)}</span>` : (j.tk==='retention'?memberLink:nameLink)(x.person);
+  return `<div class="action job act-${x.act}${j.late>0?' late':''}${x.mile?' milestone':''}${heldCls(x.id,j.key)}${!home && x.detail && cbOpen.has(k)?' open':''}" id="${home?'home-':''}act-${id}-${key}" data-kind="${j.kind}">
+      ${actPill(x.act)}
+      <div class="body"${open?` onclick="${esc(open)}"`:''}>
+        <div class="who">${nm}${home?'':x.person?notesBtn(x.person,true):x.tid?taNoteBtn(x.tid):''}<span class="ttl">${x.why}</span></div>
+        ${!home && x.detail ? `<div class="detail">${x.detail}</div>` : ''}
+      </div>
+      <span class="job-end">${jobWhen(j)}<span class="job-who${isMine(x.who)?' me':''}">${esc(x.who)}</span></span>
+      ${date}${markBtns(x.id, j.key, btns)}
+      ${open ? `<button type="button" class="chev" aria-label="Open ${esc(x.name)}" onclick="event.stopPropagation();${esc(open)}"></button>` : '<span class="chev-gap"></span>'}
+    </div>`;
+}
+/* From Home: straight to that person's job. The check-in panel opens where you are; anything
+   else opens on its own list, unfolded, with the screen moved to it. */
+function jobGo(tk, id, key, open){
+  if(open) return open();
+  if(tk==='retention') retCardsOpen = true;
+  cbOpen.add(id+'-'+key);
+  homeGo(tk); renderAll();
+  const el = document.getElementById('act-'+id+'-'+key);
+  if(el && el.scrollIntoView) el.scrollIntoView({ block:'center' });
+}
+const jobGroup = (label, jobs, home)=> jobs.length ? `<div class="group-label">${label}<span class="gcount">${jobs.filter(j=>!isHeld(jobId(j),j.key)).length}</span></div>`+jobs.map(j=>jobRow(j,home)).join('') : '';
+const jobId = j => j.id||j.m.id;
+
+/* ---------------- TODAY view ----------------
+   One list, not a tab for each week: late first, longest late at the top, then due today, then
+   what's coming. (The week tabs hid most of the check-ins behind the ones you weren't looking at.) */
 function renderToday(){
-  const banner = document.getElementById('todayBanner');
   const list = document.getElementById('todayList');
-  // Just the date. The headcount that used to follow it lives in the masthead corner now,
-  // stated once rather than twice by two rules that disagreed.
-  banner.innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>.`;
-
-  // every job on this screen, from the one list the badges and Home read too
-  const jobs = onbJobs(true), of = kind => jobs.filter(j=>j.kind===kind);
-  const rows = jobs.filter(j=>j.kind==='intro' || j.kind==='touch').map(j=>({ m:j.m, item:j.item, key:j.key, overdue:j.late>0 }));
-  rows.sort((a,b)=> a.item.day-b.item.day);
-  const fuRows = of('followup').map(j=>j.m).sort((a,b)=> (a.followUpOn||0)-(b.followUpOn||0));
-  // soonest booked first; no date yet goes to the back
-  const FAR = 8.64e15;
-  const startRows = of('start').map(j=>j.m).sort((a,b)=> (a.booked||FAR) - (b.booked||FAR));
-  const payRows = of('paymove').map(j=>j.m);
-  const bdayRows = of('birthday').map(j=>j.m).sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b) || a.name.localeCompare(b.name));
-  // the demo props, when somebody has asked to see them: never counted, always under their own line
-  const egRows = birthdayExampleTasks('onboarding');
-  document.getElementById('todayCount').textContent = onbJobs().length;
-
-  // The empty state is a different question — it is "is there anything on this screen", not
-  // "is there anything to do". A clear day is exactly when the examples get demonstrated, so
-  // showing "All caught up" over the top of two visible cards would be the screen lying about
-  // itself. They suppress it without ever reaching the badge above.
-  if(rows.length===0 && fuRows.length===0 && startRows.length===0 && payRows.length===0 && bdayRows.length===0
-     && birthdayExampleTasks('onboarding').length===0){
+  document.getElementById('todayBanner').innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>.`;
+  document.getElementById('todayCount').textContent = onbJobs().filter(jobNow).length;
+  const jobs = onbJobs(true).sort(jobSort), egRows = birthdayExampleTasks('onboarding');
+  if(!jobs.length && !egRows.length){
     list.innerHTML = `<div class="empty"><div class="big">All caught up.</div>
-      No touchpoints due right now. Consistency is the magic — check the Challengers tab to see where everyone sits.</div>` + doneTodayHtml();
+      Nothing due right now. The Challengers tab shows where everyone is.</div>` + doneTodayHtml();
     return;
   }
-
-  let html='';
-
-  /* THE ORDER OF THE DAY, top to bottom:
-
-       1. Birthdays this week, when there are any — and nothing at all when there are not
-       2. Intro sessions to run
-       3. Follow-ups, and who is waiting on a first session
-       4. The check-ins, as a folder of weeks
-
-     Deadline first, then the day's work in the order it gets done. A birthday is the only thing
-     here that expires — it is either today's or it is an apology — so it leads whenever it
-     exists and is absent entirely when it does not, rather than standing there empty saying
-     nobody has a birthday this week. Then the intros, which are the jobs that start somebody's
-     clock; then the two standing states, which are people to chase rather than work to do; and
-     last the check-ins, which is the longest section and the one a coach settles into.
-
-     Each block keeps the show/hide rule it already had: follow-ups and the waiting rows appear
-     only when somebody is in them, and the intro lane and the open week say "nothing here
-     today" rather than vanishing, because a lane that disappears is a lane you stop checking. */
-
-  /* Birthdays this week. Its own group rather than an eighth column: the board's columns are
-     the six WEEKS OF THE CHALLENGE, and a birthday belongs to none of them — it hangs off the
-     day somebody was born, not off the day they started, and it comes round for members who
-     have no challenge left to be in a week of. Dropping it into the board would mean either a
-     column that is not a week or a birthday filed under whichever week it happened to land in,
-     and both make the board harder to read every other day of the week. Stacked rows also need
-     no help to stack on a phone.
-
-     And it goes FIRST, above everything else, on the days it exists at all. A birthday is the
-     one thing on this screen that cannot be done tomorrow: a check-in a day late is still a
-     check-in, a card that arrives the day after is an apology. Everything below it keeps. */
-  if(bdayRows.length || egRows.length){
-    // the count is the REAL birthdays and only those. The examples sit under their own line
-    // below, so a number that says 1 with three rows under it never happens.
-    html += `<div class="group-label">Birthdays this week<span class="gcount">${bdayRows.length}</span></div>`;
-    html += bdayRows.map(m=>birthdayTaskHtml(m,'onboarding',false)).join('');
-    if(egRows.length){
-      html += `<div class="today-example-label">Example — for showing the team</div>`;
-      html += egRows.map(x=>birthdayTaskHtml(x,'onboarding',true)).join('');
-    }
-  }
-
-  /* Intro sessions to run. Its own recessed block: an intro is a job with a checklist and a
-     clock to start, and it is not a week's work — it is what happens before the weeks begin. */
-  html += `<div class="board">`;
-
-  // ── the intro lane, outside the folder and above it ──
-  const introRows = rows.filter(r=>r.item.phase==='intro');
-  html += `<div class="board-col" data-col="intro">
-      <div class="board-col-head">
-        <span class="board-col-title">Intro sessions to run</span>
-        <span class="gcount">${introRows.length}</span>
-      </div>`
-    + (introRows.length ? introRows.map(todayCardHtml).join('')
-                        : `<div class="board-empty">Nothing here today</div>`)
-    + `</div>`;
-
-  html += `</div>`;
-
-  // Follow-ups sit at the top: they're the easiest thing to let slide, and there are
-  // rarely more than one or two.
-  if(fuRows.length){
-    html += `<div class="group-label">Follow-ups to make<span class="gcount">${fuRows.length}</span></div>`;
-    fuRows.forEach(m=>{
-      const overdue = today0() > m.followUpOn;
-      const personal = m.personal ? `<div style="margin-top:8px">Remember: <b>${esc(m.personal)}</b></div>` : '';
-      html += `<div class="action followup${heldCls(m.id,'followup')}" id="act-${m.id}-followup">
-        <span class="ch followup">Follow-up</span>
-        <div class="body" onclick="toggleExpand('${m.id}','followup')">
-          <div class="who">
-            ${nameLink(m)}${notesBtn(m)}
-            <span class="ttl">Follow up — see how they're getting on</span>
-            <span class="day">${fmt(m.followUpOn)}</span>
-            ${overdue?'<span class="overdue">Overdue</span>':''}
-          </div>
-          <div class="detail">
-            They left after the challenge and we said we'd check back in. No pitch — ask how it's
-            going, mean it, and leave the door open.${personal}
-          </div>
-        </div>
-        <span class="chev" onclick="toggleExpand('${m.id}','followup')">▶</span>
-        ${markBtns(m.id, 'followup', `<button class="btn sm primary mark" onclick="event.stopPropagation();followUpDone('${m.id}')">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();followUpSnooze('${m.id}')">Snooze 30 days</button>`)}
-      </div>`;
-    });
-  }
-
-  // Waiting on a first session — the intro is done, the clock isn't running yet. Near the top
-  // so it is easy to find, and the quietest row on the page because it is not work due today:
-  // it is a person to chase up, standing there until their Day 0 exists.
-  //
-  // No Done and no Missed. There is nothing to perform and nothing to let slide — the only
-  // thing that resolves this task is the clock actually starting, so the start control IS the
-  // row rather than something hidden behind the chevron.
-  if(payRows.length){
-    html += `<div class="group-label">Move a membership payment<span class="gcount">${payRows.length}</span></div>`;
-    payRows.forEach(m=>{
-      const end = challengeEnd(m);
-      html += `<div class="action awaiting${heldCls(m.id,'paymove')}" id="act-${m.id}-paymove">
-        <span class="ch awaiting">Payment</span>
-        <div class="body">
-          <div class="who">
-            ${nameLink(m)}${notesBtn(m)}
-            <span class="ttl">Paid through the memberships link. In GHL, move their next payment to ${end?fmt(monthAfter(end)):'a month after their challenge ends'}</span>
-          </div>
-        </div>
-        ${isHeld(m.id,'paymove') ? markBtns(m.id,'paymove','') : `<div class="await-actions">
-          <button class="btn sm start-btn" onclick="paymentMoved('${m.id}')">Done, payment moved</button>
-        </div>`}
-      </div>`;
-    });
-  }
-
-  if(startRows.length){
-    html += `<div class="group-label">Waiting on a first session<span class="gcount">${startRows.length}</span></div>`;
-    startRows.forEach(m=>{
-      const late = startOverdue(m);
-      const dateVal = m.booked ? toDateInput(m.booked) : '';
-      html += `<div class="action awaiting${heldCls(m.id,'startclock')}" id="act-${m.id}-startclock">
-        <span class="ch awaiting">To start</span>
-        <div class="body">
-          <div class="who">
-            ${nameLink(m)}${notesBtn(m)}
-            <span class="ttl">Confirm their first session to start their 42 days</span>
-            <span class="day">${esc(bookedLabel(m))}</span>
-            ${late?'<span class="overdue">Session date passed</span>':''}
-          </div>
-        </div>
-        ${isHeld(m.id,'startclock') ? markBtns(m.id,'startclock','') : `<div class="await-actions">
-          <input type="date" class="await-date" value="${dateVal}" aria-label="First session date for ${esc(m.name)}"
-            onchange="setBookedDate('${m.id}', this.value)">
-          <button class="btn sm start-btn" onclick="startClock('${m.id}')">✓ First session attended — start clock</button>
-        </div>`}
-      </div>`;
-    });
-  }
-
-  /* The check-ins: six weeks as a folder, one week open at a time.
-
-     Last on the screen because it is the longest section and the one a coach settles into, and
-     because everything above it is either time-critical or a handful of rows. Seven side-by-side
-     lanes is what this replaced, and the reason is width: seven columns inside even a very wide
-     page left each card about 180px to hold a challenger's name, a touchpoint title, a day, two
-     buttons and a chevron — and a card that narrow does not wrap, it shreds. A folder trades
-     seeing all six weeks at once for being able to read the one you are working through, and
-     the tabs carry the counts so the five you cannot see still tell you they are waiting. */
-  html += `<div class="board">`;
-
-  // ── the weeks, as a folder ──
-  const byWeek = BOARD_WEEKS.map(w=> rows.filter(r=>journeyWeek(r.item)===w));
-  const open = openWeek || defaultOpenWeek(byWeek);
-  /* Every tab carries its own week's count whether or not that week is the one on screen —
-     that is the whole job of the tab row, and the reason a folder is allowed to hide five
-     weeks at a time. A week with nothing outstanding carries no number at all rather than a
-     zero: six greyed-out noughts is clutter that has to be read before it can be dismissed.
-     A week holding something overdue turns its count red, so the one thing you would actually
-     want to interrupt your morning for is visible from a week you are not looking at. */
-  html += `<div class="weekfolder">
-    <div class="week-tabs" role="tablist" aria-label="The six weeks of the challenge">`
-    + BOARD_WEEKS.map((w,i)=>{
-        const g = byWeek[i];
-        const late = g.some(r=>r.overdue);
-        const count = g.length
-          ? `<span class="wk-count${late?' late':''}">${g.length}</span>` : '';
-        const label = 'Week '+w + (g.length ? ', '+g.length+(late?' overdue':'')+(g.length===1?' to do':' to do') : ', nothing to do');
-        return `<button type="button" class="week-tab${w===open?' on':''}" role="tab"
-            id="wktab-${w}" aria-controls="wkpanel-${w}" aria-selected="${w===open?'true':'false'}"
-            aria-label="${esc(label)}" onclick="setOpenWeek(${w})">Week ${w}${count}</button>`;
-      }).join('')
-    + `</div>`;
-  /* Only the open week is built. Hiding the other five with CSS would leave five weeks of
-     cards in the page carrying live Done and Missed buttons and duplicate element ids, all of
-     them invisible — a folder that only LOOKS like one week is showing. */
-  const g = byWeek[open-1];
-  html += `<div class="week-panel" role="tabpanel" id="wkpanel-${open}" aria-labelledby="wktab-${open}" data-week="${open}">`
-    + (g.length ? g.map(todayCardHtml).join('')
-                : `<div class="board-empty">${esc(weekHasTouchpoints(open) ? 'Nothing here today' : 'Nothing here yet')}</div>`)
-    + `</div></div>`;
-
-  html += `</div>`;
-  list.innerHTML = html + doneTodayHtml();
+  const intro = jobs.filter(j=>j.kind==='intro'), waiting = jobs.filter(jobWaiting), rest = jobs.filter(j=>j.kind!=='intro' && !jobWaiting(j));
+  list.innerHTML = jobGroup('Intro sessions to run', intro)
+    + jobGroup('Late', rest.filter(j=>j.late>0))
+    + jobGroup('Due today', rest.filter(j=>!(j.late>0) && j.kind!=='birthday'))
+    + birthdayGroupHtml(rest.filter(j=>j.kind==='birthday'), egRows, 'onboarding')
+    + jobGroup('Waiting on a first session', waiting)
+    + doneTodayHtml();
 }
-
-/* One card on Today's moves. Lifted out of the board's own loop when the weeks became a
-   folder, because two places now emit cards — the intro lane and the open week — and they
-   have to emit exactly the same card. Same element, same ids, same handlers, same buttons as
-   the row this has been since long before either layout. */
-function todayCardHtml(r){
-  const {m,item,key,overdue} = r;
-  // the channel is on the card as its class: it is what colours the stripe down the left edge.
-  // The CHIP that used to spell it out has gone — the team knows what a postcard and a
-  // check-in involve without being told on every card, and the colour carries it.
-  const chClass = item.ch==='inperson'?'inperson':item.ch;
-  const cd = currentDay(m);
-  const dayLabel = item.phase==='intro' ? 'Not started yet'
-                 : usesRealDays(m,item) ? 'Free weeks, day '+realDay(m)
-                 : 'Day '+cd;
-  // the expandable detail (the action, plus a checklist where there is one)
-  const cl = item.checklist ? buildChecklist(m,item) : '';
-  const seedBlock = item.seed ? `<div class="seed-line">
-        <div class="seed-label">End the voice note with this:</div>
-        <div class="seed-text">“${esc(tpSeed(item))}”</div>
-      </div>` : '';
-  const ci = isCheckinItem(item);
-  const detail = `<div class="detail">
-        ${esc(tpWhatText(item))}
-        ${cl}
-        ${seedBlock}
-        ${ci ? cbDetailHtml(m, item) : ''}
-      </div>`;
-  const chips = ci && cbBriefs[m.id] ? cbChips(cbBriefs[m.id]) : '';
-  // WHERE the touchpoint stands, all on one line in the card's corner: the day it is due, and
-  // — only when it has been missed — a divider and the word Overdue in red. The two used to be
-  // separate, the day in a pill beside the title and Overdue up here, which meant reading two
-  // places to answer one question. Together they are a status line, and the red is the only red
-  // on the card. The corner holds the chevron too.
-  return `<div class="action ${chClass}${heldCls(m.id,key)}${cbOpen.has(m.id+'-'+item.id)?' open':''}" id="act-${m.id}-${item.id}">
-        <div class="card-top">
-          <span class="card-status">
-            <span class="status-day">${dayLabel}</span>
-            ${overdue?'<span class="status-sep" aria-hidden="true"></span><span class="overdue-flag">Overdue</span>':''}
-          </span>
-          <span class="chev" onclick="toggleExpand('${m.id}','${item.id}')">▶</span>
-        </div>
-        <div class="body" onclick="toggleExpand('${m.id}','${item.id}')">
-          <div class="who">
-            ${nameLink(m)}${notesBtn(m)}
-            <span class="ttl">${esc(tpTitle(item))}</span>
-            ${chips}
-          </div>
-          ${detail}
-        </div>
-        ${markBtns(m.id, key, `<button class="btn sm primary mark" onclick="event.stopPropagation();toggleDone('${m.id}','${key}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();markMissed('${m.id}','${key}')">Missed</button>`)}
-      </div>`;
+/* Birthdays, with the examples (when somebody has asked to see them) under their own line and never counted. */
+function birthdayGroupHtml(jobs, egRows, which){
+  if(!jobs.length && !egRows.length) return '';
+  return (jobGroup('Birthdays this week', jobs) || `<div class="group-label">Birthdays this week<span class="gcount">0</span></div>`)
+    + (egRows.length ? `<div class="today-example-label">Example — for showing the team</div>`+egRows.map(x=>birthdayTaskHtml(x,which,true)).join('') : '');
 }
 
 /* What has been ticked off today, kept on the screen after the rows that asked for it have
@@ -5537,25 +5297,27 @@ function renderCiDrawer(){
       <div><span>Before that</span><b>${lastLine}</b></div></div>`
     + (stale.length ? `<p class="ci-stale"><b>Check these ticks.</b> ${stale.length} of their check-ins ${stale.length===1?'is':'are'} dated before they started on ${fmt(m.day0)}, so ${stale.length===1?'it looks':'they look'} left over from an earlier challenge. If ${esc(firstNameOf(m))} has started again, press <b>Untick the last one</b> until those are cleared.</p>` : '');
   const hadOne = ciSequence(m).some(x=>isHandled(m,x.id));
-  const acts = (it && !p.done ? `<button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Checked in</button>
+  const acts = (it && !p.done ? `<button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button>
         <button type="button" class="btn" onclick="ciMissed('${m.id}')">Couldn’t reach them</button>` : '')
-      + (hadOne ? `<button type="button" class="btn ghost" onclick="ciBack('${m.id}')">${it && p.done ? 'Untick' : 'Untick the last one'}</button>` : '');
+      + (hadOne && it && p.done ? `<button type="button" class="btn ghost" onclick="ciBack('${m.id}')">Untick</button>` : '');
+  const untick = hadOne && !(it && p.done) ? `<button type="button" class="btn sm" onclick="ciBack('${m.id}')">Untick the last one</button>` : '';
   const seed = it && it.seed ? `<div class="seed-line"><div class="seed-label">End the voice note with this:</div>
         <div class="seed-text">“${esc(tpSeed(it))}”</div></div>` : '';
   box.innerHTML = `<div class="ci-top"><span class="ci-kicker">${it ? esc(tpTitle(it))+(p.done?' · done':'') : (p.col==='free' ? 'Free weeks' : 'All six check-ins done')}</span>
         <button type="button" class="btn sm ghost" onclick="ciClose()">Close</button></div>
       <h3 class="ci-title">${esc(m.name)}${notesBtn(m)}</h3>
       <p class="ci-meta">Coach ${esc(m.coach)} · ${where}${p.paused ? ' · Paused' : ''}</p>
-      ${whyHere}
+      <div class="ci-acts">${acts}</div>
       ${m.personal ? `<p class="ci-remember"><b>Remember:</b> ${esc(m.personal)}</p>` : ''}
+      ${it ? `<div class="ci-for"><div class="ci-forhead">What to do</div><p>${tpWhatHtml(it)}</p>${seed}</div>` : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next: open their whole journey to record what they decide.'}</p></div>`}
+      ${it && isCheckinItem(it) ? cbDetailHtml(m, it, !p.done ? `<div class="ci-acts ci-again"><button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button></div>` : '') : ''}
+      ${whyHere}
       <div class="rail ci-rail"><div class="track"><div class="fill ${p.paused?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
         <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div></div>
-      <div class="ci-acts">${acts}<button type="button" class="btn ghost ci-full" onclick="openPerson('${m.id}')">Their whole journey</button></div>
-      <div class="ci-more"><button type="button" class="btn sm" onclick="openEdit('${m.id}')">Edit details</button>
+      <div class="ci-acts"><button type="button" class="btn ghost ci-full" onclick="openPerson('${m.id}')">Their whole journey</button></div>
+      <div class="ci-more"><button type="button" class="btn sm" onclick="openEdit('${m.id}')">Edit details</button>${untick}
         ${p.paused ? `<button type="button" class="btn sm" onclick="resume('${m.id}')">Resume</button>` : `<button type="button" class="btn sm" onclick="pause('${m.id}')">Pause</button>`}
-        <button type="button" class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button></div>
-      ${it ? `<div class="ci-for"><div class="ci-forhead">What this one is for</div><p>${tpWhatHtml(it)}</p>${seed}</div>` : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next: open their whole journey to record what they decide.'}</p></div>`}
-      ${it && isCheckinItem(it) ? cbDetailHtml(m, it) : ''}`;
+        <button type="button" class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button></div>`;
 }
 if(typeof document.addEventListener==='function') document.addEventListener('keydown', e=>{
   if(e.key!=='Escape' || !ciTarget) return;
@@ -6053,12 +5815,13 @@ function toggleDone(id,key,val){
   const m = members.find(x=>x.id===id); if(!m) return;
   markTouchpointDone(m,key,false); save(); renderAll();
 }
-function markMissed(id,key){ tickWith('members', id, key, 'Missed', m=>markTouchpointMissed(m,key)); }
+const missWord = key => key==='intro' ? 'Didn’t happen' : ['welcome_card','anniversary'].includes(key) ? 'Not sent' : 'Couldn’t reach them';
+function markMissed(id,key){ tickWith('members', id, key, missWord(key), m=>markTouchpointMissed(m,key)); }
 /* The next state a table cell goes to: empty, done, missed, empty. */
 function cellTap(which, id, key){
   const m = TP_LISTS[which].get().find(x=>x.id===id); if(!m) return;
   const h = held.get(heldKey(id,key)); if(h && h.job) return undoHeld(h.key);     // still waiting: tapping again takes it back
-  tickWith(which, id, key, isDone(m,key) ? 'Missed' : isMissed(m,key) ? 'Cleared' : 'Done', x=>cycleTouchpoint(x,key));
+  tickWith(which, id, key, isDone(m,key) ? missWord(key) : isMissed(m,key) ? 'Cleared' : 'Done', x=>cycleTouchpoint(x,key));
 }
 
 let toastTimer = null, toastUndo = null;
@@ -6281,15 +6044,14 @@ function memberCardHtml(m){
     }
 
     // ── Started: normal journey card ──
-    const decisionDue = (cd >= 35 || s==='done') && !m.outcome;
+    const decisionDue = (cd >= 35 || s==='done' || chatDue(m)) && !m.outcome;
+    const choices = `<button class="btn sm" onclick="setOutcome('${m.id}','stayed')">Stayed on</button>
+           <button class="btn sm" onclick="setOutcome('${m.id}','left')">Left</button>
+           <button class="btn sm" onclick="openFollowUp('${m.id}')">Left, follow up</button>
+           <button class="btn sm" onclick="didntFinish('${m.id}')">Didn’t finish</button>`;
     const decisionBlock = !m.outcome
-      ? `<div class="decision ${decisionDue?'prompt':''}">
-           ${decisionDue?'<span class="dlabel">Membership conversation — what did they decide?</span>':''}
-           <button class="btn sm stayed" onclick="setOutcome('${m.id}','stayed')">✓ Stayed on</button>
-           <button class="btn sm leftbtn" onclick="setOutcome('${m.id}','left')">Left</button>
-           <button class="btn sm followupbtn" onclick="openFollowUp('${m.id}')">Left — follow up</button>
-           <button class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button>
-         </div>`
+      ? (decisionDue ? `<div class="decision prompt"><span class="dlabel">Membership conversation — what did they decide?</span>${choices}</div>`
+                     : `<details class="decision-early"><summary>Leaving early, or already decided?</summary><div class="decision">${choices}</div></details>`)
       : `<div class="decision">
            <button class="btn sm ghost" onclick="setOutcome('${m.id}',null)">Undo decision (${m.outcome==='stayed'?'stayed':m.dnf?'didn’t finish':'left'})</button>
            ${followUpPending(m)?`<button class="btn sm ghost" onclick="openFollowUp('${m.id}')">Change follow-up date</button>`:''}
@@ -6674,11 +6436,11 @@ function hasNotes(m){ return hasOldNotes(m) || noteCount(m)>0; }
 
 /* The icon that sits beside a client's name everywhere they appear. Coloured when there's
    something to read, muted when there isn't. */
-function notesBtn(m){
+function notesBtn(m, word){
   const has=hasNotes(m);
   const label=(has?'Notes: ':'Add notes: ')+m.name;
   return `<button type="button" class="notes-btn${has?' has':''}" title="${esc(label)}" aria-label="${esc(label)}"
-    onclick="event.stopPropagation();openNotes('${m.id}')">${NOTE_ICON}</button>`;
+    onclick="event.stopPropagation();openNotes('${m.id}')">${NOTE_ICON}${word?`<span>Notes</span>`:''}</button>`;
 }
 
 /* The older notes are our own HTML, but a paste brings the whole web with it — strip anything
@@ -7737,13 +7499,13 @@ function birthdaysHtml(roster, opts){
    card that needs sending. grace:null means it never expires — it stays on Today until
    somebody marks it done or missed. */
 const MEMBER_JOURNEY = [
-  {day:0, id:'welcome_card', ch:'physical', title:'Welcome card', owner:'team', grace:null,
+  {day:0, id:'welcome_card', ch:'physical', act:'card', title:'Welcome card', owner:'team', grace:null,
    what:'They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family — the first thing that happens to them as a member.'},
-  {day:30, id:'day30', ch:'digital', title:'Day 30 check-in — voice note from Gaz', owner:'Gaz', grace:14,
+  {day:30, id:'day30', ch:'digital', act:'voice', title:'Day 30 as a member', owner:'Gaz', grace:14,
    what:'A personal voice note from <b>Gaz</b>. A month in as a full member: how are they finding it, what has changed, anything they want to tweak? Warm and specific, not a survey.'},
-  {day:60, id:'day60', ch:'digital', title:'Day 60 check-in — voice note from Gaz', owner:'Gaz', grace:14,
+  {day:60, id:'day60', ch:'digital', act:'voice', title:'Day 60 as a member', owner:'Gaz', grace:14,
    what:'A personal voice note from <b>Gaz</b>. Two months in — embed the habit, head off any wobble before it becomes a cancellation, and look at what is next for them.'},
-  {day:365, id:'anniversary', ch:'physical', title:'1-year anniversary gift', owner:'team', grace:30,
+  {day:365, id:'anniversary', ch:'physical', act:'gift', title:'1 year as a member', owner:'team', grace:30,
    what:'A year with us. Send an anniversary gift to mark it — a full year is a genuine achievement and most gyms let it pass in silence.'},
 ];
 const MEMBER_COLS = MEMBER_JOURNEY.map(it=>it.id);
@@ -7798,7 +7560,7 @@ function retToggleDone(id,key,val){
   const m = retention.find(x=>x.id===id); if(!m) return;
   markTouchpointDone(m,key,false); saveRetention(); renderAll();
 }
-function retMarkMissed(id,key){ tickWith('retention', id, key, 'Missed', m=>markTouchpointMissed(m,key)); }
+function retMarkMissed(id,key){ tickWith('retention', id, key, missWord(key), m=>markTouchpointMissed(m,key)); }
 function retTableCellTap(mid,iid){ cellTap('retention', mid, iid); }
 
 /* ================= ATTENDANCE & ENGAGEMENT =================
@@ -8208,155 +7970,25 @@ function renderRetentionToday(){
   banner.innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>. `+
     `<span class="bn-rest"><strong>${live}</strong> member${live===1?'':'s'} with us right now.</span>`;
 
-  const jobs = retJobs(true), of = kind => jobs.filter(j=>j.kind===kind);
-  const rows = of('touch').map(j=>({ m:j.m, item:j.item, overdue:j.late>0 }));
-  const order = {physical:0, inperson:1, digital:2};
-  rows.sort((a,b)=> order[a.item.ch]-order[b.item.ch] || a.item.day-b.item.day);
-  // Attendance alerts and the At Risk ten lead: a person quietly heading for the door is behind each one
-  const alerts = of('alert').sort((a,b)=> String(a.m.name||'').localeCompare(String(b.m.name||'')));
-  const riskRows = of('risk').map(j=>j.r);
-  const bdayRows = of('birthday').map(j=>j.m).sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b)
-                || String(a.name||'').localeCompare(String(b.name||'')));
-
-  // …and the demo props that belong to THIS tracker, when somebody has asked to see them
-  const egRows = birthdayExampleTasks('retention');
-
-  // the badge is real work and nothing else: a prop must never make a coach think they have something to do
   const tally = document.getElementById('retTodayCount');
-  const wcLoose = of('welcome').map(j=>j.c), acLoose = of('anniversary').map(j=>j.c), cuN = of('catchup').length + of('booking').length;
-  if(tally) tally.textContent = retJobs().length;
-
-  if(!rows.length && !alerts.length && !riskRows.length && !bdayRows.length && !egRows.length && !wcLoose.length && !acLoose.length && !cuN){
+  if(tally) tally.textContent = retJobs().filter(jobNow).length;
+  const jobs = retJobs(true), of = (...kinds)=> jobs.filter(j=>kinds.includes(j.kind)), egRows = birthdayExampleTasks('retention');
+  if(!jobs.length && !egRows.length){
     list.innerHTML = `<div class="empty"><div class="big">All caught up.</div>
       Nothing due for a member right now. The quiet weeks are the ones that keep people — check the Members tab to see where everyone sits.</div>` + retDoneTodayHtml();
     return;
   }
-
-  let alertHtml = cuTodayHtml();
-  if(riskRows.length){
-    alertHtml += `<div class="group-label">Check in: no sessions booked<span class="gcount">${riskRows.length}</span></div>`;
-    riskRows.forEach(r=>{
-      alertHtml += `<div class="action attention${heldCls('risk',r.t.id)}" id="act-risk-${esc(r.t.id)}">
-        <span class="ch attention">Check in</span>
-        <div class="body" onclick="openTaProfile('${esc(r.t.id)}')">
-          <div class="who"><span class="nm">${esc(r.t.name)}</span>${taNoteBtn(r.t)}
-            <span class="ttl">No sessions booked this week · ${taSessions(r.last4)} in the last 4 weeks${r.lastSpan?' ('+r.lastSpan+')':''}, down from ${r.prev4} in the 4 weeks before${r.prevSpan?' ('+r.prevSpan+')':''}</span>
-            <span class="day">${r.i.daysSince===null?'no sessions yet':'Last session '+(r.i.daysSince===0?'today':r.i.daysSince===1?'yesterday':r.i.daysSince+' days ago')}</span></div>
-        </div>
-        ${markBtns('risk', r.t.id, `<button class="btn sm" onclick="event.stopPropagation();taCopyMsg('${esc(r.t.id)}',this)">Copy message</button>
-          <button class="btn sm primary mark" onclick="event.stopPropagation();taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button>`)}
-      </div>`;
-    });
-  }
-  if(alerts.length){
-    alertHtml += `<div class="group-label">Attendance to chase<span class="gcount">${alerts.length}</span></div>`;
-    alerts.forEach(({m,run})=>{
-      const trend = run.counts.join(' → ');
-      alertHtml += `<div class="action attention${heldCls(m.id,run.key)}" id="act-${m.id}-${run.key}">
-        <span class="ch attention">Watch</span>
-        <div class="body" onclick="toggleExpand('${m.id}','${run.key}')">
-          <div class="who">
-            ${memberLink(m)}${notesBtn(m)}
-            <span class="ttl">Check in with ${esc(m.name)} — attendance dropping</span>
-            <span class="day">${esc(trend)}</span>
-          </div>
-          <div class="detail">
-            Their Bodysculpt PT sessions have fallen three weeks running — <b>${esc(trend)}</b>
-            across ${esc(run.weeks.map(attWeekLabel).join(', '))} — and they are still inside
-            their first ${ATT_WATCH_MONTHS} months. No pitch: ask how they are getting on, find
-            out what has changed, and make it easy to come back.
-            ${m.personal?`<div style="margin-top:8px">Remember: <b>${esc(m.personal)}</b></div>`:''}
-          </div>
-        </div>
-        <span class="chev" onclick="toggleExpand('${m.id}','${run.key}')">▶</span>
-        ${markBtns(m.id, run.key, `<button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${run.key}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${run.key}')">Missed</button>`)}
-      </div>`;
-    });
-  }
-
-  /* Birthdays this week. Above the journey groups and below the attendance alerts, which is
-     where the onboarding tracker puts them relative to its own work — the alerts lead because
-     somebody is quietly heading for the door behind them, and a birthday is the next most
-     time-shaped thing on the screen.
-
-     The demo props this screen asks for are the MEMBER ones — birthdayExampleTasks('retention')
-     — so the challenger props cannot appear here and the member one cannot appear on the
-     onboarding day. That scoping is the whole reason a member prop exists: it is the rule most
-     likely to be got wrong later, and it cannot be pointed at with one kind of person on
-     screen. Same one toggle for all three. */
-  let bdayHtml = '';
-  if(bdayRows.length || egRows.length){
-    // the count is the REAL birthdays and only those; the props sit under their own line
-    bdayHtml += `<div class="group-label">Birthdays this week<span class="gcount">${bdayRows.length}</span></div>`;
-    bdayHtml += bdayRows.map(m=>birthdayTaskHtml(m,'retention',false)).join('');
-    if(egRows.length){
-      bdayHtml += `<div class="today-example-label">Example — for showing the team</div>`;
-      bdayHtml += egRows.map(x=>birthdayTaskHtml(x,'retention',true)).join('');
-    }
-  }
-
-  const groups = [
-    ['physical','Cards & gifts to send', r=>r.item.ch==='physical'],
-    ['digital','Voice notes & check-ins', r=>r.item.ch==='digital'],
-  ];
-  let html = alertHtml + bdayHtml;
-  groups.forEach(([gid,label,test])=>{
-    const g = rows.filter(test);
-    const loose = gid==='physical' ? wcLoose : [];
-    const aLoose = gid==='physical' ? acLoose : [];
-    if(!g.length && !loose.length && !aLoose.length) return;
-    html += `<div class="group-label">${label}<span class="gcount">${g.length + loose.length + aLoose.length}</span></div>`;
-    aLoose.forEach(c=>{
-      const days = daysUntil(c.date);
-      html += `<div class="action physical${heldCls('ac',c.contactId)}" id="act-ac-${esc(c.contactId)}">
-        <span class="ch physical">${CH_LABEL.physical}</span>
-        <div class="body" onclick="toggleExpand('ac','${esc(c.contactId)}')">
-          <div class="who"><span class="nm">${esc(c.name)}</span>
-            <span class="ttl">1-year anniversary: card and fizz</span>
-            <span class="day">${days>0?'In '+days+' day'+(days===1?'':'s')+' ('+esc(acDay(c.date))+')':days===0?'Today':esc(acDay(c.date))}</span>
-            ${days<0?'<span class="overdue">'+(-days)+' day'+(days===-1?'':'s')+' ago</span>':''}</div>
-          <div class="detail">A year with us. A full year is a genuine achievement, so mark it properly.${acDetailHtml(c)}</div>
-        </div>
-        <span class="chev" onclick="toggleExpand('ac','${esc(c.contactId)}')">▶</span>
-        ${markBtns('ac', c.contactId, `<button class="btn sm primary mark" onclick="event.stopPropagation();acMarkSent('${esc(c.contactId)}')">Card and fizz sent</button>`)}
-      </div>`;
-    });
-    loose.forEach(c=>{
-      const key = 'wc-'+c.contactId;
-      html += `<div class="action physical${heldCls('wc',c.contactId)}" id="act-${esc(key)}">
-        <span class="ch physical">${CH_LABEL.physical}</span>
-        <div class="body" onclick="toggleExpand('wc','${esc(c.contactId)}')">
-          <div class="who"><span class="nm">${esc(c.name)}</span>
-            <span class="ttl">Welcome card</span>
-            <span class="day">Joined ${esc(new Date(c.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span></div>
-          <div class="detail">They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.${wcDetailHtml(c)}</div>
-        </div>
-        <span class="chev" onclick="toggleExpand('wc','${esc(c.contactId)}')">▶</span>
-        ${markBtns('wc', c.contactId, `<button class="btn sm primary mark" onclick="event.stopPropagation();wcMarkSent('${esc(c.contactId)}')">Card sent</button>`)}
-      </div>`;
-    });
-    g.forEach(({m,item,overdue})=>{
-      const chClass = item.ch==='inperson'?'inperson':item.ch;
-      html += `<div class="action ${chClass}${heldCls(m.id,item.id)}" id="act-${m.id}-${item.id}">
-        <span class="ch ${chClass}">${CH_LABEL[item.ch]}</span>
-        <div class="body" onclick="toggleExpand('${m.id}','${item.id}')">
-          <div class="who">
-            ${memberLink(m)}${notesBtn(m)}
-            <span class="ttl">${esc(item.title)}</span>
-            <span class="day">Day ${memberDay(m)}</span>
-            ${overdue?'<span class="overdue">Overdue</span>':''}
-          </div>
-          <div class="detail">${esc(stripTags(item.what))}${item.id==='welcome_card'?wcDetailHtml(wcCardFor(m)):''}${item.id==='anniversary'?acDetailHtml(acCardFor(m)):''}</div>
-        </div>
-        <span class="chev" onclick="toggleExpand('${m.id}','${item.id}')">▶</span>
-        ${markBtns(m.id, item.id, `<button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${item.id}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${item.id}')">Missed</button>`)}
-      </div>`;
-    });
-  });
-  list.innerHTML = html + retDoneTodayHtml();
+  // voice notes first, then people who've gone quiet, then birthdays. Cards and gifts fold into one line
+  const isCard = j => ['card','gift'].includes(actOf(j.item)) || j.kind==='welcome' || j.kind==='anniversary';
+  const cards = of('touch','welcome','anniversary').filter(isCard).sort(jobSort), left = cards.filter(j=>!isHeld(jobId(j),j.key)), late = left.filter(j=>j.late>0).length;
+  list.innerHTML = jobGroup('Voice notes', of('touch').filter(j=>!isCard(j)).sort(jobSort))
+    + jobGroup('Catch-ups', of('catchup','booking'))
+    + jobGroup('At risk: check in with them', of('risk','alert'))
+    + birthdayGroupHtml(of('birthday').sort(jobSort), egRows, 'retention')
+    + (cards.length ? `<details class="job-fold"${retCardsOpen?' open':''} ontoggle="retCardsOpen=this.open"><summary><span>Cards and gifts to send</span><span class="gcount">${left.length}</span>${late?`<span class="overdue-flag">${late} late</span>`:''}</summary>${cards.map(j=>jobRow(j)).join('')}</details>` : '')
+    + retDoneTodayHtml();
 }
+let retCardsOpen = false;
 
 /* The whole member journey at a glance — the same grid as the onboarding tracker's, four
    columns wide instead of ten. */
@@ -9296,7 +8928,7 @@ function playbookCardHtml(it){
   return `<article class="pbx-card ${ch}">
     <div class="pbx-top">
       <span class="pbx-when">${esc(dayBadge(it))}</span>
-      <span class="pbx-tag ${ch}"><span class="pbx-dot"></span>${esc(CH_LABEL[it.ch])}</span>
+      <span class="pbx-tag ${ch}"><span class="pbx-dot"></span>${ACTS[actOf(it)][0]}</span>
       <span class="pbx-owner">${esc(PB_OWNER[it.owner] || it.owner || '')}</span>${win}
     </div>
     <h3${pbFieldCls('pbx-title')}${pbEd(it.id,'title')}>${esc(tpTitle(it))}</h3>${pbResetBtn(it,'title')}
@@ -9407,8 +9039,11 @@ function renderShiftHome(){
       <small>${mine ? esc(shTitle(s))+', '+shDay(s,{day:'numeric',month:'short'})+(s.coaches.length>1?' · one between '+esc(shNames(s.coaches)):'') : shDay(s,{day:'numeric',month:'short'})+' · '+esc(shNames(s.coaches))}</small></span>
       <span class="go">${mine?'Start':'Open'} <span aria-hidden="true">→</span></span></button>`;
   let tried = false; try{ tried = !!localStorage.getItem('bsj_practised'); }catch(e){}
-  const practice = me && me.role==='owner' && !tried ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
-  el.innerHTML = practice + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('') + riskJobHtml();
+  const practice = me && me.role==='owner' ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
+  // once it's been done, it moves out of the way to the bottom
+  const low = document.getElementById('homePractice'); if(low) low.innerHTML = tried ? practice.replace('class="sh-job"','class="sh-job quiet"') : '';
+  el.innerHTML = (tried?'':practice) + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('') + riskJobHtml();
+  homeLeadShow();
   const n = document.getElementById('shiftCount');
   if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); navPaint(); }
 }
@@ -9638,19 +9273,44 @@ function renderAll(){
 function homeUrgent(){
   return onbJobs().concat(retJobs()).filter(j=>j.late>0).sort((a,b)=> b.late-a.late);
 }
-function homeUrgentHtml(){
-  const rows = homeUrgent();
+/* Everything to do now on both trackers, longest late first. Checking in with the At Risk ten is one
+   Monday job with its own card at the top, so while that's showing they aren't listed one by one. */
+function homeJobs(){
+  const risk = !!riskJobHtml();
+  return onbJobs(true).concat(retJobs(true)).filter(j=>jobNow(j) && !(risk && j.kind==='risk')).sort(jobSort);
+}
+/* From week 5 on, nobody has said what they decided yet. */
+function decisionsDue(){ return members.filter(chatDue).sort((a,b)=> (a.day0||0)-(b.day0||0)); }
+const HOME_ROWS = { mine:8, team:5, chat:5 };
+const homeAll = new Set();
+function homeMore(k){ homeAll.add(k); renderHome(); }
+function homeGroup(k, label, rows, html){
   if(!rows.length) return '';
-  const show = rows.slice(0,6);
-  return `<div class="group-label">Overdue<span class="gcount">${rows.length}</span></div><div class="urgent">`
-    + show.map(r=>`<button type="button" class="urgent-row" onclick="homeGo('${r.tk}')">
-        <span class="urgent-who"><b>${esc(r.m.name)}</b><span class="ttl">${esc(r.what)}</span></span>
-        <span class="overdue-flag">${r.late} day${r.late===1?'':'s'} late</span>
-        <span class="urgent-where">${r.tk==='retention'?'Retention':'Onboarding'}</span></button>`).join('')
-    + `</div>` + (rows.length>show.length ? `<div class="urgent-more">and ${rows.length-show.length} more inside.</div>` : '');
+  const show = homeAll.has(k) ? rows : rows.slice(0, HOME_ROWS[k]), more = rows.length-show.length;
+  return `<div class="group-label">${label}<span class="gcount">${rows.length}</span></div>` + show.map(html).join('')
+    + (more ? `<button type="button" class="home-more" onclick="homeMore('${k}')">Show ${more} more</button>` : '');
+}
+function decisionRow(m){
+  const cd = currentDay(m), tot = totalDays(m), over = status(m)==='done' ? dayGap(finishDate(m), today0()) : -1;
+  return `<button type="button" class="urgent-row" onclick="openPerson('${m.id}')">
+      <span class="urgent-who"><b>${esc(ciName(m.name))}</b><span class="ttl">${over>=0 ? (over ? 'Finished '+daysWord(over)+' ago' : 'Finishes today')+'. What did they decide?' : 'Day '+cd+' of '+tot+'. Time for the membership chat'}</span></span>
+      <span class="job-who${isMine(m.coach)?' me':''}">${esc(m.coach||ANYONE)}</span></button>`;
+}
+function homeUrgentHtml(){
+  const jobs = homeJobs(), row = j=>jobRow(j,true), who = j=>jobSpec(j).who;
+  const mine = me ? jobs.filter(j=>isMine(who(j))) : [], team = jobs.filter(j=>!mine.includes(j));
+  return homeGroup('mine','Yours',mine,row) + homeGroup('team', mine.length?'Rest of the team':'For the team',team,row) + homeGroup('chat','Decisions needed',decisionsDue(),decisionRow);
+}
+function homeLeadShow(){ const lead = document.getElementById('homeLead'); if(lead) lead.innerHTML = homeLead(); }
+/* "Dan, 4 to do today, 2 late": your own jobs, and your own checklists. */
+function homeLead(){
+  const mine = homeJobs().filter(j=>!isHeld(jobId(j),j.key) && isMine(jobSpec(j).who)), shifts = (shHome.mine||[]);
+  const n = mine.length+shifts.length, late = mine.filter(j=>j.late>0).length+shifts.filter(x=>x.late).length;
+  const who = me && me.name ? me.name+', ' : '';
+  return !n ? (who ? who+'nothing with your name on it today' : 'Today') : `${who}${n} to do today${late?`, <span class="is-late">${late} late</span>`:''}`;
 }
 function homeGo(tk){
-  activeTab[tk] = tk==='retention' ? 'ret-today' : 'today';
+  activeTab[tk] = tk==='retention' ? 'ret-today' : 'today'; movesFirst(activeTab[tk]);
   showTracker(tk);
 }
 
@@ -9658,6 +9318,7 @@ function renderHome(){
   const d = document.getElementById('homeDate');
   if(d) d.textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   renderShiftHome();
+  homeLeadShow();
   const urgent = document.getElementById('homeUrgent');
   if(urgent) urgent.innerHTML = homeUrgentHtml();
 }
@@ -9695,10 +9356,14 @@ const activeTab = { onboarding:'today', retention:'ret-today', shifts:'shifts' }
    because that is per-visit convenience, not a remembered preference. */
 /* The menu: a section's name in the side menu, or its button along the bottom of a phone. It takes
    you to wherever you last were in there. */
+function movesFirst(view){
+  if(view==='today') setTodayView('moves');
+  if(view==='ret-today') setRetTodayView('moves');
+}
 function navGo(which){
   if(!which) goHome();
   else if(which==='shifts' && activeTab.shifts==='shifts') shiftNotes();
-  else showTracker(which);
+  else { movesFirst(activeTab[which]); showTracker(which); }
   if(window.scrollTo) window.scrollTo(0,0);
 }
 /* What's waiting in each section, on its name and on the phone bar: the same number its Today shows. */
@@ -9789,6 +9454,7 @@ document.querySelectorAll('nav.tabs button').forEach(b=>{
     const tk = b.dataset.tracker||'onboarding';
     if(window.scrollTo) window.scrollTo(0,0);
     if(b.dataset.view==='shifts'){ shiftNotes(); return; }
+    movesFirst(b.dataset.view);
     // In the side menu both trackers' lists are on screen, so the tab you press may belong to
     // the tracker you are not in. Remember it as that tracker's tab and walk in.
     if(tk!==tracker){ activeTab[tk]=b.dataset.view; showTracker(tk); }
@@ -9819,7 +9485,7 @@ function placeSave(){
   const val = id => (document.getElementById(id)||{}).value||'', card = document.querySelector('#shiftBody details[open]');
   const form = !sf ? null : sf.state==='practised' ? { done:sf.done } : { id:sf.shift.id, find:sf.find||'', q:sf.q||'' };
   const place = { by:me?me.name:'', hash:location.hash||'', tracker, tabs:Object.assign({}, activeTab),
-    todayView, retTodayView, taView, memberFilter, birthdayFilter, cbWeekView, openWeek,
+    todayView, retTodayView, taView, memberFilter, birthdayFilter, cbWeekView,
     boxes:PLACE_BOXES.map(val), form, card:card?card.dataset.id:'',
     person:personTarget, checkin:ciTarget, profile:taOpen, notes:notesTarget,
     draft:nt && nt.draft ? { id:nt.person.id, text:nt.draft, type:nt.type } : null, y:Math.round(window.scrollY||0) };
@@ -9838,7 +9504,7 @@ function placeStart(p){
   if(!p) return null;
   document.body.classList.add('placing');
   Object.keys(activeTab).forEach(k=>{ if(p.tabs && TRACKER_TABS[k].indexOf(p.tabs[k])!==-1) activeTab[k] = p.tabs[k]; });
-  cbWeekView = p.cbWeekView==='current' ? 'current' : 'last'; openWeek = p.openWeek;
+  cbWeekView = p.cbWeekView==='current' ? 'current' : 'last';
   PLACE_BOXES.forEach((id,i)=>{ const b=document.getElementById(id); if(b) b.value = (p.boxes||[])[i]||''; });
   if(p.tracker!=='shifts' || activeTab.shifts!=='shifts'){ showTracker(p.tracker); return null; }
   if(p.form && p.form.done){ sf = { state:'practised', shift:{ id:'practice' }, done:p.form.done }; sh.mode='form'; showTracker('shifts'); renderShifts(); return null; }

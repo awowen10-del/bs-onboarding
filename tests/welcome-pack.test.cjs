@@ -26,7 +26,7 @@ const ADMIN = [
   "Add the 6 Week Challenge to their GoTeamUp account",
   "Add their Nutrition Goals to their Trainerize app",
   "Add the 6 Week Challenge Calendar to their Trainerize app",
-  "Move their Profile Card to",
+  "Press Done on this Intro once they’ve attended",
   "Send the Welcome Message on Trainerize",
 ];
 
@@ -286,11 +286,9 @@ function readsAs(app) {
    is not on the board. */
 {
   const app = boot({ members: [preStart("p", "Ned New")] });
-  const board = app.html("todayList").slice(app.html("todayList").indexOf('<div class="board">'));
+  const board = app.html("todayList");
 
-  assert.strictEqual((board.match(/<div class="board-col"/g) || []).length, 1,
-    "the intro still has its own lane, outside the week folder");
-  assert.strictEqual((board.match(/id="wktab-\d"/g) || []).length, 6, "…and the weeks are six tabs");
+  assert.ok(board.includes("Intro sessions to run"));
   assert.strictEqual((board.match(/id="act-p-/g) || []).length, 1,
     "…and one card for Ned, not five: the pack is inside his intro, not beside it");
   assert.ok(board.includes("act-p-intro"), "…which is the intro");
@@ -299,7 +297,6 @@ function readsAs(app) {
   const intro = app.ctx.__t.JOURNEY.find((it) => it.id === "intro");
   assert.strictEqual(intro.day, -1, "the intro's day is untouched");
   assert.strictEqual(intro.phase, "intro", "…and its phase");
-  assert.strictEqual(app.ctx.journeyWeek(intro), 0, "…so it is in no week");
   assert.strictEqual(app.ctx.dayBadge(intro), "Before Day 0", "…and badged as it always was");
 }
 

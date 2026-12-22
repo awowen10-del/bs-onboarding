@@ -34,8 +34,8 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
   assert.deepStrictEqual(J.map((it) => it.day), [0, 30, 60, 365], "at day 0, 30, 60 and 365");
   assert.deepStrictEqual(J.map((it) => it.ch), ["physical", "digital", "digital", "physical"],
     "a card and a gift in the post; two voice notes");
-  assert.ok(/Gaz/.test(J[1].title) && /Gaz/.test(J[2].title), "the check-ins are Gaz's");
-  assert.ok(/anniversary/i.test(J[3].title) && /gift/i.test(J[3].title), "a year gets a gift");
+  assert.deepStrictEqual(J.map((it) => [it.act, it.owner, it.title]), [["card", "team", "Welcome card"], ["voice", "Gaz", "Day 30 as a member"],
+    ["voice", "Gaz", "Day 60 as a member"], ["gift", "team", "1 year as a member"]], "what to do, who does it and why are three separate things");
 }
 
 /* ---------- 2: each becomes due on its day, and not before ---------- */
@@ -87,16 +87,13 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
   // ticked a moment ago now shows
   const [h, wins = ""] = app.html("retTodayList").split('class="wins"');
   assert.ok(wins.includes("Quinn Quiet"), "the card just sent to Quinn is one of the day's wins");
-  assert.ok(h.includes("Nina New") && h.includes("Welcome card"), "the new member needs a card");
-  assert.ok(h.includes("Mo Month") && h.includes("Day 30 check-in"), "…Mo needs Gaz");
-  assert.ok(h.includes("Yasmin Year") && h.includes("anniversary"), "…Yasmin needs a gift");
+  assert.ok(h.includes("Nina New") && h.includes("act-new-welcome_card"), "the new member needs a card");
+  assert.ok(h.includes("Mo Month") && h.includes("Day 30 as a member"), "…Mo needs Gaz");
+  assert.ok(h.includes("Yasmin Year") && h.includes("1 year as a member"), "…Yasmin needs a gift");
   assert.ok(!h.includes("Quinn Quiet"), "…and Quinn needs nothing");
 
-  // grouped by channel, cards before voice notes, and counted on the tab
-  assert.ok(h.includes("Cards &amp; gifts to send") || h.includes("Cards & gifts to send"),
-    "the physical group is labelled");
-  assert.ok(h.includes("Voice notes &amp; check-ins") || h.includes("Voice notes & check-ins"));
-  assert.ok(h.indexOf("Welcome card") < h.indexOf("Day 30 check-in"), "posted things lead");
+  // voice notes lead; cards and gifts fold into one line below
+  assert.ok(h.includes("Cards and gifts to send") && h.indexOf("Day 30 as a member") < h.indexOf("Cards and gifts to send"));
   assert.strictEqual(app.el("retTodayCount").textContent, "5",
     "the tab counts every due touchpoint: three unsent cards, Mo's check-in, Yasmin's gift");
   assert.ok(/<strong>4<\/strong> members with us/.test(app.html("retTodayBanner")),
@@ -109,7 +106,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
 
   // overdue is called out
   const late = boot({ retention: [member("l", "Lee Late", 40)] });
-  assert.ok(late.html("retTodayList").includes("Overdue"), "a check-in ten days late says so");
+  assert.ok(late.html("retTodayList").includes(">10 days late<"), "a check-in ten days late says so");
   const bang = boot({ retention: [member("o", "Ona Ontime", 30)] });
   assert.ok(!/Day 30 check-in[\s\S]{0,200}Overdue/.test(bang.html("retTodayList")),
     "…and one due today does not");
@@ -218,7 +215,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
 
   // it is on the retention side instead, for the member the handoff just made
   assert.strictEqual(app.retention().length, 1);
-  assert.ok(app.html("retTodayList").includes("Welcome card"),
+  assert.ok(/-welcome_card"/.test(app.html("retTodayList")),
     "…it is the first thing their member journey asks for");
   assert.ok(app.html("retTodayList").includes("Sam Doyle"));
   assert.strictEqual(app.el("retTodayCount").textContent, "1");

@@ -245,76 +245,16 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
     "…which sits between the conversion stats and the search box");
 }
 
-/* ---------- 10: the card, and the page it is laid across ----------
-   The day's work is not columns any more — one week is open at a time and its cards run the
-   full width of the screen (see 10b). What is left to keep honest is the CARD: a row whose
-   parts stay in their places, whose expanded detail gets the whole card rather than the strip
-   beside the buttons, and which folds sensibly on a phone. Each of these is the kind of rule
-   that gets lost in a later tidy-up and produces a bug a node harness cannot see, so they are
-   pinned here rather than left to a browser check. */
+/* ---------- 10: one job, one row ----------
+   The row's body dissolves its box, so the opened detail gets the whole card rather than the
+   strip beside the buttons, and a long name wraps instead of pushing the page sideways. */
 {
-  // the phone block, taken as text so it can be asked what it actually overrides
-  const phone = CSS.slice(CSS.lastIndexOf("@media (max-width:640px)"));
-  // the phone rule that reserves a 130px button column on an ordinary action row must not
-  // reach a board card, whose parts are laid out by the rules below
-  assert.ok(!/\.board \.action \.body\{/.test(phone),
-    "the phone block must not re-declare the board card's body: `.board .action .body` already "
-    + "out-specifies `.action .body`, and a flex-basis here would undo display:contents");
-
-  /* The card's top rail — where the touchpoint stands, plus the chevron — sits BESIDE the body
-     on the same line. It must not take a row of its own: it did once, and on a card with
-     nothing to flag that row was a lone chevron over a band of empty space, holding the
-     challenger's name a full 39px off the top of the card. */
-  const rail = rulesFor(".board .action .card-top")[0];
-  assert.ok(rail, "sanity: the board card still has its top rail");
-  assert.ok(!/flex-basis:\s*100%/.test(rail.body) && !/flex:\s*[^;]*100%/.test(rail.body),
-    "on a wide screen the rail must not claim a full-width row of its own — that is the empty "
-    + "band above the name this layout exists to avoid. Found: " + rail.body.trim());
-
-  /* On a phone it DOES take a row, and that is not the bug above coming back: the rail carries
-     the day label as well as the flag, so "DAY 8 · OVERDUE" beside a name on a 350px card left
-     too little for either — the notes icon ended up orphaned on a line under the name. A row
-     with content in it is a row worth having; the empty one never was. It still has to read as
-     a corner, so it justifies to the end. */
-  const phoneRail = /\.board \.action \.card-top\{([^}]*)\}/.exec(phone);
-  assert.ok(phoneRail, "the phone block gives the rail a row of its own");
-  assert.ok(/flex-basis:100%/.test(phoneRail[1]), "…a full-width one");
-  assert.ok(/justify-content:flex-end/.test(phoneRail[1]),
-    "…still justified to the end, or the status line stops being a top-RIGHT corner and "
-    + "silently slides to the left. Found: " + phoneRail[1].trim());
-  // …and the two buttons take the bottom of the card, half each, which is a thumb-sized target
-  const phoneBtns = /\.board \.action \.mark-btns\{([^}]*)\}/.exec(phone);
-  assert.ok(phoneBtns && /flex-basis:100%/.test(phoneBtns[1]),
-    "on a phone the mark buttons take a row of their own. Found: "
-    + (phoneBtns ? phoneBtns[1].trim() : "no rule"));
-
-  /* The body's box is dissolved so its two halves become flex items of the card: the name block
-     shares the line with the rail and the buttons, and the detail takes a full-width row below.
-
-     This is what lets an expanded card use the whole of itself. While the detail lived INSIDE
-     the body, it inherited the body's width — and the body is sized to whatever the rail and
-     the buttons leave, so the checklist and the calculator were laid out in a strip with dead
-     space beside them. No amount of styling inside the detail could reach past that. */
-  const cardBody = rulesFor(".board .action .body")[0];
-  assert.ok(cardBody, "sanity: the board card's body is still styled as its own thing");
-  assert.ok(/display:contents/.test(cardBody.body),
-    "the board card's body must dissolve its box, or the expanded detail is measured by the "
-    + "space left beside the status rail instead of the whole card. Found: " + cardBody.body.trim());
-
-  const detail = rulesFor(".board .action .detail")[0];
-  assert.ok(detail && /flex-basis:100%/.test(detail.body),
-    "…and the detail takes a full-width row of its own once it is a flex item of the card");
-
-  /* Flex order is what puts the card's parts in their places, and the four have to stay in
-     sequence: name, rail, buttons, then the detail underneath all three. They are separate
-     rules, so a change to one is easy to make without noticing the others. */
-  const orderOf = (sel) => {
-    const r = rulesFor(sel).map((x) => /(?:^|;)\s*order:\s*(\d+)/.exec(x.body)).filter(Boolean);
-    return r.length ? Number(r[0][1]) : null;
-  };
-  const bands = ["who", "card-top", "mark-btns", "detail"].map((c) => orderOf(".board .action ." + c));
-  assert.deepStrictEqual(bands, [1, 2, 3, 4],
-    "the card reads name, rail, buttons, detail — found orders " + JSON.stringify(bands));
+  assert.ok(/display:contents/.test(rulesFor(".action.job .body")[0].body), "the row's body dissolves its box");
+  assert.ok(/flex:1 1 100%/.test(rulesFor(".action.job .detail")[0].body), "…and the detail takes a full-width row");
+  assert.ok(/flex-wrap:wrap/.test(rulesFor(".action.job")[0].body), "the row wraps rather than squeezing");
+  const who = rulesFor(".action.job .who")[0].body;
+  assert.ok(/min-width:0/.test(who) && /overflow-wrap:break-word/.test(who), "a long name wraps between words");
+  assert.ok(!/\.week-tab|\.weekfolder|\.board-col/.test(CSS), "nothing is left of the week tabs");
 
   /* The Today's moves screen raises the page's width cap, because 1100px of reading column is
      narrow for a card that carries a name, a title, a status rail and two buttons on one line.
@@ -343,88 +283,6 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
   assert.ok(/max-width:1100px/.test(rulesFor(".wrap")[0].body),
     ".wrap's own cap stays at 1100px — the wider Today is one screen's exception, not a "
     + "new default for the roster, the Playbook or the retention tracker");
-}
-
-/* ---------- 10b: one week at full width, at every width ----------
-   This screen was seven side-by-side lanes and the cards in them shredded — a word or two per
-   line at 180px, sometimes a letter. It is a folder now: six tabs, one week open, cards laid
-   across the whole screen. There is no layout engine here to measure that with, so what is
-   asserted is the shape of the fix — that nothing lays the cards out in columns any more, that
-   the card is a row that WRAPS rather than one that clips, and that no rule left in the sheet
-   can make a word break mid-letter when there is room for it. */
-{
-  // the CSS split into its media blocks, by counting braces — @media nests, so a regex cannot
-  const blocks = [];                     // {query, css}
-  let base = CSS, at;
-  while ((at = base.indexOf("@media")) !== -1) {
-    const open = base.indexOf("{", at);
-    let depth = 0, i = open;
-    for (; i < base.length; i++) {
-      if (base[i] === "{") depth++;
-      else if (base[i] === "}" && --depth === 0) break;
-    }
-    blocks.push({ query: base.slice(at, open).trim(), css: base.slice(open + 1, i) });
-    base = base.slice(0, at) + base.slice(i + 1);         // and lift it out of the base sheet
-  }
-  const boardIn = (css) => {
-    const m = /\.board\s*\{([^{}]*)\}/.exec(css);
-    return m ? m[1] : null;
-  };
-
-  // NOTHING declares columns for the day's work, at any width. That is the bug, gone.
-  for (const css of [base].concat(blocks.map((b) => b.css))) {
-    const body = boardIn(css);
-    if (!body) continue;
-    assert.ok(!/grid-template-columns/.test(body),
-      "the day's work is not laid out in columns at any width — that is what crushed the "
-      + "cards. Found: " + body.trim());
-  }
-  assert.ok(/flex-direction:\s*column/.test(boardIn(base)),
-    "…it is a stack: the intro lane, then the week folder. Found: " + boardIn(base).trim());
-
-  // the tab row wraps rather than scrolling sideways: a tab you have to swipe to find is a tab
-  // nobody presses, and a row that overflows takes the page with it
-  const tabs = rulesFor(".week-tabs")[0];
-  assert.ok(tabs && /flex-wrap:\s*wrap/.test(tabs.body),
-    ".week-tabs must wrap, so six tabs fit a phone on two lines instead of running off it. "
-    + "Found: " + (tabs ? tabs.body.trim() : "no rule"));
-  assert.ok(!/overflow-x\s*:\s*(auto|scroll)/.test(tabs.body),
-    "…and it does not scroll sideways instead");
-
-  // the panel and the lane both have min-width:0 — a grid or flex item's automatic minimum is
-  // min-content, which is how a long challenger name pushes a container past the viewport
-  for (const sel of [".board-col", ".week-panel", ".weekfolder"]) {
-    const r = rulesFor(sel)[0];
-    assert.ok(r && /min-width:0/.test(r.body),
-      sel + " needs min-width:0 — without it a long name sets the minimum and the page goes "
-      + "wider than the screen");
-  }
-
-  /* THE WRAPPING RULE, which is the bug itself.
-
-     `overflow-wrap:anywhere` breaks a word at any character AND counts toward the element's
-     min-content width, so in a narrow column it is what turns a name into one letter per line.
-     `break-word` breaks only a word that could not fit on a line of its own and does NOT shrink
-     min-content. The card's name block must use break-word and never anywhere. */
-  const who = rulesFor(".board .action .who")[0];
-  assert.ok(who, "the card's name block has a rule");
-  assert.ok(/overflow-wrap:\s*break-word/.test(who.body),
-    ".board .action .who must wrap with break-word. Found: " + who.body.trim());
-  for (const r of RULES.filter((x) => /^\.board|^\.week/.test(x.sel))) {
-    assert.ok(!/overflow-wrap:\s*anywhere/.test(r.body),
-      "`overflow-wrap:anywhere` is what shredded a name into one letter per line when these "
-      + "cards were in narrow columns — nothing on this screen should go back to it. Found "
-      + "on: " + r.sel);
-  }
-
-  // the card is a row that wraps onto more lines when it must, not one that clips or scrolls
-  const action = rulesFor(".board .action")[0];
-  assert.ok(action && /flex-wrap:\s*wrap/.test(action.body),
-    "the card wraps its own parts rather than squeezing them. Found: "
-    + (action ? action.body.trim() : "no rule"));
-  assert.ok(/flex:\s*1 1 240px/.test(who.body),
-    "…and the name block gives way to the rail and the buttons at 240px rather than being "
-    + "squeezed below it. Found: " + who.body.trim());
 }
 
 /* ---------- 11: the welcome message has no placeholder left to hand-edit ---------- */

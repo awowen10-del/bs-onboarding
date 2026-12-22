@@ -83,19 +83,17 @@ const tabRow = (app, name) =>
     person("m", "Milo Midweek", at(3, 32)),
   ] });
 
-  assert.strictEqual(field(rowFor(app, "Tara Today"), "day"), "today");
-  assert.strictEqual(field(rowFor(app, "Will Tomorrow"), "day"), "tomorrow");
-  assert.strictEqual(field(rowFor(app, "Milo Midweek"), "day"), "in 3 days");
+  assert.strictEqual(field(rowFor(app, "Tara Today"), "job-when"), "Today");
+  assert.strictEqual(field(rowFor(app, "Will Tomorrow"), "job-when"), "Tomorrow");
+  assert.strictEqual(field(rowFor(app, "Milo Midweek"), "job-when"), "In 3 days");
 
   // …and the date itself, named by its weekday
   const d = new Date(); d.setDate(d.getDate() + 3);
-  const expect = "Birthday — " + d.toLocaleDateString("en-GB", { weekday: "long" })
+  const expect = d.toLocaleDateString("en-GB", { weekday: "long" })
     + " " + app.ctx.ordinal(d.getDate());
   assert.strictEqual(field(rowFor(app, "Milo Midweek"), "ttl"), expect, "the day is named");
 
-  // today's is marked on the chip as well, because it is the one that cannot wait
-  assert.ok(/class="ch birthday">Today 🎂</.test(rowFor(app, "Tara Today")), "today says so");
-  assert.ok(/class="ch birthday">Birthday</.test(rowFor(app, "Milo Midweek")), "the rest read Birthday");
+  assert.ok(/class="ch act-birthday">/.test(rowFor(app, "Milo Midweek")), "the pill reads Birthday");
   assert.ok(/notes-btn/.test(rowFor(app, "Tara Today")), "the notes icon is on the card");
 }
 
@@ -111,7 +109,7 @@ const tabRow = (app, name) =>
     .map((s) => /<span>([^<]+)<\/span>$/.exec(s)[1]);
   assert.deepStrictEqual(listed, STEPS, "all four, in order, as a checklist");
   assert.ok(/class="detail"/.test(row), "…inside the detail the card expands to");
-  assert.ok(/toggleExpand\('t','birthday'\)/.test(row), "…which the card knows how to open");
+  assert.ok(/toggleExpand\((?:'|&#39;)t(?:'|&#39;),(?:'|&#39;)birthday/.test(row), "…which the card knows how to open");
 }
 
 /* ---------- 4: milestones are marked, consistently with the Birthdays tab ---------- */
@@ -120,8 +118,8 @@ const tabRow = (app, name) =>
   for (const age of MILESTONES) {
     const app = boot({ members: [person("x", "Milestone Mo", at(4, age))] });
     const row = rowFor(app, "Milestone Mo");
-    assert.ok(row.includes("🎉 Turning " + age), "turning " + age + " is flagged on the task");
-    assert.strictEqual(classesOf(row), "action birthday milestone", "…and the row carries the accent");
+    assert.ok(row.includes("Turning " + age), "turning " + age + " is flagged on the task");
+    assert.ok(/ milestone$/.test(classesOf(row)), "…and the row carries the accent");
     assert.ok(/above and beyond/.test(row), "…and says what that means");
     // the same badge the Birthdays tab prints, so the two screens agree on sight
     assert.ok(tabRow(app, "Milestone Mo").includes("🎉 Turning " + age), "…the same on the tab");
@@ -129,8 +127,8 @@ const tabRow = (app, name) =>
   // and an ordinary age is an ordinary card
   const plain = boot({ members: [person("x", "Ordinary Ollie", at(4, 51))] });
   const row = rowFor(plain, "Ordinary Ollie");
-  assert.ok(!/🎉/.test(row), "51 gets no badge");
-  assert.strictEqual(classesOf(row), "action birthday", "…and no accent");
+  assert.ok(!/Turning/.test(row), "51 gets no badge");
+  assert.ok(!/milestone/.test(classesOf(row)), "…and no accent");
   assert.ok(/Get it ready before the day/.test(row), "…just the ordinary prompt");
 }
 
@@ -224,26 +222,10 @@ const tabRow = (app, name) =>
 
   assert.ok(/<div class="group-label">Birthdays this week<span class="gcount">1<\/span>/.test(h),
     "the group is labelled and counted like the others");
-  assert.ok(h.indexOf("Birthdays this week") < h.indexOf('<div class="board">'),
-    "…and sits above the board rather than inside it");
-
-  // the day's work below it is unchanged: the intro lane, then the six week tabs with one
-  // week open — and a birthday is in none of them
-  const board = h.slice(h.indexOf('<div class="board">'));
-  assert.deepStrictEqual((board.match(/data-col="([^"]+)"/g) || []), ['data-col="intro"'],
-    "the intro keeps its own lane");
-  assert.strictEqual((board.match(/id="wktab-\d"/g) || []).length, 6, "…and there are six week tabs");
-  assert.strictEqual((board.match(/class="week-panel"/g) || []).length, 1, "…with one week open");
-  // Tara's NAME is legitimately in a column — she is eight days into her journey and has
-  // touchpoints due. What must not be there is her birthday TASK.
-  assert.ok(!/-birthday"/.test(board), "no birthday task leaked into a column");
-  assert.ok(!/ch birthday/.test(board), "…and no birthday chip");
-  assert.ok(board.includes("Jake Journey"), "…and the journey work is still there");
-
-  // the row is not a journey touchpoint: no Missed, because a birthday cannot be half-done
+  assert.ok(h.indexOf(">Late<") >= 0 && h.indexOf(">Late<") < h.indexOf("Birthdays this week"), "…under the work that's late");
   const row = rowFor(app, "Tara Today");
-  assert.ok(/>Done</.test(row), "there is a Done");
-  assert.ok(!/markMissed/.test(row), "…and no Missed: the day happens whether or not you act");
+  assert.ok(/>Done</.test(row) && !/markMissed/.test(row), "Done, and nothing else: the day happens whether or not you act");
+  assert.ok(!/act-j-birthday/.test(h));
 }
 
 /* ---------- 9: the two trackers keep their own ----------

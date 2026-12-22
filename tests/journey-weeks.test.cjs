@@ -62,13 +62,6 @@ function tableHtml(app) {
     ]),
     "seven touchpoints, the same seven ids, the same seven days — five of them renamed");
 
-  // and each one is filed under the week it opens, which is the whole point of the numbers
-  assert.strictEqual(
-    JSON.stringify(J.filter((it) => it.phase !== "intro")
-      .map((it) => [it.day, app.ctx.journeyWeek(it)])),
-    JSON.stringify([[1, 1], [7, 2], [14, 3], [21, 4], [28, 5], [35, 6]]),
-    "day 0 is week 1's first day, so a check-in on day 7N opens week N+1 and is tabbed there");
-
   // the weeks did not add or remove anything; the postcard did, and it is the only one
   assert.strictEqual(J.length, 7, "seven touchpoints");
   assert.strictEqual(app.ctx.__t.TABLE_COLS.length, 7, "…and the table knows all seven");
@@ -172,11 +165,9 @@ function tableHtml(app) {
   // one week is on screen at a time, so each is opened and read in turn
   for (const [w, name] of [[2, "Week 2 check-in"], [3, "Week 3 check-in"], [4, "Week 4 check-in"],
                            [5, "Week 5 check-in"], [6, "Week 6 check-in"]]) {
-    app.ctx.setOpenWeek(w);
     assert.ok(app.html("todayList").includes(name),
       "Today's moves says " + name + " in week " + w);
   }
-  app.ctx.setOpenWeek(1);
 
   // the table's heads follow the titles: 'wk2' is the Week 2 check-in, so Wk2
   const heads = (tableHtml(app).match(/<th[^>]*>([^<]*)<\/th>/g) || [])
@@ -197,8 +188,8 @@ function tableHtml(app) {
   assert.ok(/You’re starting to settle in now/.test(wk3.seed), "the seed line is the seed line");
   assert.ok(pb.includes("End the voice note with this"), "…still labelled on the card");
   assert.ok(pb.includes("This is the bit we want"), "…and still printed in full");
-  app.ctx.setOpenWeek(3);          // the seed line rides the day-14 check-in, which opens week 3
-  assert.ok(app.html("todayList").includes("End the voice note with this:"),
+  app.ctx.ciOpen("b");
+  assert.ok(app.html("ciDrawer").includes("End the voice note with this:"),
     "…and still on the card a coach reads at the time");
 }
 
@@ -230,7 +221,6 @@ function tableHtml(app) {
   const wk2 = app.ctx.__t.JOURNEY.find((it) => it.id === "wk2");
   assert.strictEqual(app.ctx.tpTitle(wk2), "Week 2 check-in", "the default is the new name");
 
-  app.ctx.setOpenWeek(2);          // the day-7 check-in's own week, so its card is on screen
   app.ctx.pbSetField("wk2", "title", "Second-week catch-up");
   app.ctx.renderAll();
   assert.ok(app.html("playbookList").includes("Second-week catch-up"), "an override still applies");

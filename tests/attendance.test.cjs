@@ -314,8 +314,8 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
 {
   const app = boot({ retention: [sliding("m", "Mo Member", [3, 2, 1])] });
   const h = app.html("retTodayList");
-  assert.ok(h.includes("Check in with Mo Member — attendance dropping"), "the task is worded as specified");
-  assert.ok(h.includes("Attendance to chase"), "…under its own heading");
+  assert.ok(h.includes("sessions, three weeks running"), "it says what has happened");
+  assert.ok(h.includes("At risk: check in with them"), "…under its own heading");
   assert.ok(h.includes("3 → 2 → 1"), "…showing the slide");
   assert.ok(h.includes("notes-btn"), "…with the shared notes to hand");
 
@@ -328,12 +328,12 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
   assert.ok(before >= 1);
 
   // actioning it takes it away and it does not come back
-  app.ctx.retToggleDone("m", run.key, true);
+  app.ctx.retToggleDone("m", run.key, true); app.releaseNow();
   assert.strictEqual(app.ctx.attendanceAlert(app.findMember("m")), null, "dealt with");
-  assert.ok(!app.html("retTodayList").includes("attendance dropping"), "…and off the screen");
+  assert.ok(!app.html("retTodayList").includes("three weeks running"), "…and off the screen");
   assert.strictEqual(Number(app.el("retTodayCount").textContent), before - 1);
   app.ctx.renderAll();
-  assert.ok(!app.html("retTodayList").includes("attendance dropping"), "…and stays off");
+  assert.ok(!app.html("retTodayList").includes("three weeks running"), "…and stays off");
 
   // A continuation of the SAME slide is the same slide, not a new one. Their run was the
   // three weeks ending last week; a 0 this week makes 2 → 1 → 0, which overlaps it.
@@ -356,7 +356,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
   assert.notStrictEqual(second.key, firstRun.key, "…as its own task");
   assert.ok(second.weeks[0] > firstRun.weeks[2], "…and it begins after the old one ended");
   fresh.ctx.renderAll();
-  assert.ok(fresh.html("retTodayList").includes("attendance dropping"), "…back on Today's moves");
+  assert.ok(fresh.html("retTodayList").includes("three weeks running"), "…back on Today's moves");
 }
 
 /* ---------- 10: what a coach sees without opening anything ---------- */
@@ -450,7 +450,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
   assert.strictEqual(app.html("todayList") + app.html("memberList"), onboardingBefore,
     "an attendance import does not touch the onboarding tracker at all");
   assert.strictEqual(app.cached().length, 0, "…nor its roster row");
-  assert.ok(app.html("retTodayList").includes("Welcome card"), "the member journey is unaffected");
+  assert.ok(app.html("retTodayList").includes("act-m-welcome_card"), "the member journey is unaffected");
 }
 
 /* ---------- 13: the tab is a WATCH LIST, and membership is what puts you on it ----------

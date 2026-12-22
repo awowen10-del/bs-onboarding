@@ -108,7 +108,8 @@ const DEFAULT_WHY_WK2 = "Name the win before they start doubting it.";
 
   const today = app.html("todayList");
   assert.ok(today.includes("Week 2 — the check-in that matters"), "Today's moves says the new title");
-  assert.ok(today.includes("Voice note. Warm, specific, short."), "…and the new description in the detail");
+  app.ctx.ciOpen("a");
+  assert.ok(app.html("ciDrawer").includes("Voice note. Warm, specific, short."), "…and its panel the new description"); app.ctx.ciClose();
   assert.ok(!today.includes(DEFAULT_WK2), "…with the old wording gone from the card");
 
   const tbl = tableHtml(app);
@@ -139,8 +140,8 @@ const DEFAULT_WHY_WK2 = "Name the win before they start doubting it.";
   assert.ok(today.includes("Set them up on GoTeamUp for the 6 Week Challenge"),
     "the checklist on Ned's intro card says the same new words");
   // Sara's day-14 check-in opens week 3, and the folder shows one week at a time
-  app.ctx.setOpenWeek(3);
-  assert.ok(app.html("todayList").includes("You are settling in."),
+  app.ctx.ciOpen("s");
+  assert.ok(app.html("ciDrawer").includes("You are settling in."),
     "and Sara's card carries the new seed line");
 
   // the remaining four steps are untouched, and there are still five of them

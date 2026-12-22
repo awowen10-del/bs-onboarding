@@ -103,7 +103,7 @@ function setFollowUp(app, id, ts) {
 
   assert.strictEqual(app.ctx.followUpPending(app.find("fin")), true);
   assert.strictEqual(app.ctx.followUpDue(app.find("fin")), false, "not due for another three days");
-  assert.ok(!app.html("todayList").includes("Follow-ups to make"), "nothing on Today yet");
+  assert.ok(!app.html("todayList").includes("act-fin-followup"), "nothing on Today yet");
   assert.strictEqual(app.el("todayCount").textContent, "0", "and it is not counted");
   // it is visible on their card, though, so we know it is booked in — and the card is on
   // Left & Needs Followup, which is the tab that exists to hold exactly this state
@@ -122,12 +122,12 @@ function setFollowUp(app, id, ts) {
   assert.strictEqual(app.ctx.isInactive(m), true);
 
   const today = app.html("todayList");
-  assert.ok(today.includes("Follow-ups to make"), "…yet the follow-up group appears");
+  assert.ok(today.includes(">Due today<"), "…yet it is due today");
   assert.ok(today.includes("Kelly Finished"), "…with their name on it");
   assert.ok(today.includes("followUpDone(&#39;fin&#39;)") || today.includes("followUpDone('fin')"), "Done button present");
   assert.ok(today.includes("followUpSnooze"), "Snooze button present");
   assert.strictEqual(app.el("todayCount").textContent, "1", "and it counts as a move to make");
-  assert.ok(!today.includes("Overdue"), "on the day itself it is not overdue");
+  assert.ok(!today.includes("overdue-flag"), "on the day itself it is not overdue");
 }
 
 /* ---------- 6: a date that has passed still surfaces, flagged overdue ---------- */
@@ -135,20 +135,20 @@ function setFollowUp(app, id, ts) {
   const app = boot({ members: [finisher(false)] });
   setFollowUp(app, "fin", daysFromToday(-5));
   assert.strictEqual(app.ctx.followUpDue(app.find("fin")), true, "a missed follow-up does not expire");
-  assert.ok(app.html("todayList").includes("Overdue"));
+  assert.ok(app.html("todayList").includes("days late"));
 }
 
 /* ---------- 7: Done retires it permanently ---------- */
 {
   const app = boot({ members: [finisher(false)] });
   setFollowUp(app, "fin", daysFromToday(-2));
-  assert.ok(app.html("todayList").includes("Follow-ups to make"));
+  assert.ok(app.html("todayList").includes("act-fin-followup"));
 
   app.ctx.followUpDone("fin"); app.releaseNow();
   const m = app.find("fin");
   assert.strictEqual(m.followUpStatus, "done");
   assert.strictEqual(app.ctx.followUpDue(m), false);
-  assert.ok(!app.html("todayList").includes("Follow-ups to make"), "off Today");
+  assert.ok(!app.html("todayList").includes("act-fin-followup"), "off Today");
   assert.strictEqual(app.el("todayCount").textContent, "0");
   assert.ok(!app.html("memberList").includes("Follow-up "), "and off the card");
   assert.strictEqual(app.cached()[0].followUpStatus, "done", "persisted for the rest of the team");
@@ -169,26 +169,26 @@ function setFollowUp(app, id, ts) {
   assert.strictEqual(m.followUpStatus, "pending", "still pending — snoozing is not finishing");
   assert.strictEqual(m.followUpOn, daysFromToday(30), "30 days from today, not from the old date");
   assert.strictEqual(app.ctx.followUpDue(m), false);
-  assert.ok(!app.html("todayList").includes("Follow-ups to make"), "gone for now");
+  assert.ok(!app.html("todayList").includes("act-fin-followup"), "gone for now");
   assert.strictEqual(app.cached()[0].followUpOn, daysFromToday(30));
 
   // wind the clock forward: the day arrives and it is back
   m.followUpOn = daysFromToday(0);
   app.ctx.renderAll();
-  assert.ok(app.html("todayList").includes("Follow-ups to make"), "and back when the date comes round");
+  assert.ok(app.html("todayList").includes("act-fin-followup"), "and back when the date comes round");
 }
 
 /* ---------- 9: changing or undoing the decision takes the reminder with it ---------- */
 {
   const app = boot({ members: [finisher(false)] });
   setFollowUp(app, "fin", daysFromToday(0));
-  assert.ok(app.html("todayList").includes("Follow-ups to make"));
+  assert.ok(app.html("todayList").includes("act-fin-followup"));
 
   app.ctx.setOutcome("fin", null);                       // "Undo decision"
   let m = app.find("fin");
   assert.strictEqual(m.followUpOn, null, "undoing the decision clears the follow-up");
   assert.strictEqual(m.followUpStatus, null);
-  assert.ok(!app.html("todayList").includes("Follow-ups to make"));
+  assert.ok(!app.html("todayList").includes("act-fin-followup"));
 
   // and if they turn round and join after all
   setFollowUp(app, "fin", daysFromToday(0));
@@ -205,7 +205,7 @@ function setFollowUp(app, id, ts) {
   const m = app.find("fin");
   assert.strictEqual(m.followUpOn, null, "the Left button schedules nothing");
   assert.strictEqual(m.followUpStatus, null);
-  assert.ok(!app.html("todayList").includes("Follow-ups to make"));
+  assert.ok(!app.html("todayList").includes("act-fin-followup"));
   assert.ok(!app.html("memberList").includes("Follow-up "));
 }
 

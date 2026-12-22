@@ -76,8 +76,7 @@ assert.ok(HTML.includes("const CB_ROW_KEY = 'checkin-briefs';"));
 assert.ok(HTML.includes("CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY]);"));
 assert.ok(HTML.includes("filter:'key=eq.'+CB_ROW_KEY"));
 assert.ok(HTML.includes("function isCheckinItem(item){ return !!item && (/^wk\\d$/.test(item.id) || item.free===true); }"));
-assert.ok(HTML.includes("${ci ? cbDetailHtml(m, item) : ''}"));
-assert.ok(HTML.includes("cbOpen.has(m.id+'-'+item.id)"));
+assert.ok(HTML.includes("isCheckinItem(it) ? cbDetailHtml(m, it,"));
 // scheduled every morning after the attendance sync
 assert.ok(/\[functions\."checkin-brief-daily"\]\s+schedule = "50 6 \* \* \*"/.test(fs.readFileSync(path.join(__dirname, "..", "netlify.toml"), "utf8")));
 // ---- the week a check-in is about: the last FULL Monday to Sunday, whatever day you look ----

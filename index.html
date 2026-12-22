@@ -1281,6 +1281,7 @@
   .tour-start b{display:block;font-size:16px} .tour-start small{display:block;font-size:14px;color:var(--ink-dim);margin-top:2px}
   .tour-start .go{font-weight:650;white-space:nowrap}
   .tourbtn{display:none}
+  .tour-start[hidden],header.mast .tourbtn[hidden]{display:none}
   .sh-homelink{appearance:none;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;padding:12px 0;min-height:44px;cursor:pointer}
   .sh-wrap{max-width:760px}
   .sh-back{appearance:none;background:none;border:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink-dim);padding:10px 0;min-height:44px;cursor:pointer}
@@ -1786,7 +1787,7 @@
       color:var(--side-dim);font:500 14px var(--body);text-align:left;cursor:pointer;white-space:nowrap}
     header.mast .tourbtn:hover{background:var(--side-2);color:var(--side-ink)}
     header.mast .tourbtn svg{width:15px;height:15px;flex:0 0 auto}
-    header.mast .tourbtn ~ .mast-meta,header.mast .tourbtn ~ .mast-meta.hide{margin-top:0;padding-top:16px}
+    header.mast .tourbtn:not([hidden]) ~ .mast-meta,header.mast .tourbtn:not([hidden]) ~ .mast-meta.hide{margin-top:0;padding-top:16px}
     .tour-start{display:none}
     main.wrap{max-width:1200px;padding-left:44px;padding-right:44px;padding-top:40px}
     .brand .btxt{display:none}
@@ -2485,7 +2486,9 @@
 <!-- The tutorial (address ends ?tour): the same page with pretend people, and nothing can be sent or saved.
      Its first file has to run before anything below, so it is written in here. See tour/practice.js. -->
 <script>
-  if(/[?&]tour\b/.test(location.search)) document.write('<link rel="stylesheet" href="tour/tour.css"><script src="tour/practice.js"><\/script><script defer src="tour/steps.js"><\/script><script defer src="tour/tour.js"><\/script>');
+  // Ash only: his button leaves this mark in the tab, and any ordinary visit wipes it. Without it the address is just the tracker.
+  if(!/[?&]tour\b/.test(location.search)) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
+  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css"><script src="tour/practice.js"><\/script><script defer src="tour/steps.js"><\/script><script defer src="tour/tour.js"><\/script>');
 </script>
 <!-- Supabase browser client (loaded from their CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2557,7 +2560,7 @@
     <div class="mast-right">
       <button type="button" class="findbtn" id="findBtn" onclick="openFind()" title="Find a challenger or a member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anyone<kbd>⌘K</kbd></button>
       <button type="button" class="homebtn hide" id="homeBtn" onclick="goHome()" title="Back to the home screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M9.8 20v-5.6h4.4V20"/></svg><span class="hb-arrow" aria-hidden="true">←</span> Home</button>
-      <button type="button" class="tourbtn" onclick="startTour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>How it all works</button>
+      <button type="button" class="tourbtn" hidden onclick="startTour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>How it all works</button>
       <!-- The one count of how many challengers are on the journey. It used to be quoted
            twice — here and in the date banner on Today's moves — under two different rules,
            so the corner said 19 while the banner said 14. There is one rule now
@@ -2611,7 +2614,7 @@
     <div id="homeShift"></div>
     <div id="homeUrgent"></div>
     <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
-    <button type="button" class="tour-start" onclick="startTour()"><span><b>New here? See how it all works</b><small>A click-through tutorial with pretend people</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>
+    <button type="button" class="tour-start" hidden onclick="startTour()"><span><b>How it all works</b><small>The team tutorial. Only you can see this</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>
   </section>
 
   <!-- ===== TODAY ===== -->
@@ -4121,10 +4124,15 @@ function showMe(){
   document.querySelectorAll('.me-name').forEach(e=>{ e.textContent = me ? me.name : ''; });
   ['whoBar','stillYou'].forEach(id=>{ const e = document.getElementById(id); if(e && e.style.setProperty) e.style.setProperty('--c', c); });
   document.getElementById('whoBar').classList.toggle('hide', !me);
+  const owner = !!me && me.role==='owner';       // the tutorial is Ash's to open
+  document.querySelectorAll('.tourbtn,.tour-start').forEach(b=>{ b.hidden = !owner; });
+  if(!owner) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
   if(document.body) document.body.classList.toggle('has-who', !!me);
 }
 /* The tutorial is this same page on a pretend copy of the data, so it opens fresh. */
 async function startTour(){
+  if(!me || me.role!=='owner') return;
+  try{ sessionStorage.setItem('bsj_tour_ok','1'); }catch(e){ return; }
   if(sb) await Promise.race([saveEverything().catch(()=>{}), new Promise(r=>setTimeout(r,2500))]);
   location.href = location.pathname+'?tour';
 }

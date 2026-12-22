@@ -9,7 +9,9 @@ const { ITEMS, GROUPS } = require("../netlify/lib/shifts.js");
 const loader = html.indexOf("tour/practice.js\"><\\/script>");
 assert.ok(loader > 0, "the page loads the tutorial's pretend world");
 assert.ok(loader < html.indexOf("supabase-js"), "before the real database library");
-assert.ok(/if\(\/\[\?&\]tour\\b\/\.test\(location\.search\)\)/.test(html), "and only when the address says so");
+assert.ok(html.includes("if(/[?&]tour\\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'"), "and only when the address says so, in a tab Ash opened it from");
+assert.ok(/async function startTour\(\)\{\s*if\(!me \|\| me\.role!=='owner'\) return;/.test(html), "only Ash can start it");
+assert.strictEqual((html.match(/class="tour(btn|-start)" hidden/g) || []).length, 2, "its buttons start hidden, and only Ash's sign-in shows them");
 assert.strictEqual((html.match(/onclick="startTour\(\)"/g) || []).length, 2, "a button on the menu, and one on home for phones");
 
 // run it with nothing but a pretend window, and try to get out

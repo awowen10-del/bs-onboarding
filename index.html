@@ -1553,6 +1553,8 @@
     .pbx-toc-it.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
       background:var(--spark)}
   }
+  /* The sidebar already goes to both trackers. Phones have no sidebar, so the cards stay there. */
+  @media (min-width:1024px){ .home-lead,.home-grid{display:none} }
   @media (min-width:1024px){ .toast{left:calc(50% + var(--side-w) / 2);max-width:calc(100vw - var(--side-w) - 32px)} }
 
   /* ---------- the house style on a phone ----------
@@ -9147,7 +9149,9 @@ function renderShiftHome(){
       <b>${mine?(s.late?'Overdue: complete':'Complete')+' your post-session checklist':'Checklist missed: '+esc(shTitle(s))}</b>
       <small>${mine ? esc(shTitle(s))+', '+shDay(s,{day:'numeric',month:'short'})+(s.coaches.length>1?' · one between '+esc(shNames(s.coaches)):'') : shDay(s,{day:'numeric',month:'short'})+' · '+esc(shNames(s.coaches))}</small></span>
       <span class="go">${mine?'Start':'Open'} <span aria-hidden="true">→</span></span></button>`;
-  el.innerHTML = shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('');
+  let tried = false; try{ tried = !!localStorage.getItem('bsj_practised'); }catch(e){}
+  const practice = me && me.role==='owner' && !tried ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
+  el.innerHTML = practice + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('');
   const n = document.getElementById('shiftCount');
   if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); }
 }
@@ -9282,6 +9286,7 @@ async function shSend(){
   try{
     const r = await shiftCall({ action:'save', id:cur.shift.id, token:cur.token, answers:cur.a, notes:cur.notes.filter(n=>(cur.a[n.q]||{}).v==='yes').map(({q,pid,text,follow,who})=>({q,pid,text,follow,who})) });
     shDraftDrop(cur.shift.id);
+    if(r.practice){ try{ localStorage.setItem('bsj_practised','1'); }catch(e){} if(sf===cur){ Object.assign(cur,{ state:'practised', done:r }); renderShifts(); renderShiftHome(); window.scrollTo && window.scrollTo(0,0); } return; }
     shHome.mine = shHome.mine.filter(s=>s.id!==cur.shift.id); shHome.missed = shHome.missed.filter(s=>s.id!==cur.shift.id); renderShiftHome();
     if(sf===cur){ sf=null; goHome(); window.scrollTo && window.scrollTo(0,0); }
     showToast(r.shift.slack ? 'Checklist done and posted in Slack. Have a good one.' : "Checklist saved. Slack isn't answering, so it'll post by itself within the hour.", null);
@@ -9291,11 +9296,22 @@ function shiftFormHtml(){
   const back = '<button type="button" class="sh-back" onclick="shiftNotes()">← All shift notes</button>';
   if(sf.state==='loading') return back+'<p class="sh-when">Getting who was in from GoTeamUp…</p>';
   if(sf.state==='error') return back+`<p class="sh-msg">${esc(sf.msg)}</p><button type="button" class="btn" onclick="shiftOpen('${esc(sf.shift.id)}')">Try again</button>`;
+  if(sf.state==='practised'){
+    const n = sf.done.shift.notes.filter(x=>x.name), names = l => shNames([...new Set(l.map(x=>x.name))]), six = n.filter(x=>x.group==='six');
+    const f = sf.done.shift.notes.filter(x=>x.follow);
+    const slack = t => esc(t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/^> ?/gm,'')).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|\n)_([^_\n]+)_/g,'$1<i>$2</i>');
+    return `${back}<div class="sec-head"><h2>Practice done</h2></div><p class="sh-when">Nothing was sent or saved. On a real shift, this is what would have happened.</p>
+      <div class="sh-q"><div class="sh-lbl">Posted in Slack</div><div class="sh-in" style="padding:8px 0 0">${sf.done.slackPost.map(t=>`<p>${slack(t)}</p>`).join('')}</div></div>
+      <div class="sh-q"><div class="sh-lbl">Added to their notes, in GHL and here</div><div class="sh-hint">${n.length?esc(names(n)):'Nobody this time'}</div></div>
+      <div class="sh-q"><div class="sh-lbl">Added to Dan's check-in cards</div><div class="sh-hint">${six.length?esc(names(six)):'Nobody this time. Only people on their 6 weeks go here.'}</div></div>
+      <div class="sh-q"><div class="sh-lbl">Added to the follow-up list</div><div class="sh-hint">${f.length?f.map(x=>esc((x.name?x.name+': ':'')+x.text+' ('+x.who+')')).join('<br>'):'Nothing this time'}</div></div>
+      <button type="button" class="btn primary" onclick="shiftOpen('practice')">Have another go</button>`;
+  }
   const s = sf.shift, inn = sf.people.filter(p=>p.here==='came'||p.here==='booked').length;
   return `${back}<div class="sec-head"><h2>Post-session checklist</h2></div>
-    <p class="sh-when"><b>${esc(shTitle(s))}</b>, ${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))} · ${sf.live?inn+(inn===1?' person':' people')+' in':"GoTeamUp isn't answering, so search for names"}<br>This goes in as <b>${esc(me?me.name:'')}</b>.</p>
+    <p class="sh-when"><b>${esc(shTitle(s))}</b>, ${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))} · ${sf.live?inn+(inn===1?' person':' people')+' in':"GoTeamUp isn't answering, so search for names"}<br>${s.practice?'<b>Practice.</b> The names are real, but nothing gets sent or saved.':`This goes in as <b>${esc(me?me.name:'')}</b>.`}</p>
     ${sf.items.map(shQuestionHtml).join('')}
-    <div class="sh-foot"><button type="button" class="btn primary" onclick="shSend()"${sf.saving?' disabled':''}>${sf.saving?'Sending…':'Send and post to Slack'}</button><span class="sh-msg" role="status">${esc(sf.msg||'')}</span></div>`;
+    <div class="sh-foot"><button type="button" class="btn primary" onclick="shSend()"${sf.saving?' disabled':''}>${sf.saving?'Sending…':s.practice?'Finish practice':'Send and post to Slack'}</button><span class="sh-msg" role="status">${esc(sf.msg||'')}</span></div>`;
 }
 
 /* ---- looking back ---- */
@@ -9317,7 +9333,7 @@ function shiftDoneHtml(s){
   return (parts||'<p>Nothing to report.</p>')+(not.length?`<h4>Not done</h4><p>${not.map(i=>esc(i.label.replace(/\?$/,''))).join('\n')}</p>`:'');
 }
 function shiftListHtml(){
-  const head = '<div class="sec-head"><h2>Shift notes</h2></div>';
+  const head = '<div class="sec-head"><h2>Shift notes</h2>'+(me && me.role==='owner'?'<button type="button" class="btn sm ghost" onclick="shiftOpen(\'practice\')">Practise a checklist</button>':'')+'</div>';
   if(!sh.shifts) return head+(sh.state==='error'?`<p class="sh-msg">${esc(sh.msg)}</p><button type="button" class="btn" onclick="shiftListLoad()">Try again</button>`:'<p class="sh-when">Getting the checklists…</p>');
   const todo = sh.shifts.filter(s=>!s.done), done = sh.shifts.filter(s=>s.done);
   const f = done.flatMap(s=>s.notes.filter(n=>n.follow).map(n=>({s,n}))), open = f.filter(x=>!x.n.followDone), ticked = f.filter(x=>x.n.followDone && Date.now()-x.n.followDone.at<7*MS_DAY);

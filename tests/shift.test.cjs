@@ -8,7 +8,7 @@ let events, people, tables, slack, notes, slackDown, tuDown, handed, tick;
 const reset = () => {
   tick = 0; slackDown = tuDown = false; handed = []; slack = { team: [], ash: [] }; notes = {};
   events = [ev("06", ["Grace Terry"]), ev("10", ["Grace Terry"]), ev("11", ["Dan Baker"], { name: "Unstuck Chat with a Coach" }), ev("16", ["Gareth Scott", "Daniel Baker"]), ev("20", ["Gareth Scott"]), ev("17", ["Dan Baker"], { status: "cancelled" })];
-  people = [["Emma Goulden", "em@x", "attended"], ["emma dalby", "ed@x", "attended"], ["New Person", "np@x", "attended"], ["Luke Purcell", "lp@x", "late_cancelled"], ["Not Coming", "nc@x", "not_registered"]].map(([n, email, status], i) => ({ status, event: ev("06", []), customer: { id: 100 + i, first_name: n.split(" ")[0], last_name: n.split(" ")[1], email } }));
+  people = [["Emma Goulden", "em@x", "attended"], ["emma dalby", "ed@x", "attended"], ["New Person", "np@x", "attended"], ["Luke Purcell", "lp@x", "late_cancelled"], ["Not Coming", "nc@x", "not_registered"], ["Helpful", "HS@x", "attended"]].map(([n, email, status], i) => ({ status, event: ev("06", []), customer: { id: 100 + i, first_name: n.split(" ")[0], last_name: n.split(" ")[1], email } }));
   tables = { bodysculpt: { roster: { value: [{ id: "em", name: "Emma Goulden", email: "em@x" }, { id: "lp", name: "Luke Purcell", email: "LP@x" }, { id: "gone", name: "Left Already", outcome: "left" }] },
     "attendance-teamup": { value: { members: [{ id: "ghlEmmaDalby1", tid: "101", name: "Emma Dalby", email: "ed@x", since: "2026-11-20" }, { id: "ghlOldHand001", tid: "900", name: "Old Hand", email: "oh@x", since: "2024-01-01" }] } },
     retention: { value: [{ id: "ret1", name: "Just Stayed", email: "js@x", joined: Date.parse("2026-12-18") }, { id: "ret2", name: "Old Hand", email: "oh@x" }, { id: "ret3", name: "Moved Away", left: true }] },
@@ -29,6 +29,7 @@ global.fetch = async (url, o = {}) => {
     if (q("key").startsWith("like.")) return res(200, Object.keys(T).filter((k) => k.startsWith("20")).sort().reverse().map((k) => T[k]));
     const r = T[q("key").slice(3)]; return res(200, r ? [r] : []);
   }
+  if (u.pathname === "/contacts/search" && b.filters) return res(200, { contacts: [{ id: "st1", firstName: "Helpful", lastName: "Staff", email: "hs@x", tags: ["staff"] }, { id: "st2", firstName: "Old", lastName: "Hand", email: "oh@x", tags: ["staffordshire"] }] });
   if (u.pathname === "/contacts/search") return res(200, { contacts: contacts.filter((c) => (c.firstName + " " + c.lastName).toLowerCase() === b.query.toLowerCase()) });
   if (u.pathname.endsWith("/duplicate")) return res(200, { contact: contacts.find((c) => c.email === q("email")) || null });
   const [, , id, sub] = u.pathname.split("/"); if (!sub) return contacts.some((c) => c.id === id) ? res(200, { contact: contacts.find((c) => c.id === id) }) : res(404, {});
@@ -55,6 +56,15 @@ const no = () => Object.fromEntries(S.ITEMS.map((i) => [i.id, i.type === "check"
   assert.deepEqual([by["Emma Goulden"].here, by["Luke Purcell"].here, by["Old Hand"].here, by["Not Coming"], by["Left Already"]], ["came", "cancelled late", undefined, undefined, undefined]);
   assert.deepEqual([by["Just Stayed"].group, by["Moved Away"], r.people.filter((p) => p.name === "Old Hand").length], ["new90", undefined, 1], "just stayed on counts as a member; nobody twice"); assert.ok(!JSON.stringify(r.people).includes("@"), "no emails go to the page"); assert.ok(!r.items.some((i) => i.when), "the Monday jobs are only on a Monday");
   assert.deepEqual([S.itemsFor("2027-01-04"), S.itemsFor("2027-01-11")].map((l) => l.filter((i) => i.when).length), [2, 1]);
+  assert.ok(!Object.keys(by).some((n) => n.startsWith("Helpful")), "staff who train aren't clients"); assert.ok(by["Old Hand"], "only the exact tag counts");
+  // practice: Ash only, real names, and nothing leaves
+  { const before = JSON.stringify(tables), A = no(); A.six = { v: "yes" };
+    assert.equal((await call("grace", { action: "open", id: "practice" })).status, 403); assert.equal((await call("grace", { action: "save", id: "practice", answers: A })).status, 403);
+    const o = await call("ash", { action: "open", id: "practice" }); assert.ok(o.shift.practice && o.people.length > 3);
+    assert.equal((await call("ash", { action: "save", id: "practice", answers: { ...A, wow: {} }, notes: [] })).status, 400, "same rules as the real one");
+    const d = await call("ash", { action: "save", id: "practice", answers: A, notes: [{ q: "six", pid: by["Emma Goulden"].pid, text: "Trying it" }] });
+    assert.ok(d.practice && d.slackPost.some((t) => t.includes("*Emma Goulden*: Trying it")));
+    assert.equal(JSON.stringify(tables), before, "nothing saved"); assert.deepEqual([slack.team.length, slack.ash.length, handed.length, Object.keys(notes).length], [0, 0, 0, 0], "nothing sent"); }
   // nothing half done gets in
   const A = no(); for (const [x, m] of [[{ ...A, six: {} }, /Answer/], [{ ...A, six: { v: "yes" } }, /Add who/], [{ ...A, other: { v: "yes" } }, /Fill in/]]) { const e = await call("grace", { action: "save", id: E, answers: x, notes: [] }); assert.equal(e.status, 400); assert.match(e.error, m); }
   assert.equal(slack.team.length, 0);

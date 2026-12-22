@@ -28,6 +28,15 @@ async function act(b, coach, now) {
     const all = (await S.allShifts(120)).filter((s) => s.done || S.isAsked(s, now));
     return { shifts: all.map((s) => (s.done ? full(s, now) : head(s, now))), items: S.ITEMS, groups: S.GROUPS };
   }
+  if (b.id === 'practice') {
+    // for Ash only, and nothing here is saved, posted or sent
+    if (coach.role !== 'owner') throw S.fail(403, 'Only Ash can practise.');
+    const { shift, from } = S.practiceShift(coach.name, now), [{ people, live }, team] = await Promise.all([S.peopleFor(shift, from), S.team()]);
+    if (b.action === 'open') return { shift: { ...head(shift, now), practice: true }, items: S.itemsFor(shift.day), groups: S.GROUPS, team, live, people: people.map(({ pid, name, group, here }) => ({ pid, name, group, here })) };
+    if (b.action !== 'save') throw S.fail(400, 'Unknown action');
+    const s = { ...shift, ...S.readForm(b, shift, people, team, coach.name), done: { by: coach.name, at: now } };
+    return { practice: true, shift: full(s, now), slackPost: S.slackPost(s).blocks.map((x) => (x.text ? x.text.text : x.elements ? x.elements[0].text : '')).filter(Boolean) };
+  }
   if (typeof b.id !== 'string' || !/^20\d\d-\d\d-\d\d-(early|late)$/.test(b.id)) throw S.fail(400, 'Which shift?');
   const shift = await S.oneShift(b.id);
   if (!shift) throw S.fail(404, "That shift isn't on the tracker.");

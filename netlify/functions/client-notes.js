@@ -164,4 +164,4 @@ exports.handler = async (event) => {
     return out(502, { error: "Couldn't reach GHL just now. Try again in a minute." });
   }
 };
-Object.assign(exports, { signed, addNote, tidy, plain, resolve, notesFor, coachNotesFor, readRow, patchRow, norm, LINKS, COUNTS });
+Object.assign(exports, { ghl, LOCATION, signed, addNote, tidy, plain, resolve, notesFor, coachNotesFor, readRow, patchRow, norm, LINKS, COUNTS });

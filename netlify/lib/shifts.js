@@ -198,10 +198,23 @@ const allShifts = async (limit = 60) => (await db(TABLE, `key=like.20*&select=va
 const oneShift = async (id) => { const r = await db(TABLE, `key=eq.${encodeURIComponent(id)}&select=value`); return r[0] && r[0].value; };
 const editShift = (id, change) => editRow(id, change, TABLE);
 const team = async () => (await db('coaches', 'active=is.true&select=name&order=name')).map((c) => c.name);
-async function peopleFor(shift) {
-  const [roster, att, retention, came] = await Promise.all([mainRow('roster'), mainRow('attendance-teamup'), mainRow('retention'),
+/* Our own people train too. Anyone tagged `staff` in GHL is never offered as a client. */
+async function staffList() {
+  const { ghl, LOCATION } = require('../functions/client-notes');
+  const r = await ghl('/contacts/search', 'POST', { locationId: LOCATION(), page: 1, pageLimit: 100, filters: [{ field: 'tags', operator: 'contains', value: ['staff'] }] });
+  return (r.contacts || []).filter((c) => (c.tags || []).some((t) => norm(t) === 'staff'));
+}
+const isStaff = (staff, p) => staff.some((c) => (c.email && p.email && norm(c.email) === norm(p.email)) || norm([c.firstName, c.lastName].filter(Boolean).join(' ')) === norm(p.name));
+async function peopleFor(shift, id = shift.id) {
+  const [roster, att, retention, staff, came] = await Promise.all([mainRow('roster'), mainRow('attendance-teamup'), mainRow('retention'), staffList().catch((e) => { console.log('SHIFTS staff: ' + e.message); return []; }),
     attendance(shift.day).catch((e) => { console.log('SHIFTS who was in: ' + e.message); return null; })]);
-  return { people: withAttendance(whoIsWho(roster, att, retention, shift.day), came || [], shift.id), live: !!came };
+  return { people: withAttendance(whoIsWho(roster, att, retention, shift.day), came || [], id).filter((p) => !isStaff(staff, p)), live: !!came };
+}
+
+/* A pretend shift for Ash to try the checklist with. It uses who was really in, and is never kept. */
+function practiceShift(name, now = Date.now()) {
+  const l = london(now), id = l.hour < 12 ? addDay(l.day, -1) + '-late' : l.day + '-early';
+  return { shift: { id: 'practice', day: id.slice(0, 10), part: id.slice(11), coaches: [name], sessions: 0, startsAt: now, endsAt: now }, from: id };
 }
 
 /* Bring the last couple of days' shifts in from GoTeamUp. A done one is never touched. */
@@ -227,5 +240,5 @@ async function slackSend(which, body) {
   if (!r.ok) throw new Error('Slack ' + r.status + ' ' + (await r.text()).slice(0, 120));
 }
 
-module.exports = { ITEMS, GROUPS, TABLE, MARK, FIRST_DAY, LOCK_FOR, itemsFor, shiftsFrom, whoIsWho, withAttendance, firstNinety, readForm, slackPost, noteText, writtenFor, missedPost, shiftName,
+module.exports = { practiceShift, ITEMS, GROUPS, TABLE, MARK, FIRST_DAY, LOCK_FOR, itemsFor, shiftsFrom, whoIsWho, withAttendance, firstNinety, readForm, slackPost, noteText, writtenFor, missedPost, shiftName,
   isLate, isAsked, london, addDay, fail, env, allShifts, oneShift, editShift, team, peopleFor, syncShifts, slackSend };

@@ -1596,28 +1596,28 @@
   }
   /* The weeks are a path: one arrow into the next, left to right, the way people move along it.
      An arrow's colour is the state of that week: orange needs you now, black is later this week,
-     green is all ticked, pale is nobody. Phones read down the page instead, so they skip this. */
+     green is all ticked, pale is nobody. On a phone the same path runs down the page. */
+  .ci-col{background:none;border-radius:0;padding:0;min-height:0}
+  .ci-coltitle,.ci-col.ci-done .ci-coltitle{font-size:14.5px;font-weight:700;color:var(--ink-faint)}
+  .ci-n{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;border-radius:12px;
+    font-size:12.5px;font-weight:750;background:var(--card);color:var(--ink)}
+  .ci-col.none .ci-n{display:none}
+  .ci-col.now .ci-colhead{background:var(--spark)} .ci-col.now .ci-coltitle{color:var(--side)}
+  .ci-col.soon .ci-colhead{background:var(--ink)} .ci-col.soon .ci-coltitle{color:var(--on-accent)}
+  .ci-col.ok .ci-colhead{background:var(--green)} .ci-col.ok .ci-coltitle,.ci-col.ci-done.ok .ci-coltitle{color:var(--on-green)}
+  .ci-card.done .ci-donemark{background:rgba(var(--green-rgb),.13);color:var(--green)}
   @media (min-width:640px){
     .ci-board{gap:6px;align-items:start}
-    .ci-col{background:none;border-radius:0;padding:0;min-height:0}
     .ci-colhead{--tip:15px;flex-wrap:nowrap;justify-content:space-between;gap:6px;height:46px;margin:0 calc(3px - var(--tip)) 12px 0;
       padding:0 calc(var(--tip) + 9px) 0 calc(var(--tip) + 10px);background:var(--navy-2);
       clip-path:polygon(0 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,0 100%,var(--tip) 50%)}
     .ci-col:first-child .ci-colhead{padding-left:14px;border-radius:10px 0 0 10px;
       clip-path:polygon(0 0,calc(100% - var(--tip)) 0,100% 50%,calc(100% - var(--tip)) 100%,0 100%)}
     .ci-col:last-child .ci-colhead{margin-right:0;padding-right:12px;border-radius:0 10px 10px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,var(--tip) 50%)}
-    .ci-coltitle,.ci-col.ci-done .ci-coltitle{font-size:14.5px;font-weight:700;color:var(--ink-faint)}
-    .ci-n{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;border-radius:12px;
-      font-size:12.5px;font-weight:750;background:var(--card);color:var(--ink)}
-    .ci-col.none .ci-n{display:none}
-    .ci-col.now .ci-colhead{background:var(--spark)} .ci-col.now .ci-coltitle{color:var(--side)}
-    .ci-col.soon .ci-colhead{background:var(--ink)} .ci-col.soon .ci-coltitle{color:var(--on-accent)}
-    .ci-col.ok .ci-colhead{background:var(--green)} .ci-col.ok .ci-coltitle,.ci-col.ci-done.ok .ci-coltitle{color:var(--on-green)}
     .ci-card{border-radius:12px;padding:12px 13px;margin:0 3px 8px 0;gap:4px}
     .ci-card:has(.ci-tick,.ci-donemark){padding-right:46px}
     .ci-name{font-size:14.5px;font-weight:650} .ci-due{font-size:12.5px}
     .ci-donemark{right:11px} .ci-tick{right:9px}
-    .ci-card.done .ci-donemark{background:rgba(var(--green-rgb),.13);color:var(--green)}
     .ci-empty{padding:2px 4px 0 16px}
     .ci-col:first-child .ci-empty{padding-left:14px}
   }
@@ -2552,13 +2552,22 @@
     .group-label .gcount{white-space:normal;border-radius:8px}
     .group-label:has(.gcount){flex-wrap:wrap}
 
-    /* check-ins read down the page, and a week with nobody in it takes no room */
-    .ci-board{display:flex;flex-direction:column;gap:14px;overflow:visible}
-    .ci-col{min-height:0;padding:6px}
-    .ci-board:has(.ci-card) .ci-col:not(:has(.ci-card)){display:none}
-    .ci-coltitle{font-size:15px}
-    .ci-name{font-size:16px}
-    .ci-card{min-height:60px;padding-right:58px}
+    /* check-ins: the path runs down the page, each week's arrow pointing on to the next */
+    .ci-board{display:flex;flex-direction:column;gap:12px;overflow:visible;padding-bottom:0}
+    .ci-colhead{--tip:11px;flex-wrap:nowrap;justify-content:space-between;height:59px;padding:var(--tip) 14px;background:var(--navy-2);
+      clip-path:polygon(0 0,50% var(--tip),100% 0,100% calc(100% - var(--tip)),50% 100%,0 calc(100% - var(--tip)))}
+    .ci-col:first-child .ci-colhead{height:54px;padding-top:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--tip)),50% 100%,0 calc(100% - var(--tip)))}
+    .ci-col:last-child .ci-colhead{height:54px;padding-bottom:6px;clip-path:polygon(0 0,50% var(--tip),100% 0,100% 100%,0 100%)}
+    .ci-coltitle,.ci-col.ci-done .ci-coltitle{font-size:16px}
+    .ci-n{font-size:14px;min-width:27px;height:27px;border-radius:14px}
+    .ci-col.none + .ci-col{margin-top:-6px}
+    .ci-empty{display:none}
+    .ci-col.none .ci-colhead::after{content:"Nobody";font-size:14px;font-weight:500;color:var(--ink-faint)}
+    .ci-name{font-size:16.5px;font-weight:650}
+    .ci-due{font-size:14px}
+    .ci-card{min-height:64px;justify-content:center;gap:3px;border-radius:14px;padding:11px 14px;margin:8px 0 0}
+    .ci-card:has(.ci-tick,.ci-donemark){padding-right:64px}
+    .ci-donemark{width:30px;height:30px;margin-top:-15px;right:15px;font-size:14px}
     .ci-tick{width:44px;height:44px;margin-top:-22px;right:8px}
 
     /* people */

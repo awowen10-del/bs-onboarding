@@ -265,6 +265,7 @@ function boot(opts = {}) {
   get held(){ return held; },
   get members(){ return members; }, set members(v){ members = v; },
   get retention(){ return retention; }, set retention(v){ retention = v; },
+  get cuBlocks(){ return cuBlocks; }, set cuBlocks(v){ cuBlocks = v; },
   get tuAtt(){ return tuAtt; }, set tuAtt(v){ tuAtt = v; },
   get wcCards(){ return wcCards; }, set wcCards(v){ wcCards = v; },
   get taActions(){ return taActions; }, set taActions(v){ taActions = v; },

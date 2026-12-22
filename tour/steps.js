@@ -143,7 +143,7 @@
   { name:'The At Risk report', line:'Every Monday. Finished by the end of Tuesday.', steps:[
     { h:'Attendance: our early warning', p:'People don’t leave overnight. They come a bit less, then a bit less again. We can spot it here.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taStats' },
     { h:'First 90 days', p:'Our newest members, week by week. Two sessions a week is what we’re after.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taTable' },
-    { h:'At risk', p:'Nothing booked for the next 7 days, and coming less than they used to. These are the ones to look after.', go:risk, at:'#taTable .tbl-scroll' },
+    { h:'At risk', p:'Nothing booked for the next 7 days. New members who’ve gone quiet come first, then anyone coming a lot less than they used to.', go:risk, at:'#taTable .tbl-scroll' },
     { h:'Here’s Ruby', p:'She used to come three times a week. She hasn’t been for nearly two weeks, and she’s got nothing booked.', go:risk, at:riskRow('Ruby Risk') },
     { h:'Copy the message', p:'It’s a friendly hello to start you off. Change it so it sounds like you.', go:risk, at:()=>{ const r = riskRow('Ruby Risk')(); return r && r.querySelector('button.btn'); } },
     { k:'flow', h:'Now go to GHL to text or ring her', n:[['ghl','Find Ruby by her name.'],['ghl','Send her a text, or press call and ring her from there.'],['ghl','Write a note about what she said.'],['tracker','Your note shows up on Ruby here, by itself.']] },

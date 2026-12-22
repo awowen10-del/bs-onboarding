@@ -209,7 +209,8 @@ async function run({ full = false } = {}) {
       email: c.email || null, tid: hit ? hit.tid : null, since: hit ? memberSince(hit.memberships) : null,
       plan: live ? live.plan : null,
       paused: (live ? live.status === 'hold' : false) || tags.includes('paused'),          // the pause form's tag counts as much as a TeamUp hold
-      leaving: LEAVING_TAGS.some((t) => tags.includes(t)) });
+      leaving: LEAVING_TAGS.some((t) => tags.includes(t)),
+      ...(tags.includes('staff') ? { staff: true } : {}) });     // our own people train too: never on the At Risk list
   }
   const keep = new Set(members.map((m) => m.tid).filter(Boolean));
   await status('matched to TeamUp', { members: members.length, matched: keep.size, memberships: cms.length });

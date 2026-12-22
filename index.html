@@ -1956,7 +1956,7 @@
   .nut-num{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.01em}
 
   /* the check-in brief: which week, and the week's sessions one to a line */
-  .cb-head{flex-wrap:wrap}
+  .cb-head{flex-wrap:wrap;margin-top:28px} .cb-head:first-child{margin-top:0}
   .cb-week{margin-left:auto;background:var(--navy-2)}
   .cb-week button{padding:6px 13px;min-height:32px;font-size:13px}
   .cb-sess{list-style:none;margin:12px 0 0;display:grid;gap:6px}
@@ -2618,6 +2618,10 @@
     .sh-foot .btn{flex:1 1 100%;min-height:50px;font-size:16px}
     .bday-acts .bday-act{min-height:44px}
     .cb-head{flex-wrap:nowrap;align-items:center;justify-content:space-between}
+    .cb-head:has(.cb-week){flex-wrap:wrap;gap:12px 10px}
+    .cb-head:has(.cb-week) .cb-head-txt{flex:1 1 100%}
+    .cb-week{flex:1 1 auto;margin-left:0}
+    .cb-week button{flex:1 1 0;min-height:44px;white-space:nowrap}
     .field label,.field .lbl{font-size:15px}
     .field input,.field select{min-height:48px}
   }

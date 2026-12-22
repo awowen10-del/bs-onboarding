@@ -78,9 +78,9 @@ assert.ok(!/missed|late-cancel/i.test(app.html("taProfileBody").replace(/never n
   assert.ok(pr.includes("Manage membership") && !pr.includes("Mark as left"), "one Manage button, options folded away");
   c.__t.taMenu = true; c.openTaProfile("a", true); pr = app.html("taProfileBody");
   assert.ok(pr.includes("Pause 30 days") && pr.includes("Mark as left") && /forms/.test(pr), "the options, and that the forms come first");
-  assert.ok(pr.includes("Knee niggle") && !pr.includes("Away 1-14 Dec"), "training notes by default, attendance notes kept apart");
-  c.taSetNoteType("attendance"); pr = app.html("taProfileBody");
-  assert.ok(pr.includes("Away 1-14 Dec") && !pr.includes("Knee niggle"));
+  // notes come from GHL (notes.test.cjs); ones not copied across yet still show, under their own heading
+  const nb = app.html("taNotesBody");
+  assert.ok(nb.includes("Older tracker notes") && nb.includes("Knee niggle") && nb.includes("Away 1-14 Dec"), "older notes still on show");
   c.openTaProfile("b");
   c.__t.taMenu = true; c.openTaProfile("b", true);
   assert.ok(app.html("taProfileBody").includes("Resume now") && !app.html("taProfileBody").includes("Pause 30 days"), "paused: offer resume");

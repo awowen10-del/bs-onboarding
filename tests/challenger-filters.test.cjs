@@ -245,7 +245,7 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
   const held = app.html("memberList");
   assert.ok(/Go to the intro on Today/.test(held),
     "…and the not-started card's intro button renders somewhere, which is the whole point");
-  assert.ok(held.includes("Add notes — Ned NotStarted"), "…as does their notes icon");
+  assert.ok(held.includes("Add notes: Ned NotStarted"), "…as does their notes icon");
   for (const m of app.members().filter((x) => tabsFor(x).includes("notonclock"))) {
     assert.strictEqual(m.outcome, null, "everybody on it is an open case, not a settled one");
     assert.notStrictEqual(app.ctx.status(m), "paused", "…and none of them is paused");

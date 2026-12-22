@@ -73,7 +73,7 @@ assert.ok(/where next/.test(weekJob({ free: false, day: 36 })));
 
 // tracker: loads the row, shows it on check-in cards only, keeps cards open
 assert.ok(HTML.includes("const CB_ROW_KEY = 'checkin-briefs';"));
-assert.ok(HTML.includes("CU_BLOCK_KEY, CB_ROW_KEY]);"));
+assert.ok(HTML.includes("CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY]);"));
 assert.ok(HTML.includes("filter:'key=eq.'+CB_ROW_KEY"));
 assert.ok(HTML.includes("function isCheckinItem(item){ return !!item && (/^wk\\d$/.test(item.id) || item.free===true); }"));
 assert.ok(HTML.includes("${ci ? cbDetailHtml(m, item) : ''}"));

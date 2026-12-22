@@ -1064,7 +1064,7 @@
   .ta-confirm ul{margin:0 0 12px 18px;font-size:13px;color:var(--ink-dim);line-height:1.55}
   .ta-confirm .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .ta-confirm label{font-size:12px;font-weight:700;color:var(--ink-dim)}
-  .ta-confirm select,.ta-notes select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .ta-confirm select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
   .ta-result{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55}
   .ta-result.ok{background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.3);color:var(--ink)}
   .ta-result.bad{background:rgba(var(--red-rgb),.07);border:1px solid rgba(var(--red-rgb),.3);color:var(--ink)}
@@ -1073,12 +1073,6 @@
   .ta-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--navy-2)}
   .ta-seg button{appearance:none;border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--ink-dim);padding:8px 14px;min-height:38px;cursor:pointer}
   .ta-seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(var(--shadow-rgb),.4)}
-  .ta-notes textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical;margin-top:10px}
-  .ta-notes .row{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
-  .ta-note{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px;color:var(--ink);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-  .ta-note:first-of-type{border-top:0}
-  .ta-note .by{font-size:11.5px;color:var(--ink-faint);font-weight:700;margin-top:3px;white-space:normal}
-  .ta-note-empty{font-size:13px;color:var(--ink-faint);padding:8px 0}
   .ta-nbtn{appearance:none;border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:4px 6px;border-radius:6px;color:var(--orange-soft);font:inherit;font-size:11.5px;font-weight:800;vertical-align:middle}
   .ta-nbtn:hover{background:rgba(var(--orange-rgb),.1)}
   .ta-nbtn svg{width:14px;height:14px}
@@ -1316,27 +1310,38 @@
 
   /* notes editor modal */
   .modal.notes-modal{max-width:560px}
-  .notes-tools{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px}
-  .notes-tools button{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:800;
-    min-width:40px;min-height:40px;padding:0 11px;border-radius:9px;border:1px solid var(--line);
-    background:var(--navy-2);color:var(--ink-dim);transition:color .15s ease,border-color .15s ease}
-  .notes-tools button:hover{color:var(--ink);border-color:var(--orange)}
-  .notes-tools button:active{transform:translateY(1px)}
-  .notes-tools .tb-b{font-weight:900}
-  .notes-tools .tb-i{font-style:italic}
-  .notes-tools .tb-s{text-decoration:line-through}
-  .notes-ed{min-height:190px;max-height:44vh;overflow-y:auto;background:var(--navy-2);
-    border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;
-    color:var(--ink);-webkit-user-select:text;user-select:text;word-break:break-word}
-  .notes-ed:focus{outline:none;border-color:var(--orange)}
-  .notes-ed:empty::before{content:attr(data-placeholder);color:var(--ink-faint)}
-  .notes-ed h3{font-size:15px;font-weight:800;margin:12px 0 4px;color:var(--ink)}
-  .notes-ed h3:first-child{margin-top:0}
-  .notes-ed ul,.notes-ed ol{margin:6px 0 6px 20px}
-  .notes-ed li{margin-bottom:3px}
-  .notes-ed div,.notes-ed p{margin-bottom:4px}
-  .notes-saved{font-size:11.5px;font-weight:700;color:var(--ink-faint);margin-top:10px;min-height:16px}
-  .notes-saved.on{color:var(--green)}
+  .me-bar{font-size:13.5px;color:var(--ink-dim)}
+  .me-bar b{color:var(--ink)}
+  .me-bar button{appearance:none;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:10px 8px}
+  .me-side{display:none}
+  @media (min-width:1024px){
+    .me-home{display:none}
+    .me-side:not(.hide){display:block;order:10;padding:12px 26px 0;color:var(--side-dim);white-space:normal}
+    .me-side b{color:var(--side-ink)}
+    .me-side button{display:block;padding:6px 0}
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) .me-side{opacity:0}
+  }
+  .nt-match{font-size:13px;color:var(--ink-dim);margin:10px 0 14px}
+  .nt-match button{appearance:none;background:none;border:0;padding:4px;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+  .nt-lbl,.nt-pick label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  .notes-modal textarea,.ta-notes textarea{width:100%;min-height:84px;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+  .nt-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .nt-row select,.nt-row input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+  .nt-row input{flex:1}
+  .nt-row .btn{margin-left:auto}
+  .nt-as{font-size:13px;color:var(--ink-dim)}
+  .nt-msg{font-size:13.5px;font-weight:600;color:var(--red);min-height:20px;margin-top:8px}
+  .nt-msg.ok{color:var(--green)}
+  .nt-list{margin-top:6px}
+  #notesBody .nt-list,#notesBody .nt-old{max-height:38vh;overflow-y:auto}
+  .nt-note{border-top:1px solid var(--line);padding:12px 0;font-size:14.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+  .nt-note .by{font-size:12px;color:var(--ink-dim);margin-top:4px;white-space:normal}
+  .nt-empty{font-size:14px;color:var(--ink-dim);padding:8px 0;margin:0}
+  .nt-old{margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:14px;line-height:1.5}
+  .nt-old h5{font-size:13px;margin:0 0 6px}
+  .nt-old ul,.nt-old ol{margin:4px 0 4px 20px}
+  .nt-found{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+  .nt-pick .nt-row{margin:0 0 8px}
 
   /* ====================================================================================
      THE HOUSE STYLE (v400) — everything from here to the phone blocks below.
@@ -1769,7 +1774,7 @@
     background:var(--card) no-repeat 13px 50%/16px 16px;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377736b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
   .toolbar input:focus,.ta-bar input[type=search]:focus,.field input:focus,.field select:focus,.field textarea:focus,
-  .nut-grid input:focus,.nut-grid select:focus,.notes-ed:focus{border-color:var(--ink);
+  .nut-grid input:focus,.nut-grid select:focus{border-color:var(--ink);
     box-shadow:0 0 0 3px rgba(var(--spark-rgb),.22);outline:none}
   .field input,.field select,.field textarea{background:var(--card);border-radius:10px;padding:10px 12px}
   .field label{font-size:13px;font-weight:650;color:var(--ink);letter-spacing:0;margin-bottom:6px}
@@ -2168,9 +2173,6 @@
   .notes-btn{border-radius:8px}
   .notes-btn.has{color:var(--spark-deep);background:rgba(var(--spark-rgb),.12);border-color:rgba(var(--spark-rgb),.3)}
   .notes-btn.has:hover{color:var(--spark-deep);background:rgba(var(--spark-rgb),.2)}
-  .notes-tools button{background:var(--card);border-radius:9px}
-  .notes-tools button:hover{border-color:var(--ink)}
-  .notes-ed{background:var(--card);border-radius:12px;font-size:15px;line-height:1.6}
   .nm-link:hover{text-decoration-color:var(--spark);text-decoration-thickness:2px}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
@@ -2285,7 +2287,6 @@
     .field-row{flex-wrap:wrap}
     .field-row .field{flex:1 1 100%}
     /* the notes dialog is mostly editor, so it takes back the height the padding gave up */
-    .notes-ed{min-height:150px;max-height:38vh;max-height:38dvh}
 
     /* ---- The journey grid ----
        The name column is frozen to the left while the touchpoints scroll underneath it, so on
@@ -2306,6 +2307,9 @@
   .gate-sub{font-size:15px;color:var(--side-dim);margin-bottom:22px}
   .gate-row{display:flex;gap:10px}
   .gate-box input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:16px;padding:13px 15px;border:1px solid var(--side-line);border-radius:11px;background:var(--side-2);color:var(--side-ink)}
+  .gate-link{appearance:none;background:none;border:0;padding:14px 14px 6px 0;font:inherit;font-size:14px;color:var(--side-dim);text-decoration:underline;cursor:pointer;text-align:left}
+  .gate-link:hover{color:var(--side-ink)}
+  .gate-box .gate-email{display:block;width:100%;margin-bottom:10px}
   .gate-box input::placeholder{color:var(--side-dim)}
   .gate-box input:focus{outline:none;border-color:var(--spark);box-shadow:0 0 0 3px rgba(var(--spark-rgb),.3)}
   .gate-box .btn{flex:0 0 auto;padding:13px 22px;font-size:15px;font-weight:700;border-radius:11px;background:var(--spark);border-color:var(--spark);color:var(--side)}
@@ -2352,7 +2356,6 @@
     .startblock .sb-date,
     .action.awaiting .await-date,
     .import-modal input[type=file],
-    .notes-ed{font-size:16px}
 
     /* ---- Targets sized for a thumb ----
        The grid cell is the one that matters. "Tap a cell to cycle done → missed → clear" is
@@ -2429,9 +2432,9 @@
   window.BSJ_CONFIG = {
     // 1 & 2: From Supabase → Project Settings → API
     SUPABASE_URL:  "https://wxqnfvvgzqnibrgklbri.supabase.co",
-    SUPABASE_ANON_KEY: "sb_publishable_4m2hMzluKnsnGtEaddJ7bw_0jHrti6a",
-    // 3: The shared gym password the team types to get in. Change this to whatever you like.
-    GYM_PASSWORD: "bodysculpt"
+    SUPABASE_ANON_KEY: "sb_publishable_4m2hMzluKnsnGtEaddJ7bw_0jHrti6a"
+    // No password belongs in this file, ever. Each coach has a row in Supabase's coaches table and
+    // makes their own login with a code by email. See db/1-coaches.sql.
   };
 </script>
 <!-- Supabase browser client (loaded from their CDN) -->
@@ -2444,12 +2447,31 @@
   <div class="gate-box">
     <div class="gate-mark"><img src="" alt="" id="gateLogo"></div>
     <h2>The Power of Moments</h2>
-    <p class="gate-sub">Type the gym password to come in.</p>
+    <p class="gate-sub" id="gateSub">Sign in with your own email and password.</p>
+    <div id="gateIn">
+    <input type="email" id="gateEmail" class="gate-email" placeholder="Your email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Your email">
     <div class="gate-row">
-      <input type="password" id="gatePw" placeholder="Password" autocomplete="current-password" aria-label="Gym password">
+      <input type="password" id="gatePw" placeholder="Password" autocomplete="current-password" aria-label="Your password">
       <button class="btn primary" id="gateBtn">Enter</button>
     </div>
-    <div class="gate-err" id="gateErr"></div>
+    <button type="button" class="gate-link" id="gateSend">First time here, or forgotten your password? Email me a code</button>
+    </div>
+    <div id="gateCodeBox" class="hide">
+      <div class="gate-row">
+        <input type="text" id="gateCode" placeholder="Code from the email" inputmode="numeric" autocomplete="one-time-code" maxlength="12" aria-label="Code from the email">
+        <button class="btn primary" id="gateCodeBtn">Next</button>
+      </div>
+      <button type="button" class="gate-link" id="gateAgain">Send another code</button>
+      <button type="button" class="gate-link" id="gateBack">Back</button>
+    </div>
+    <div id="gateNewBox" class="hide">
+      <input type="password" id="gateNew" class="gate-email" placeholder="New password" autocomplete="new-password" aria-label="New password, 8 characters or more">
+      <div class="gate-row">
+        <input type="password" id="gateNew2" placeholder="Same again" autocomplete="new-password" aria-label="New password again">
+        <button class="btn primary" id="gateNewBtn">Save</button>
+      </div>
+    </div>
+    <div class="gate-err" id="gateErr" role="status"></div>
   </div>
 </div>
 <!-- ===== Connection / sync status banner ===== -->
@@ -2476,6 +2498,7 @@
         <strong id="liveCount">0</strong>
         on the journey
       </div>
+      <div class="me-bar me-side hide">Signed in as <b class="me-name"></b><button type="button" onclick="switchCoach()">Switch coach</button></div>
     </div>
   </div>
   <div class="wrap hide" id="nav-onboarding">
@@ -2509,6 +2532,7 @@
        than guess from last time. -->
   <section class="home" id="homeScreen">
     <div class="home-date" id="homeDate"></div>
+    <div class="me-bar me-home hide">Signed in as <b class="me-name"></b><button type="button" onclick="switchCoach()">Switch coach</button></div>
     <div class="home-lead">Which tracker?</div>
     <div class="home-grid">
       <!-- The whole card is the button. The icons are inline line-art in the same family as
@@ -2928,30 +2952,13 @@
   </div>
 </div>
 
-<!-- ===== Shared notes modal (one document per client, everyone edits the same one) ===== -->
+<!-- ===== Notes modal: the client's notes in GHL, read and added to from here ===== -->
 <div class="modal-bg" id="notesBg">
-  <div class="modal notes-modal">
-    <h3>Notes — <span id="notesWho">challenger</span></h3>
-    <p class="note">Shared with the whole team — Dan, every coach, everyone. Saves as you type and syncs
-      to everyone else's device.</p>
-    <div class="notes-tools">
-      <button type="button" class="tb-b" title="Bold" aria-label="Bold"
-        onmousedown="event.preventDefault()" onclick="notesFormat('bold')">B</button>
-      <button type="button" class="tb-i" title="Italic" aria-label="Italic"
-        onmousedown="event.preventDefault()" onclick="notesFormat('italic')">I</button>
-      <button type="button" class="tb-s" title="Strikethrough" aria-label="Strikethrough"
-        onmousedown="event.preventDefault()" onclick="notesFormat('strikeThrough')">S</button>
-      <button type="button" title="Bullet list" aria-label="Bullet list"
-        onmousedown="event.preventDefault()" onclick="notesFormat('insertUnorderedList')">• List</button>
-      <button type="button" title="Heading" aria-label="Heading"
-        onmousedown="event.preventDefault()" onclick="notesHeading()">H</button>
-    </div>
-    <div id="notesEd" class="notes-ed" contenteditable="true" role="textbox" aria-multiline="true"
-      aria-label="Shared notes" data-placeholder="What should the rest of the team know about this client?"
-      oninput="notesTouched()"></div>
-    <div class="notes-saved" id="notesSaved"></div>
+  <div class="modal notes-modal" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <h3 id="notesTitle">Notes: <span id="notesWho">client</span></h3>
+    <div id="notesBody"></div>
     <div class="modal-acts">
-      <button class="btn primary" onclick="closeNotes()">Save &amp; close</button>
+      <button class="btn ghost" onclick="closeNotes()">Close</button>
     </div>
   </div>
 </div>
@@ -3182,9 +3189,8 @@ function wcApplyGhlTicks(){
   if(changed) saveRetention();
 }
 async function wcMarkSent(contactId){
-  const who = taWho() || (prompt("Who sent it? (Ash, Dan, Grace or Gaz)") || '').trim();
+  const who = taWho();
   if(!who) return;
-  taSetWho(who);
   try{
     const { data } = await sb.from('bodysculpt').select('value').eq('key', WC_ROW_KEY);
     const v = (data && data[0] && data[0].value && data[0].value.cards) ? data[0].value : { cards:{} };
@@ -3246,9 +3252,8 @@ function acApplyGhlTicks(){
   if(changed) saveRetention();
 }
 async function acMarkSent(contactId){
-  const who = taWho() || (prompt("Who sent it? (Ash, Dan, Grace or Gaz)") || '').trim();
+  const who = taWho();
   if(!who) return;
-  taSetWho(who);
   try{
     const { data } = await sb.from('bodysculpt').select('value').eq('key', AC_ROW_KEY);
     const v = (data && data[0] && data[0].value && data[0].value.cards) ? data[0].value : { cards:{} };
@@ -3332,7 +3337,6 @@ function renderCatchups(){
 function cuOpen(kind, a, b, c){
   cuModal = { kind, a, b, c };
   const box = document.getElementById('cuModalBody');
-  const whoSel = taWhoSelect('cuWho');
   if(kind==='booking'){
     const bk = cuBookings.find(x=>x.id===a); if(!bk) return;
     const m = retention.find(x=>wcNorm(x.email)===wcNorm(bk.email));
@@ -3357,7 +3361,6 @@ function cuOpen(kind, a, b, c){
         ${[['dan','Dan'],['ash','Ash'],['both','Both']].map(([v,l])=>`<button type="button" aria-pressed="${v===c?'true':'false'}" data-v="${v}" onclick="cuPick(this)">${l}</button>`).join('')}</div></div>
       <div class="field"><label>Why? <span class="lbl-opt">optional</span></label><div class="cu-seg" id="cuWhy">
         ${['Intro','Two-coach session','Away','Other'].map(w=>`<button type="button" aria-pressed="false" data-v="${w}" onclick="cuPick(this)">${w}</button>`).join('')}</div></div>
-      <div class="field">${whoSel}</div>
       <p class="err" id="cuErr" style="color:var(--red);font-size:13px"></p>
       <div class="modal-acts"><button class="btn sm ghost" onclick="cuClose()">Cancel</button><button class="btn sm primary" onclick="cuBlock()">Block it</button></div>`;
   }
@@ -3369,10 +3372,8 @@ function cuClose(){ cuModal = null; document.getElementById('cuModalBg').classLi
 async function cuBlock(){
   const { a:date, b:time } = cuModal;
   const lane = cuPicked('cuLane'), why = cuPicked('cuWhy');
-  const who = (document.getElementById('cuWho')||{}).value || taWho();
+  const who = taWho();
   if(!lane){ document.getElementById('cuErr').textContent = 'Pick Dan, Ash or both.'; return; }
-  if(!who){ document.getElementById('cuErr').textContent = "Pick who's doing this."; return; }
-  taSetWho(who);
   const times = time==='all' ? CU_SLOTS[cuDow(date)].map(cuHH) : [time];
   const lanes = (lane==='both' ? ['dan','ash'] : [lane]).filter(l=>CU_OFFER[l].indexOf(cuDow(date))!==-1);
   try{
@@ -3403,9 +3404,8 @@ function cuTodayRows(){
   };
 }
 async function cuMark(id, field){
-  const who = taWho() || (prompt("Who's this? (Ash, Dan, Grace or Gaz)") || '').trim();
+  const who = taWho();
   if(!who) return;
-  taSetWho(who);
   try{ await cuSave(CU_BOOK_KEY, v=>{ (v.bookings||[]).forEach(b=>{ if(b.id===id){ if(field==='done') b.status='done'; b[field==='done'?'doneBy':'seen'] = { by:who, at:new Date().toISOString() }; } }); }); }
   catch(e){ alert("Couldn't save: "+e.message); return; }
   renderAll();
@@ -3989,6 +3989,52 @@ async function pushRetentionToCloud(){
   }
 }
 
+/* The one Supabase client: the password gate signs in with it, and everything after uses the
+   same signed-in session. Null when the keys aren't set up. */
+function cloudClient(){
+  if(sb) return sb;
+  const cfg = window.BSJ_CONFIG||{};
+  if(typeof supabase==='undefined' || !cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes('PASTE_') ||
+     !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.includes('PASTE_')) return null;
+  return supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+}
+
+/* Who is signed in: { name, role }. Their name goes on everything they do. */
+let me = null;
+const ME_CACHE = 'bsj_me';
+async function sessionToken(){
+  const { data } = await sb.auth.getSession();
+  const t = data && data.session && data.session.access_token;
+  if(!t) throw new Error('Please sign in again.');
+  return t;
+}
+/* Is this login one of our coaches? Their row, or null. Throws if it couldn't be asked. */
+async function findMe(client, email){
+  const em = String(email||'').toLowerCase();
+  let r; try{ r = await client.from('coaches').select('name,role,active').eq('email', em); }catch(e){ r = { error:e }; }
+  if(r.error){
+    // no signal: this device's last answer for the same login will do, the server checks again anyway
+    try{ const c = JSON.parse(localStorage.getItem(ME_CACHE)); if(c && c.email===em && !r.error.code) return { name:c.name, role:c.role }; }catch(e){}
+    throw r.error;
+  }
+  const row = (r.data||[])[0];
+  if(!row || !row.active){ try{ localStorage.removeItem(ME_CACHE); }catch(e){} return null; }
+  try{ localStorage.setItem(ME_CACHE, JSON.stringify({ email:em, name:row.name, role:row.role })); }catch(e){}
+  return { name:row.name, role:row.role };
+}
+function showMe(){
+  document.querySelectorAll('.me-name').forEach(e=>{ e.textContent = me ? me.name : ''; });
+  document.querySelectorAll('.me-bar').forEach(e=>e.classList.toggle('hide', !me));
+}
+async function switchCoach(){
+  if(!sb) return;
+  await new Promise(r=>setTimeout(r,800));       // anything just ticked finishes saving first
+  const { error } = await sb.auth.signOut({ scope:'local' });
+  if(error){ alert("Couldn't sign out. Check your internet and try again."); return; }
+  try{ localStorage.removeItem(ME_CACHE); }catch(e){}
+  location.reload();
+}
+
 /* boot: connect, pull the roster, render */
 async function bootData(){
   const cfg = window.BSJ_CONFIG||{};
@@ -4004,11 +4050,11 @@ async function bootData(){
     renderAll();
     return;
   }
-  sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  sb = cloudClient();
   try{
     // pull the roster, the member list and a one-time "seeded" marker in one go
     const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at')
-      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY]);
+      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY]);
     if(error) throw error;
     const rosterRow = (data||[]).find(r=>r.key===ROW_KEY);
     const retRow = (data||[]).find(r=>r.key===RET_ROW_KEY);
@@ -4024,6 +4070,9 @@ async function bootData(){
     const cuB = (data||[]).find(r=>r.key===CU_BOOK_KEY), cuK = (data||[]).find(r=>r.key===CU_BLOCK_KEY);
     cuBookings = (cuB && cuB.value && Array.isArray(cuB.value.bookings)) ? cuB.value.bookings : [];
     cuBlocks = (cuK && cuK.value && cuK.value.blocks) || {};
+    const ncRow = (data||[]).find(r=>r.key===NC_ROW_KEY), nmRow = (data||[]).find(r=>r.key===NM_ROW_KEY);
+    noteCounts = (ncRow && ncRow.value && typeof ncRow.value==='object') ? ncRow.value : {};
+    notesMoved = (nmRow && nmRow.value && typeof nmRow.value==='object') ? nmRow.value : {};
     const cbRow = (data||[]).find(r=>r.key===CB_ROW_KEY);
     cbBriefs = (cbRow && cbRow.value && cbRow.value.briefs) || {};
     // No overrides row yet is the normal case on every device until somebody edits a word of
@@ -5166,10 +5215,11 @@ function ciBack(id){
   m.completed = (m.completed||[]).filter(k=>k!==last.id);
   m.missed = (m.missed||[]).filter(k=>k!==last.id);
   if(m.doneMeta) delete m.doneMeta[last.id];
+  if(m.doneBy) delete m.doneBy[last.id];
   save(); renderAll();
   showToast('Unticked: '+firstNameOf(m)+', '+tpTitle(last), ()=>{
     const x = members.find(y=>y.id===id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta;
+    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
     save(); renderAll();
   }, true);
 }
@@ -5565,10 +5615,11 @@ function markTouchpointDone(m,key,val){
     if(key==='intro' && !m.completed.includes(key)) introDoneQueue.add(m.id);
     if(!m.completed.includes(key)) m.completed.push(key);
     m.doneMeta[key] = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    if(taWho()) (m.doneBy = m.doneBy||{})[key] = taWho();
     m.missed = m.missed.filter(k=>k!==key);   // done overrides missed (did it late)
   }else{
     m.completed = m.completed.filter(k=>k!==key);
-    delete m.doneMeta[key];
+    delete m.doneMeta[key]; if(m.doneBy) delete m.doneBy[key];
   }
 }
 /* Genuinely missed — clears it off Today, shows a red ✕ on the grid */
@@ -5578,7 +5629,7 @@ function markTouchpointMissed(m,key){
   m.doneMeta = m.doneMeta||{};
   if(!m.missed.includes(key)) m.missed.push(key);
   m.completed = m.completed.filter(k=>k!==key);   // can't be both
-  delete m.doneMeta[key];
+  delete m.doneMeta[key]; if(m.doneBy) delete m.doneBy[key];
 }
 /* Tapping a grid cell cycles it: (empty) → done → missed → (empty) */
 function cycleTouchpoint(m,key){
@@ -5611,13 +5662,13 @@ function markMissed(id,key){
    emails, which cannot be called back, so it is confirmed but not offered an Undo. */
 let toastTimer = null, toastUndo = null;
 function tpSnapshot(m){
-  return { completed:(m.completed||[]).slice(), missed:(m.missed||[]).slice(), doneMeta:Object.assign({}, m.doneMeta||{}) };
+  return { completed:(m.completed||[]).slice(), missed:(m.missed||[]).slice(), doneMeta:Object.assign({}, m.doneMeta||{}), doneBy:Object.assign({}, m.doneBy||{}) };
 }
 function tpToast(m,key,word,before){
   const it = JOURNEY.find(j=>j.id===key);
   const undo = key==='intro' ? null : ()=>{
     const x = members.find(y=>y.id===m.id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta;
+    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
     save(); renderAll();
   };
   showToast(word+': '+firstNameOf(m)+', '+(it ? tpTitle(it) : 'check-in'), undo, word==='Missed');
@@ -5907,7 +5958,8 @@ function personJourneyHtml(m){
     const when = it.phase==='intro' ? 'Before day 0' : 'Day '+ed;
     const stamp = (m.doneMeta||{})[it.id];
     // the stamp is a date ("29 Oct") or a word about where it happened ("Off tracker")
-    const state = st==='done' ? (!stamp ? 'Done' : /^\d/.test(stamp) ? 'Done '+stamp : 'Done, '+stamp.toLowerCase())
+    const byWho = (m.doneBy||{})[it.id];
+    const state = st==='done' ? (!stamp ? 'Done' : /^\d/.test(stamp) ? 'Done '+stamp : 'Done, '+stamp.toLowerCase())+(byWho?' by '+byWho:'')
       : st==='missed' ? 'Missed'
       : st==='due' ? 'Due now'
       : st==='overdue' ? 'Overdue'
@@ -5915,9 +5967,9 @@ function personJourneyHtml(m){
     return `<li class="pj-row ${st}"><i class="pj-dot" aria-hidden="true"></i><span class="pj-when">${when}</span>`
       + `<span class="pj-title">${esc(tpTitle(it))}</span><span class="pj-state">${esc(state)}</span></li>`;
   }).join('');
-  const notes = hasNotes(m) ? `<div class="pj"><div class="pj-head">Notes
-      <button type="button" class="btn sm ghost" onclick="openNotes('${m.id}')">Edit notes</button></div>
-      <div class="pj-notes">${sanitizeNotes(m.notes)}</div></div>` : '';
+  const notes = `<div class="pj"><div class="pj-head">Notes
+      <button type="button" class="btn sm ghost" onclick="openNotes('${m.id}')">${hasNotes(m)?'Read notes':'Add a note'}</button></div>
+      ${hasOldNotes(m)?`<div class="pj-notes">${sanitizeNotes(m.notes)}</div>`:''}</div>`;
   return `<div class="pj"><div class="pj-head">Their 42 days</div><ol class="pj-list">${rows}</ol></div>` + notes;
 }
 
@@ -6157,10 +6209,15 @@ function followUpSnooze(id){
   save(); renderAll();
 }
 
-/* ---------------- Shared notes (one document per client) ----------------
-   Stored as HTML on the challenger and written through the normal save() path, so a note
-   Dan types on the gym iPad is on everyone else's phone seconds later. There is no
-   per-coach copy and no history: one client, one set of notes, everyone editing it. */
+/* ---------------- Notes: one set per client, kept in GHL ----------------
+   GHL is the only home for notes. This shows them and adds to them through the client-notes
+   function, which holds the GHL key and checks the team is signed in. Nothing said in a note is
+   saved in the tracker or on the device: only how many there are, to light the icon.
+
+   Notes written here before that (m.notes, and the 'member-notes' row) are still shown under
+   "Older tracker notes" until they have been copied across. 'notes-moved' says which have. */
+const NC_ROW_KEY = 'note-counts', NM_ROW_KEY = 'notes-moved', NOTES_FN = '/.netlify/functions/client-notes';
+let noteCounts = {}, notesMoved = {};
 const NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '+
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+
   '<path d="M5 3.8h9.4L20 9.2v11A1.8 1.8 0 0 1 18.2 22H5A1.8 1.8 0 0 1 3.2 20.2V5.6A1.8 1.8 0 0 1 5 3.8Z"/>'+
@@ -6171,18 +6228,27 @@ const NOTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function notesText(m){
   return stripTags(String((m&&m.notes)||'')).replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 }
-function hasNotes(m){ return notesText(m).length>0; }
+function hasOldNotes(m){
+  const t = notesText(m), moved = notesMoved.people||{};
+  return t.length>0 && moved[m.id]!==t && !(m.fromChallenger && moved[m.fromChallenger]===t);
+}
+function noteCount(m){
+  if(noteCounts[m.id]!==undefined) return noteCounts[m.id];
+  const t = retention.includes(m) ? tuFor(m) : null;       // the same person on the Attendance tab
+  return (t && noteCounts[t.id]) || 0;
+}
+function hasNotes(m){ return hasOldNotes(m) || noteCount(m)>0; }
 
 /* The icon that sits beside a client's name everywhere they appear. Coloured when there's
    something to read, muted when there isn't. */
 function notesBtn(m){
   const has=hasNotes(m);
-  const label=(has?'Notes — ':'Add notes — ')+m.name;
+  const label=(has?'Notes: ':'Add notes: ')+m.name;
   return `<button type="button" class="notes-btn${has?' has':''}" title="${esc(label)}" aria-label="${esc(label)}"
     onclick="event.stopPropagation();openNotes('${m.id}')">${NOTE_ICON}</button>`;
 }
 
-/* Notes are our own HTML, but a paste brings the whole web with it — strip anything
+/* The older notes are our own HTML, but a paste brings the whole web with it — strip anything
    executable before it reaches storage, the sync, or the editor. */
 function sanitizeNotes(html){
   let s=String(html==null?'':html);
@@ -6197,56 +6263,117 @@ function sanitizeNotes(html){
   return s;
 }
 
-let notesTarget=null, notesTimer=null;
+let notesTarget=null;
+/* The notes on screen: in the popup, or in a member's Attendance profile. One at a time. */
+let nt=null;    // { host, person, old, state:'loading'|'ready'|'unmatched'|'error', contact, how, notes, choices, found, picking, draft, type, saving, msg, ok }
+async function notesCall(body){
+  const token = await sessionToken();
+  const r = await fetch(NOTES_FN, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body:JSON.stringify(body) });
+  let out={}; try{ out = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(out.error || "Couldn't reach the notes just now.");
+  return out;
+}
+function notesShow(host, person, old){
+  if(nt && nt.host===host && nt.person.id===person.id){ nt.old=old; notesDraw(); return; }    // a re-draw keeps what's typed
+  nt = { host, person, old, state:'loading', notes:[], draft:'', type:'General' };
+  notesDraw(); notesLoad();
+}
+async function notesLoad(){
+  const cur=nt; if(!cur) return;
+  cur.state='loading'; cur.msg=''; notesDraw();
+  try{
+    if(!sb) throw new Error('Notes need an internet connection.');
+    notesTake(cur, await notesCall({ action:'list', person:cur.person }));
+  }catch(e){ cur.state='error'; cur.msg=e.message; }
+  if(nt===cur) notesDraw();
+}
+function notesTake(cur, r){
+  cur.contact=r.contact; cur.how=r.how; cur.notes=r.notes||[]; cur.choices=r.choices||[];
+  cur.state=r.contact?'ready':'unmatched'; cur.picking=false; cur.found=null;
+  if(r.contact) noteCounts[cur.person.id]=cur.notes.length;
+}
+async function notesAdd(){
+  const cur=nt; if(!cur || cur.saving || cur.state!=='ready') return;
+  const text=cur.draft.trim();
+  cur.ok=false;
+  if(!text){ cur.msg='Type the note first.'; notesDraw(); return; }
+  cur.saving=true; cur.msg=''; notesDraw();
+  try{
+    const r = await notesCall({ action:'add', person:cur.person, contactId:cur.contact.id, text, type:cur.type });
+    cur.draft=''; cur.ok=true;
+    if(r.notes){ notesTake(cur, r); cur.msg='Saved to GHL ✓'; }
+    else cur.msg="Saved to GHL ✓ Close and reopen to see it in the list.";
+  }catch(e){ cur.msg="Not saved: "+e.message; }
+  cur.saving=false;
+  if(nt===cur) notesDraw();
+}
+async function notesFind(){
+  const cur=nt; if(!cur) return;
+  const q=((document.getElementById('ntFind')||{}).value||'').trim(); cur.q=q; cur.ok=false;
+  if(q.length<2){ cur.msg='Type a name or an email.'; notesDraw(); return; }
+  cur.msg='Looking…'; notesDraw();
+  try{ cur.found=(await notesCall({ action:'search', q })).contacts||[]; cur.msg=cur.found.length?'':'Nobody in GHL matches that.'; }
+  catch(e){ cur.msg=e.message; }
+  if(nt===cur) notesDraw();
+}
+async function notesLink(contactId){
+  const cur=nt; if(!cur) return;
+  cur.msg='Linking…'; cur.ok=false; notesDraw();
+  try{ notesTake(cur, await notesCall({ action:'link', person:cur.person, contactId })); cur.msg=''; }
+  catch(e){ cur.msg=e.message; }
+  if(nt===cur) notesDraw();
+}
+function notesPick(on){ if(nt){ nt.picking=on; nt.msg=''; nt.found=null; notesDraw(); } }
+function notesDraw(){
+  const el = nt && document.getElementById(nt.host); if(!el) return;
+  el.innerHTML = notesHtml(nt);
+}
+const noteDay = at => { const d=new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
+function notesPickHtml(n){
+  const list = n.found || n.choices || [];
+  return `<div class="nt-pick"><label for="ntFind">Find ${esc(n.person.name)} in GHL</label>
+    <div class="nt-row"><input id="ntFind" type="search" value="${esc(n.q||n.person.name)}" autocomplete="off" onkeydown="if(event.key==='Enter')notesFind()">
+    <button type="button" class="btn sm primary" onclick="notesFind()">Search</button></div>
+    ${list.map(c=>`<div class="nt-found"><span><b>${esc(c.name)}</b><br>${esc(c.email||'No email')}</span>
+      <button type="button" class="btn sm ghost" onclick="notesLink('${esc(c.id)}')">This is them</button></div>`).join('')}</div>`;
+}
+function notesHtml(n){
+  const msg = `<div class="nt-msg${n.ok?' ok':''}" role="status">${esc(n.msg||'')}</div>`;
+  const old = n.old ? `<div class="nt-old"><h5>Older tracker notes</h5>${n.old}</div>` : '';
+  if(n.state==='loading') return '<p class="nt-empty">Getting the notes from GHL…</p>'+old;
+  if(n.state==='error') return `${msg}<button type="button" class="btn sm ghost" onclick="notesLoad()">Try again</button>${old}`;
+  if(n.state==='unmatched') return `<p class="nt-empty">${n.how==='several'
+      ? 'More than one person in GHL has this name. Pick the right one and we\'ll remember.'
+      : 'We couldn\'t find them in GHL by email or name. Find them once and we\'ll remember.'}</p>${notesPickHtml(n)}${msg}${old}`;
+  return `<div class="nt-match">In GHL as <b>${esc(n.contact.name)}</b>${n.contact.email?' ('+esc(n.contact.email)+')':''}
+      ${n.how==='id'?'':n.picking?'<button type="button" onclick="notesPick(false)">Cancel</button>':'<button type="button" onclick="notesPick(true)">Wrong person?</button>'}</div>
+    ${n.picking ? notesPickHtml(n)+msg : `
+    <label class="nt-lbl" for="ntText">Add a note</label>
+    <textarea id="ntText" maxlength="5000" placeholder="e.g. Knee niggle, swap lunges for step-ups" oninput="nt.draft=this.value"${n.saving?' disabled':''}>${esc(n.draft)}</textarea>
+    <div class="nt-row"><select aria-label="Kind of note" onchange="nt.type=this.value">${['General','Training','Attendance'].map(t=>`<option${t===n.type?' selected':''}>${t}</option>`).join('')}</select>
+      <span class="nt-as">Saves as <b>${esc(taWho())}</b></span>
+      <button type="button" class="btn sm primary" onclick="notesAdd()"${n.saving?' disabled':''}>${n.saving?'Saving…':'Save note'}</button></div>${msg}`}
+    <div class="nt-list">${n.notes.length ? n.notes.map(x=>`<div class="nt-note">${x.title?`<b>${esc(x.title)}</b>\n`:''}${esc(x.text)}
+      <div class="by">${[x.pinned?'Pinned':'', x.by, x.type&&x.type!=='General'?x.type:'', x.written||noteDay(x.at)].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')
+      : '<p class="nt-empty">No notes in GHL yet.</p>'}</div>${old}`;
+}
 function openNotes(id){
-  const m=clientById(id); if(!m) return;      // a challenger or a full member — one editor for both
+  const m=clientById(id); if(!m) return;      // a challenger or a full member: one window for both
   notesTarget=id;
   document.getElementById('notesWho').textContent=m.name;
-  const ed=document.getElementById('notesEd');
-  ed.innerHTML=sanitizeNotes(m.notes||'');
-  const s=document.getElementById('notesSaved');
-  s.textContent=''; s.className='notes-saved';
   document.getElementById('notesBg').classList.add('show');
-  // let the modal paint before focusing, or iOS won't raise the keyboard
-  setTimeout(()=>{ try{ ed.focus(); }catch(e){} },30);
-}
-function notesFormat(cmd,arg){
-  const ed=document.getElementById('notesEd'); if(!ed) return;
-  try{ ed.focus(); document.execCommand(cmd,false,arg===undefined?null:arg); }catch(e){}
-  notesTouched();
-}
-/* H toggles: a second press on a heading puts the line back to normal text. */
-function notesHeading(){
-  let cur='';
-  try{ cur=String(document.queryCommandValue('formatBlock')||'').toLowerCase(); }catch(e){}
-  notesFormat('formatBlock', cur==='h3'?'p':'h3');
-}
-/* Typing schedules a save; it never re-renders, or the editor would be torn out from
-   under the cursor mid-sentence. */
-function notesTouched(){
-  clearTimeout(notesTimer);
-  notesTimer=setTimeout(notesFlush,600);
-}
-function notesFlush(){
-  clearTimeout(notesTimer); notesTimer=null;
-  if(!notesTarget) return false;
-  const m=clientById(notesTarget); if(!m) return false;
-  const ed=document.getElementById('notesEd'); if(!ed) return false;
-  let next=sanitizeNotes(ed.innerHTML||'');
-  // an "emptied" contenteditable leaves <br> behind — store nothing, so the icon goes muted
-  if(!stripTags(next).replace(/&nbsp;/g,' ').trim()) next='';
-  if(next===(m.notes||'')) return false;
-  m.notes=next;
-  saveClient(notesTarget);           // cache instantly + debounced cloud push, into their own list
-  const s=document.getElementById('notesSaved');
-  if(s){ s.textContent='Saved ✓'; s.className='notes-saved on'; }
-  return true;
+  const t = retention.includes(m) ? tuFor(m) : null;
+  nt=null;                                     // always fresh from GHL when it's opened
+  notesShow('notesBody', { id:m.id, from:m.fromChallenger||'', name:m.name, email:m.email||'', ghlId:(t&&t.id)||'' },
+    hasOldNotes(m) ? sanitizeNotes(m.notes) : '');
 }
 function closeNotes(){
-  notesFlush();
+  if(nt && nt.saving) return;                  // a second or two; then it says Saved
+  if(nt && nt.draft.trim() && !confirm("This note isn't saved yet. Close without saving it?")) return;
   document.getElementById('notesBg').classList.remove('show');
-  notesTarget=null;
-  renderAll();                       // icon colours catch up here, never mid-keystroke
+  document.getElementById('notesBody').innerHTML='';
+  notesTarget=null; nt=null;
+  renderAll();                                 // the icons catch up here
 }
 
 /* Set the first-session date (captured at the intro). Planning only until started. */
@@ -7220,7 +7347,7 @@ function retToast(m,key,word,before){
   const it = MEMBER_JOURNEY.find(j=>j.id===key);
   showToast(word+': '+firstNameOf(m)+', '+(it ? it.title : 'check-in'), ()=>{
     const x = retention.find(y=>y.id===m.id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta;
+    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
     saveRetention(); renderAll();
   }, word==='Missed');
 }
@@ -8123,9 +8250,9 @@ function taChartHtml(t, keys, opts){
 /* ===== Actions (left / pause / resume) and notes, per member =====
    Actions: the request goes into the 'member-actions' row and member-actions.js does it in GHL,
    TeamUp and Trainerize, then puts a "check payment" task on Ash. Money is never moved from here.
-   Notes: one 'member-notes' row, keyed by the member's GHL id, each note Training or Attendance. */
-const TA_COACHES = ['Ash','Dan','Grace','Gaz'];
-let taActions = { items: [] }, taNotes = {}, taExtrasLoaded = false, taPanel = null, taResult = null, taNoteType = 'training', taMenu = false;
+   Notes live in GHL (see notesShow). The 'member-notes' row now only logs "Checked in" ticks,
+   plus any older notes not copied to GHL yet. */
+let taActions = { items: [] }, taNotes = {}, taExtrasLoaded = false, taPanel = null, taResult = null, taMenu = false;
 async function taLoadExtras(force){
   if((taExtrasLoaded && !force) || typeof sb==='undefined' || !sb) return;
   try{
@@ -8137,8 +8264,7 @@ async function taLoadExtras(force){
     renderAttendance(); if(taOpen) openTaProfile(taOpen, true);
   }catch(e){ /* offline: the tab still works, just without actions/notes */ }
 }
-function taWho(){ try{ return localStorage.getItem('bsj_ta_who') || ''; }catch(e){ return ''; } }
-function taSetWho(v){ try{ localStorage.setItem('bsj_ta_who', v); }catch(e){} }
+function taWho(){ return me ? me.name : ''; }       // whoever is signed in; nobody picks a name any more
 /* Where a member stands after anything done from here: left, or paused until a date. */
 function taState(id){
   const mine = (taActions.items||[]).filter(a=>a.ghlId===id && a.status!=='failed').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
@@ -8149,13 +8275,10 @@ function taState(id){
   return {};
 }
 const taNotesFor = id => Array.isArray(taNotes[id]) ? taNotes[id] : [];
+const taOldNotes = id => taNotesFor(id).filter(x=>!/^Checked in/i.test(x.text||'') && !(notesMoved.notes||{})[x.id]);
 function taNoteBtn(t){
-  const n = taNotesFor(t.id).length; if(!n) return '';
+  const n = (noteCounts[t.id]||0) + taOldNotes(t.id).length; if(!n) return '';
   return `<button type="button" class="ta-nbtn" title="${n} note${n===1?'':'s'}" aria-label="${n} note${n===1?'':'s'} for ${esc(t.name)}" onclick="event.stopPropagation();openTaProfile('${esc(t.id)}');setTimeout(()=>{const e=document.getElementById('taNotesSec');if(e)e.scrollIntoView({block:'start'})},50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>${n}</button>`;
-}
-function taWhoSelect(id){
-  const w = taWho();
-  return `<label for="${id}">Who's doing this?</label> <select id="${id}" onchange="taSetWho(this.value)"><option value="">Choose…</option>${TA_COACHES.map(c=>`<option${c===w?' selected':''}>${c}</option>`).join('')}</select>`;
 }
 function taPanelHtml(t){
   if(!taPanel) return '';
@@ -8167,15 +8290,13 @@ function taPanelHtml(t){
     resume: { h:`Bring ${first} back now?`, li:["Ends the pause in GHL straight away","Ends their TeamUp hold today","Puts a task on Ash to move their payment back if it was moved"], btn:'Yes, resume now', cls:'primary' }
   }[taPanel];
   return `<div class="ta-confirm" role="group" aria-label="${what.h}"><h5>${what.h}</h5><ul>${what.li.map(x=>'<li>'+x+'</li>').join('')}</ul>
-    <div class="row">${taWhoSelect('taWhoAct')}<span style="flex:1"></span>
+    <div class="row"><span style="flex:1"></span>
     <button type="button" class="btn sm ghost" onclick="taPanel=null;openTaProfile(taOpen,true)">Cancel</button>
     <button type="button" class="btn sm ${what.cls}" id="taGo" onclick="taRunAction('${esc(t.id)}','${taPanel}')">${what.btn}</button></div></div>`;
 }
 async function taRunAction(id, kind){
   const t = tuMembers().find(x=>x.id===id); if(!t) return;
-  const who = (document.getElementById('taWhoAct')||{}).value || '';
-  if(!who){ alert("Choose who's doing this first."); return; }
-  taSetWho(who);
+  const who = taWho();
   const go = document.getElementById('taGo'); if(go){ go.disabled = true; go.textContent = 'Working…'; }
   const item = { id: 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type: kind.startsWith('pause')?'pause':kind,
     days: kind==='pause30'?30:kind==='pause60'?60:undefined, ghlId: id, name: t.name, by: who, at: new Date().toISOString(), status:'queued' };
@@ -8184,8 +8305,10 @@ async function taRunAction(id, kind){
     const row = (data && data[0] && data[0].value && Array.isArray(data[0].value.items)) ? data[0].value : { items: [] };
     row.items.push(item);
     await sb.from('bodysculpt').upsert({ key:'member-actions', value: row, updated_at: new Date().toISOString() }, { onConflict:'key' });
-    const r = await fetch('/.netlify/functions/member-actions', { method:'POST' });
+    const r = await fetch('/.netlify/functions/member-actions', { method:'POST',
+      headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+await sessionToken() }, body:JSON.stringify({ id:item.id }) });
     const out = await r.json();
+    if(out.error) throw new Error(out.error);
     const mine = (out.processed||[]).find(x=>x.id===item.id) || { status:'failed', result:['No answer from the server. Nothing may have happened: check GHL.'] };
     Object.assign(item, mine);
     taResult = { ok: mine.status==='done', lines: mine.result||[] };
@@ -8194,36 +8317,10 @@ async function taRunAction(id, kind){
   await taLoadExtras(true);
   openTaProfile(id, true); renderAttendance();
 }
-async function taAddNote(id){
-  const box = document.getElementById('taNoteText'); const text = (box && box.value || '').trim();
-  const who = (document.getElementById('taWhoNote')||{}).value || '';
-  if(!text) return;
-  if(!who){ alert("Choose who's writing this first."); return; }
-  taSetWho(who);
-  const note = { id:'n'+Date.now().toString(36), type: taNoteType, text, by: who, at: new Date().toISOString() };
-  try{
-    const { data } = await sb.from('bodysculpt').select('value').eq('key','member-notes');
-    const all = (data && data[0] && data[0].value && typeof data[0].value==='object') ? data[0].value : {};
-    all[id] = (Array.isArray(all[id]) ? all[id] : []).concat(note);
-    await sb.from('bodysculpt').upsert({ key:'member-notes', value: all, updated_at: new Date().toISOString() }, { onConflict:'key' });
-    taNotes = all;
-  }catch(e){ alert('Couldn\'t save the note: '+e.message); return; }
-  openTaProfile(id, true); renderAttendance();
-}
-function taSetNoteType(v){ taNoteType = v; if(taOpen) openTaProfile(taOpen, true); }
-function taNotesHtml(t){
-  const all = taNotesFor(t.id).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const n = k => all.filter(x=>x.type===k).length;
-  const list = all.filter(x=>x.type===taNoteType);
-  return `<div class="ta-sec ta-notes" id="taNotesSec"><h4>Notes</h4>
-    <div class="ta-seg" role="group" aria-label="Which notes">
-      <button type="button" aria-pressed="${taNoteType==='training'}" onclick="taSetNoteType('training')">Training (${n('training')})</button>
-      <button type="button" aria-pressed="${taNoteType==='attendance'}" onclick="taSetNoteType('attendance')">Attendance (${n('attendance')})</button>
-    </div>
-    <div style="margin-top:6px">${list.length ? list.map(x=>`<div class="ta-note">${esc(x.text)}<div class="by">${esc(x.by||'')} · ${esc(new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</div></div>`).join('')
-      : `<div class="ta-note-empty">No ${taNoteType} notes yet.</div>`}</div>
-    <textarea id="taNoteText" placeholder="${taNoteType==='training'?'e.g. Knee niggle, swap lunges for step-ups':'e.g. Away 1 to 14 Dec, back on the 15th'}" aria-label="New ${taNoteType} note"></textarea>
-    <div class="row">${taWhoSelect('taWhoNote')}<button type="button" class="btn sm primary" onclick="taAddNote('${esc(t.id)}')">Add ${taNoteType} note</button></div></div>`;
+function taNotesHtml(){ return '<div class="ta-sec ta-notes" id="taNotesSec"><h4>Notes</h4><div id="taNotesBody"></div></div>'; }
+function taNotesMount(t){
+  notesShow('taNotesBody', { id:t.id, ghlId:t.id, name:t.name, email:t.email||'' },
+    taOldNotes(t.id).map(x=>`<div class="nt-note">${esc(x.text)}<div class="by">${esc(x.by||'')} · ${esc(noteDay(x.at))}</div></div>`).join(''));
 }
 
 /* ===== AT RISK =====
@@ -8274,9 +8371,8 @@ async function taCopyMsg(id, btn){
   catch(e){ prompt('Copy this message:', txt); }
 }
 async function taMarkCheckedIn(id){
-  const who = taWho() || (prompt("Who checked in? (Ash, Dan, Grace or Gaz)") || '').trim();
+  const who = taWho();
   if(!who) return;
-  taSetWho(who);
   const note = { id:'n'+Date.now().toString(36), type:'attendance', text:'Checked in: no sessions booked', by: who, at: new Date().toISOString() };
   try{
     const { data } = await sb.from('bodysculpt').select('value').eq('key','member-notes');
@@ -8372,13 +8468,19 @@ function openTaProfile(id, keep){
       <div>This week so far<b>${i.thisWeek}</b></div>
       <div>Sessions in first 90 days<b>${total}</b></div></div>`;
   }
-  if(taExtrasLoaded) html += taNotesHtml(t);
+  html += taNotesHtml();
   html += `<p class="ta-foot">From TeamUp, updated ${esc(new Date(tuAtt.updated).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}. Sessions attended only, never no-shows or late cancels. The week in progress is shown lighter and isn't in any average.</p>`;
   document.getElementById('taProfileBody').innerHTML = html;
   document.getElementById('taProfileBg').classList.add('show');
+  taNotesMount(t);
   const c = document.querySelector('#taProfileBody .btn'); if(c) c.focus();
 }
-function closeTaProfile(){ taOpen=null; document.getElementById('taProfileBg').classList.remove('show'); }
+function closeTaProfile(){
+  if(nt && nt.host==='taNotesBody'){
+    if(nt.saving || (nt.draft.trim() && !confirm("This note isn't saved yet. Close without saving it?"))) return;
+    nt=null; renderAttendance();
+  }
+  taOpen=null; document.getElementById('taProfileBg').classList.remove('show'); }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && taOpen) closeTaProfile(); });
 /* From a tracker member's card. */
 function openTaFor(retId){
@@ -9047,7 +9149,7 @@ document.getElementById('extBg').addEventListener('click',e=>{if(e.target.id==='
 document.getElementById('fuBg').addEventListener('click',e=>{if(e.target.id==='fuBg')closeFollowUp();});
 document.getElementById('importBg').addEventListener('click',e=>{if(e.target.id==='importBg')closeImport();});
 document.getElementById('retModalBg').addEventListener('click',e=>{if(e.target.id==='retModalBg')closeRetModal();});
-// backdrop-close still saves — nothing typed into notes is ever thrown away
+// backdrop-close asks first if a note is half written
 document.getElementById('notesBg').addEventListener('click',e=>{if(e.target.id==='notesBg')closeNotes();});
 
 /* seed friendly examples — only when the roster is genuinely empty */
@@ -9068,22 +9170,11 @@ function seedIfEmpty(pushAfter){
   const gateLogo=document.getElementById('gateLogo');
   if(logoImg && gateLogo){ gateLogo.src=logoImg.src; gateLogo.alt='Bodysculpt'; }
 
-  /* Remembering this device. Typing the password on every refresh was the price of a gate
-     that forgot you the moment the page reloaded. The browser now keeps a note that this device
-     has been let in, good for 30 days from the last visit. The note is not the password: it is
-     a scrambled copy of it and a date, so changing GYM_PASSWORD shuts every device out again at
-     once. (It lives in localStorage rather than a cookie — same job, and it is never sent
-     anywhere.) */
-  const GATE_KEY='bsj_gate', GATE_DAYS=30;
-  const want=()=> (window.BSJ_CONFIG&&window.BSJ_CONFIG.GYM_PASSWORD)||'';
-  const scramble=s=>{ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h.toString(36); };
-  function remembered(){
-    try{ const r=JSON.parse(localStorage.getItem(GATE_KEY)); return !!r && r.k===scramble(want()) && Date.now()-r.at < GATE_DAYS*MS_DAY; }
-    catch(e){ return false; }
-  }
-  function remember(){
-    try{ localStorage.setItem(GATE_KEY, JSON.stringify({k:scramble(want()), at:Date.now()})); }catch(e){}
-  }
+  /* Each coach's own login. Supabase checks the password, not this page, and the database answers
+     nobody else. It keeps the device signed in until someone presses Switch coach. */
+  const em=document.getElementById('gateEmail');
+  try{ localStorage.removeItem('bsj_gate'); localStorage.removeItem('bsj_ta_who'); }catch(e){}   // the old gate's
+  let inside=false;
   // a bookmark ending #check-ins opens straight on the board, for whoever lives on it
   function followHash(){
     if(typeof location!=='undefined' && /^#check-?ins$/i.test(location.hash||'')){
@@ -9091,8 +9182,10 @@ function seedIfEmpty(pushAfter){
     }
   }
   function enter(){
+    if(inside) return;
+    inside=true;
     gate.classList.add('hide');
-    remember();               // every visit pushes the 30 days out again
+    showMe();
     bootData();               // only load data once they're in
     followHash();
   }
@@ -9100,16 +9193,113 @@ function seedIfEmpty(pushAfter){
   if(typeof window!=='undefined' && typeof window.addEventListener==='function'){
     window.addEventListener('hashchange', ()=>{ if(gate.classList.contains('hide')) followHash(); });
   }
-  function tryEnter(){
-    if(pw.value===want()) enter();
-    else{
-      err.textContent='Wrong password — try again.';
-      pw.value=''; pw.focus();
-    }
+  function say(msg, box){ err.textContent=msg; (box||pw).focus(); }
+  const NOT_YOURS="This login isn't set up for the tracker. Ask Ash to add you.";
+  async function tryEnter(){
+    const client=cloudClient();
+    if(!client){ enter(); return; }          // no keys: the local-only copy, with nothing to protect
+    if(!em.value.trim()){ say('Type your email first.', em); return; }
+    if(!pw.value){ say('Type your password.'); return; }
+    btn.disabled=true; err.textContent='';
+    let error=null;
+    try{
+      ({ error } = await client.auth.signInWithPassword({ email:em.value.trim().toLowerCase(), password:pw.value }));
+      if(!error){
+        me = await findMe(client, em.value.trim());
+        if(!me){ await client.auth.signOut({ scope:'local' }); btn.disabled=false; pw.value=''; say(NOT_YOURS); return; }
+      }
+    }catch(e){ error={ message:String(e && e.message || e) }; }
+    btn.disabled=false;
+    if(!error){ sb=client; pw.value=''; try{ localStorage.removeItem(NEW_PW); }catch(e){} enter(); return; }
+    if(error.status===400){ pw.value=''; say('Wrong email or password. Try again.'); }
+    else if(error.status===429) say('Too many tries. Wait a minute, then try again.');
+    else say("Couldn't sign you in. Check your internet and try again.");
   }
+  /* First time in, or forgotten: a code by email, then a password of their own. Whoever has used a
+     code must choose one before they get in, even if they close the page halfway (NEW_PW). */
+  const NEW_PW='bsj_choose_pw', el=id=>document.getElementById(id);
+  let codeFor='';
+  function pane(which, sub){
+    [['in','gateIn'],['code','gateCodeBox'],['new','gateNewBox']].forEach(([k,id])=>el(id).classList.toggle('hide', k!==which));
+    el('gateSub').textContent=sub; err.textContent='';
+  }
+  const paneIn=()=>{ pane('in','Sign in with your own email and password.'); em.focus(); };
+  const paneNew=()=>{ pane('new','Choose a password only you know, 8 characters or more.'); el('gateNew').focus(); };
+  async function sendCode(again){
+    const email=em.value.trim().toLowerCase();
+    if(!email){ say('Type your email first, then ask for a code.', em); return; }
+    const b=el(again?'gateAgain':'gateSend'); b.disabled=true;
+    try{
+      const r=await fetch('/.netlify/functions/coach-code', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email }) });
+      const o=await r.json(); if(!r.ok) throw new Error(o.error);
+      codeFor=email; el('gateCode').value='';
+      pane('code','If '+email+' is set up for the tracker, a code is on its way. It can take a minute. Check your junk folder too.');
+      if(again) err.textContent='Asked for another. You can have one a minute, and only the newest works.';
+      el('gateCode').focus();
+    }catch(e){ err.textContent=/email address/.test(e.message||'') ? e.message : "Couldn't send a code. Check your internet and try again."; }
+    b.disabled=false;
+  }
+  async function useCode(){
+    const client=cloudClient(), token=el('gateCode').value.replace(/\D/g,''), b=el('gateCodeBtn');
+    if(!client) return;
+    if(token.length<6){ say('Type the code from the email.', el('gateCode')); return; }
+    b.disabled=true; err.textContent='';
+    try{
+      const { error } = await client.auth.verifyOtp({ email:codeFor, token, type:'email' });
+      if(error) say(error.status===429 ? 'Too many tries. Wait a few minutes, then try again.'
+        : error.status>=400 && error.status<500 ? "That code isn't right, or it's run out. Check it, or send another." : "Couldn't check the code. Check your internet and try again.", el('gateCode'));
+      else{
+        try{ localStorage.setItem(NEW_PW,'1'); }catch(e){}
+        sb=client; me=await findMe(client, codeFor);
+        if(me) paneNew(); else{ await client.auth.signOut({ scope:'local' }); try{ localStorage.removeItem(NEW_PW); }catch(e){} paneIn(); say(NOT_YOURS); }
+      }
+    }catch(e){ say("Couldn't check the code. Check your internet and try again.", el('gateCode')); }
+    b.disabled=false;
+  }
+  async function savePassword(){
+    const a=el('gateNew'), c=el('gateNew2'), b=el('gateNewBtn');
+    if(a.value.length<8){ say('Make it 8 characters or more.', a); return; }
+    if(a.value!==c.value){ c.value=''; say("Those two don't match. Type it again.", c); return; }
+    b.disabled=true; err.textContent='';
+    let error; try{ ({ error } = await cloudClient().auth.updateUser({ password:a.value })); }catch(e){ error=e; }
+    b.disabled=false;
+    // choosing the password they already had is fine: they know it now
+    if(error && error.code!=='same_password'){
+      say(error.code==='weak_password' ? "That one's too easy to guess. Try a longer one."
+        : /reauth|session|jwt/i.test((error.code||'')+(error.name||'')) ? 'That took too long. Reload the page and ask for a new code.' : "Couldn't save it. Check your internet and try again.", a);
+      return;
+    }
+    a.value=c.value='';
+    try{ localStorage.removeItem(NEW_PW); }catch(e){}
+    enter();
+  }
+  const onEnter=(id,fn)=>el(id).addEventListener('keydown', e=>{ if(e.key==='Enter') fn(); });
+  el('gateSend').addEventListener('click', ()=>sendCode(false));
+  el('gateAgain').addEventListener('click', ()=>sendCode(true));
+  el('gateBack').addEventListener('click', paneIn);
+  el('gateCodeBtn').addEventListener('click', useCode); onEnter('gateCode', useCode);
+  el('gateNewBtn').addEventListener('click', savePassword); onEnter('gateNew', savePassword); onEnter('gateNew2', savePassword);
   btn.addEventListener('click', tryEnter);
-  pw.addEventListener('keydown', e=>{ if(e.key==='Enter') tryEnter(); });
-  if(remembered()) enter(); else pw.focus();
+  [em,pw].forEach(x=>x.addEventListener('keydown', e=>{ if(e.key==='Enter') tryEnter(); }));
+  (async function(){
+    const client=cloudClient();
+    if(client){
+      sb=client;
+      try{
+        // signed out (the password was changed, or the session was ended): back to the front door
+        client.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT' && inside) location.reload(); });
+        const { data } = await client.auth.getSession();
+        if(data && data.session){
+          me = await findMe(client, data.session.user && data.session.user.email);
+          let owes=false; try{ owes=!!localStorage.getItem(NEW_PW); }catch(e){}
+          if(me && owes){ paneNew(); return; }
+          if(me){ enter(); return; }
+          await client.auth.signOut({ scope:'local' }); err.textContent=NOT_YOURS;
+        }
+      }catch(e){ err.textContent="Couldn't sign you in. Check your internet and try again."; }
+    }
+    if(!inside) em.focus();
+  })();
 })();
 </script>
 </body>

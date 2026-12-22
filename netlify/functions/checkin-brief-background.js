@@ -29,6 +29,7 @@
  *      SUPABASE_URL, SUPABASE_SERVICE_KEY, WEBHOOK_SECRET
  */
 
+const { coachNotesFor } = require('./client-notes');
 const TU = 'https://goteamup.com/api/v2';
 const TU_PROVIDER = process.env.TEAMUP_PROVIDER_ID || '1653275';
 const TZ = 'https://api.trainerize.com/v03/';
@@ -457,11 +458,12 @@ function sessionLines(list) {
 }
 
 /* What Claude is told, in plain words. Pure. */
-function factsFor(m, jd, sessions, app, mentions, wk = checkInWeek()) {
+function factsFor(m, jd, sessions, app, mentions, wk = checkInWeek(), coachNotes = []) {
   const f = { name: m.name, coach: m.coach || 'their coach', theWeek: weekWords(wk) + ' (last week)',
     where: jd.free ? `Training in their free weeks before the six weeks start, ${jd.day} days in` : `${jd.day} days into the six weeks`,
     thisCheckIn: weekJob(jd), writtenOn: new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }),
-    personal: m.personal || undefined, trackerNotes: m.notes || undefined };
+    personal: m.personal || undefined,
+    trackerNotes: [...coachNotes.map((n) => `[${n.written || String(n.at || '').slice(0, 10)}, ${n.by}] ${n.text}`), ...(m.notes ? [m.notes] : [])].join('\n').slice(0, 6000) || undefined };
   f.sessions = sessions.found
     ? { attendedInTheWeek: sessions.lastWeek, theSessions: sessionLines(sessions.list), sinceTheyStarted: sessions.total, lastSession: sessions.last ? String(sessions.last).slice(0, 10) : 'none yet', bookedForTheRestOfThisWeek: sessions.booked }
     : 'Not found on TeamUp, so no session count';
@@ -504,7 +506,14 @@ async function briefFor(m, lines, now) {
   Object.assign(out, { sessions: sessionsKept, app, slack: slim(mentions),
     current: { period: { from: wk.thisMonday, to: today }, days: dow + 1, slack: slim(nowNotes) } });
   if (sessions.coachError) out.errors.push('TeamUp coaches: ' + sessions.coachError);
-  try { Object.assign(out, await writeBrief(m, factsFor(m, jd, sessions, app, mentions, wk))); }
+  // the coaches' notes live in GHL now. Older ones still on the tracker (m.notes) go in too until
+  // they are copied over; once they are, they come back from GHL and are not sent twice.
+  let coachNotes = [], person = m;
+  try {
+    coachNotes = await coachNotesFor({ id: m.id, name: m.name, email: m.email });
+    if (m.notes && ((await readRow('notes-moved')) || {}).people?.[m.id]) person = { ...m, notes: '' };
+  } catch (e) { out.errors.push('Notes: ' + e.message.slice(0, 120)); }
+  try { Object.assign(out, await writeBrief(m, factsFor(person, jd, sessions, app, mentions, wk, coachNotes))); }
   catch (e) { out.errors.push('Message: ' + e.message.slice(0, 160)); }
   return out;
 }

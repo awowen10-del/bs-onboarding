@@ -3,7 +3,7 @@
  *
  * Does what a coach asked for on a member's profile in the tracker: mark as left, pause (30 or
  * 60 days), or resume early. The tracker writes the request into the 'member-actions' row and
- * then calls this; this only ever acts on requests in that row, for people on the members list
+ * then calls this with its id, signed in; the name on it is the login's. This only ever acts on requests in that row, for people on the members list
  * the morning sync wrote. Nothing here moves money: payments are checked and put in a GHL task
  * for Ash.
  *
@@ -20,6 +20,7 @@
  * ENV: GHL_TOKEN, GHL_LOCATION_ID, TEAMUP_TOKEN, TRAINERIZE_GROUP_ID, TRAINERIZE_API_ACCESS,
  *      SUPABASE_URL, SUPABASE_SERVICE_KEY, CANCEL_TASK_USER (Ash)
  */
+const { coachFrom } = require('../lib/coach');
 const GHL = 'https://services.leadconnectorhq.com';
 const LOCATION = process.env.GHL_LOCATION_ID || 'I88mpb966qBRVCCDbEx5';
 const ASH_USER = process.env.CANCEL_TASK_USER || 'JDb3t1lKcxPLjclX2WXd';
@@ -145,10 +146,15 @@ async function doOne(a, member) {
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'POST only' };
+  const coach = await coachFrom(event).catch((e) => { console.log('MEMBER-ACTIONS: ' + e.message); return null; });
+  if (!coach) return { statusCode: 401, body: JSON.stringify({ error: 'Please sign in again. Nothing was changed.' }) };
+  let id = ''; try { id = JSON.parse(event.body || '{}').id; } catch (e) { /* no id: nothing to do */ }
   const row = (await sb(ROW)) || { items: [] };
   const members = ((await sb('attendance-teamup')) || {}).members || [];
-  const queued = (row.items || []).filter((a) => a.status === 'queued').slice(0, 10);
+  const queued = (row.items || []).filter((a) => a.status === 'queued' &&
+    (a.id === id || !(Date.now() - Date.parse(a.at) < 15 * 60000)));      // theirs, plus any left behind, which fail as too old
   for (const a of queued) {
+    if (a.id === id) a.by = coach.name;
     const bad = validRequest(a, members, row.items);
     if (bad) { a.status = 'failed'; a.result = [bad]; continue; }
     try { a.result = await doOne(a, members.find((m) => m.id === a.ghlId)); a.status = 'done'; }

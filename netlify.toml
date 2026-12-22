@@ -18,3 +18,7 @@
 # Home addresses from TeamUp onto GHL contacts that have none: every morning at 06:40 UTC
 [functions."address-sync-daily"]
   schedule = "40 6 * * *"
+
+# How many GHL notes each client has, for the notes icons: every morning at 07:00 UTC
+[functions."note-counts-daily"]
+  schedule = "0 7 * * *"

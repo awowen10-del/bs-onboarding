@@ -34,17 +34,43 @@ function classListFor(el) {
 // (with `cloud:`) drive the app's REAL cloud path: bootData pulls rows out of `table`, every
 // write lands in `upserts`, and `emit()` delivers a change the way the server would, so
 // "another coach tapped it on their phone" is something a test can actually do.
-function fakeCloud(seedRows) {
+function fakeCloud(seedRows, auth = {}) {
   const table = new Map(Object.entries(seedRows || {}));   // key -> value (the JSON column)
   const upserts = [];
   const handlers = [];
   const stamp = (k) => (table.has(k + "@t") ? table.get(k + "@t") : new Date(0).toISOString());
 
+  // Supabase Auth, as far as the app uses it: `auth.session` = this device is already signed in,
+  // `auth.password` = what the server will accept.
+  // `auth.coaches` = { email: row } in the coaches table; dan@x is one unless a test says otherwise.
+  let session = auth.session || null;
+  const coaches = auth.coaches || { "dan@x": { name: "Dan", role: "coach", active: true } };
   const client = {
-    from() {
+    auth: {
+      getSession: () => Promise.resolve({ data: { session }, error: null }),
+      onAuthStateChange: () => ({ data: {} }),
+      verifyOtp: ({ email, token, type }) => {
+        if (type !== "email" || !auth.code || token !== auth.code) return Promise.resolve({ error: { status: 403, code: "otp_expired" } });
+        session = { access_token: "tok-" + email, user: { email } }; return Promise.resolve({ error: null });
+      },
+      updateUser: ({ password }) => { if (!session) return Promise.resolve({ error: { name: "AuthSessionMissingError" } }); auth.password = password; return Promise.resolve({ error: null }); },
+      signOut: () => { session = null; return Promise.resolve({ error: null }); },
+      get session() { return session; },
+      signInWithPassword: ({ email, password }) => {
+        if (auth.down) return Promise.reject(new Error("network"));
+        if (!auth.password || password !== auth.password) return Promise.resolve({ data: {}, error: { status: 400, message: "Invalid login credentials" } });
+        session = { access_token: "tok-" + email, user: { email } };
+        return Promise.resolve({ data: { session }, error: null });
+      },
+    },
+    from(name) {
       return {
         select() {
           return {
+            eq(col, v) {
+              if (name === "coaches") return Promise.resolve({ data: coaches[v] ? [coaches[v]] : [], error: null });
+              return Promise.resolve({ data: table.has(v) ? [{ key: v, value: JSON.parse(JSON.stringify(table.get(v))) }] : [], error: null });
+            },
             in(col, keys) {
               const data = keys.filter((k) => table.has(k))
                 .map((k) => ({ key: k, value: table.get(k), updated_at: stamp(k) }));
@@ -190,13 +216,14 @@ function boot(opts = {}) {
     JSON,
     alert: (m) => alerts.push(String(m)),
     confirm: () => true,
+    fetch: opts.fetch,
     // no supabase global and no BSJ_CONFIG => the app's local-only path
   };
   // …unless a test asked for the connected path, in which case both are in place before the
   // app script runs, exactly as the two <script> tags in the page put them there.
-  const cloud = opts.cloud ? fakeCloud(opts.cloud.rows) : null;
+  const cloud = opts.cloud ? fakeCloud(opts.cloud.rows, opts.cloud.auth) : null;
   if (cloud) {
-    ctx.BSJ_CONFIG = { SUPABASE_URL: "https://test.supabase.co", SUPABASE_ANON_KEY: "test-anon-key", GYM_PASSWORD: "x" };
+    ctx.BSJ_CONFIG = { SUPABASE_URL: "https://test.supabase.co", SUPABASE_ANON_KEY: "test-anon-key" };
     ctx.supabase = { createClient: () => cloud.client };
   }
   ctx.window = ctx;
@@ -226,6 +253,11 @@ function boot(opts = {}) {
   get showIgnoredBirthdays(){ return showIgnoredBirthdays; },
   get showBirthdayExamples(){ return showBirthdayExamples; },
   get notesTarget(){ return notesTarget; },
+  get nt(){ return nt; },
+  get me(){ return me; }, set me(v){ me = v; },
+  get retentionList(){ return retention; },
+  get noteCounts(){ return noteCounts; }, set noteCounts(v){ noteCounts = v; },
+  get notesMoved(){ return notesMoved; }, set notesMoved(v){ notesMoved = v; },
   get fuTarget(){ return fuTarget; },
   get CACHE(){ return CACHE; },
   get RET_CACHE(){ return RET_CACHE; },

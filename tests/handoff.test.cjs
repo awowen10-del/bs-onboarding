@@ -194,10 +194,8 @@ const SAM = () => challenger("sam", "Sam Doyle", {
   const memberId = app.retention()[0].id;
 
   // notes are copied AT the handoff; keeping them in step afterwards is a later stage
-  app.ctx.openNotes("sam");
-  app.el("notesEd").innerHTML = "<div>Written after they converted.</div>";
-  app.ctx.notesFlush();
-  app.ctx.closeNotes();
+  app.find("sam").notes = "<div>Written after they converted.</div>";
+  app.ctx.save();
   assert.ok(app.find("sam").notes.includes("after they converted"));
   assert.ok(!app.findMember(memberId).notes.includes("after they converted"),
     "the member keeps the copy taken at the handoff");

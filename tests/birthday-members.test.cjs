@@ -217,7 +217,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
 
   // soonest first
   assert.deepStrictEqual(
-    todayGroup(app).split('<div class="action').slice(1).map((r) => /class="nm">([^<]*)/.exec(r)[1]),
+    todayGroup(app).split('<div class="action').slice(1).map((r) => /class="nm[^>]*>([^<]*)/.exec(r)[1]),
     ["Tess Today", "Milo Midweek", "Edge Eddie"], "soonest first");
 
   // when, in words, and the four steps

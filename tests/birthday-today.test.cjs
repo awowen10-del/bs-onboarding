@@ -66,7 +66,7 @@ const tabRow = (app, name) =>
   assert.ok(!onToday(app, "Far Fred"), "…and neither is three months");
 
   // soonest first, so the one you have least time for leads
-  const order = rows(app).map((r) => field(r, "nm"));
+  const order = rows(app).map((r) => (/class="nm[^>]*>([^<]*)/.exec(r) || [])[1]);   // the name is a link to their card
   assert.deepStrictEqual(order, ["Tara Today", "Milo Midweek", "Edge Eddie"], "soonest first");
 
   // somebody with no date of birth cannot raise one, and asking does not throw

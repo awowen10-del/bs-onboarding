@@ -1695,6 +1695,7 @@
   .ci-acts .btn{padding:10px 16px;font-size:14px}
   .ci-acts .ci-go{padding:10px 20px}
   .ci-acts .ci-full{margin-left:auto}
+  .ci-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
   .ci-for{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
   .ci-forhead{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
   .ci-for p{font-size:14.5px;line-height:1.6;color:var(--ink-dim)}
@@ -3446,7 +3447,7 @@ function cuOpen(kind, a, b, c){
       <p class="note">Booked ${esc(new Date(bk.createdAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${bk.who==='ash'?'Ash has a GHL task to send the Zoom link.':''}</p>
       <div class="cu-confirm hide" id="cuCancelBox"><p class="note"><b>This won't email them.</b> Let them know yourself, then cancel it here so the time is free again.</p>
         <div class="modal-acts"><button class="btn sm ghost" onclick="document.getElementById('cuCancelBox').classList.add('hide');document.getElementById('cuActs').classList.remove('hide')">Keep it</button><button class="btn sm warn" onclick="cuCancelBooking('${esc(bk.id)}')">Yes, cancel it</button></div></div>
-      <div class="modal-acts" id="cuActs"><button class="btn sm ghost" onclick="cuClose()">Close</button><button class="btn sm" onclick="document.getElementById('cuCancelBox').classList.remove('hide');document.getElementById('cuActs').classList.add('hide')">Cancel booking</button></div>`;
+      <div class="modal-acts" id="cuActs"><button class="btn sm ghost" onclick="cuClose()">Close</button>${m?`<button class="btn sm" onclick="cuClose();openMember('${m.id}')">Open ${esc(firstNameOf(m))}</button>`:''}<button class="btn sm" onclick="document.getElementById('cuCancelBox').classList.remove('hide');document.getElementById('cuActs').classList.add('hide')">Cancel booking</button></div>`;
   } else if(kind==='unblock'){
     const bl = cuBlockAt(a,b,c) || {};
     box.innerHTML = `<h3>Free up ${esc(cuDayLabel(a))}, ${cuHour(b)}?</h3>
@@ -4627,7 +4628,7 @@ function birthdayTaskHtml(x, which, isExample){
     <span class="ch birthday">${days===0?'Today 🎂':'Birthday'}</span>
     <div class="body" onclick="toggleExpand('${x.id}','birthday')">
       <div class="who">
-        <span class="nm">${esc(x.name)}</span>${isExample?'<span class="bday-example-tag">Example</span>':notesBtn(x)}
+        ${isExample?`<span class="nm">${esc(x.name)}</span>`:which==='retention'?memberLink(x):nameLink(x)}${isExample?'<span class="bday-example-tag">Example</span>':notesBtn(x)}
         <span class="ttl">Birthday — ${dayName} ${ordinal(nb.d)}</span>
         <span class="day">${near}</span>
         ${age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}
@@ -5457,6 +5458,9 @@ function renderCiDrawer(){
       <div class="rail ci-rail"><div class="track"><div class="fill ${p.paused?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
         <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div></div>
       <div class="ci-acts">${acts}<button type="button" class="btn ghost ci-full" onclick="openPerson('${m.id}')">Their whole journey</button></div>
+      <div class="ci-more"><button type="button" class="btn sm" onclick="openEdit('${m.id}')">Edit details</button>
+        ${p.paused ? `<button type="button" class="btn sm" onclick="resume('${m.id}')">Resume</button>` : `<button type="button" class="btn sm" onclick="pause('${m.id}')">Pause</button>`}
+        <button type="button" class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button></div>
       ${it ? `<div class="ci-for"><div class="ci-forhead">What this one is for</div><p>${tpWhatHtml(it)}</p>${seed}</div>` : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next: open their whole journey to record what they decide.'}</p></div>`}
       ${it && isCheckinItem(it) ? cbDetailHtml(m, it) : ''}`;
 }
@@ -5480,7 +5484,7 @@ function findPeople(q){
     const where = st==='notstarted' ? 'Not started yet'
       : st==='paused' ? 'Paused'
       : st==='live' ? (inFreeWeeks(m) ? 'Free weeks' : 'Day '+currentDay(m)+' of '+totalDays(m))
-      : m.outcome==='stayed' ? 'Stayed on' : m.outcome==='left' ? 'Left' : 'Finished the 6 weeks';
+      : m.outcome==='stayed' ? 'Stayed on' : m.outcome==='left' ? (m.dnf ? 'Didn’t finish' : 'Left') : 'Finished the 6 weeks';
     // people on the clock first, then members, then those who have finished or left
     out.push({kind:'challenger', id:m.id, name:m.name, sub:where+(m.coach?' · Coach '+m.coach:''), tag:'6-week challenge',
       rank: st==='done' || m.outcome ? 2 : 0});
@@ -5991,6 +5995,7 @@ function renderConvBar(){
   const host=document.getElementById('convBar'); if(!host) return;
   const stayed = members.filter(m=>m.outcome==='stayed').length;
   const left = members.filter(m=>m.outcome==='left').length;
+  const dnf = members.filter(m=>m.outcome==='left' && m.dnf).length;
   const decided = stayed+left;
   const pct = decided ? Math.round(stayed/decided*100) : null;
   const pending = members.filter(m=> !m.outcome && (status(m)==='done' || currentDay(m)>=35)).length;
@@ -6002,7 +6007,7 @@ function renderConvBar(){
     </div>
     <div class="conv-split">
       <div class="cs"><span class="csn stayed">${stayed}</span><span class="csl">stayed on</span></div>
-      <div class="cs"><span class="csn leftn">${left}</span><span class="csl">left</span></div>
+      <div class="cs"><span class="csn leftn">${left}</span><span class="csl">left${dnf?` (${dnf} didn’t finish)`:''}</span></div>
       <div class="cs"><span class="csn pend">${pending}</span><span class="csl">awaiting decision</span></div>
     </div>
   </div>`;
@@ -6048,7 +6053,7 @@ function memberCardHtml(m){
               : s==='paused'?`<span class="tag paused">Paused</span>`
               : `<span class="tag done">Finished 6 weeks</span>`;
     const outcomeTag = m.outcome==='stayed' ? `<span class="tag member">Stayed ✓</span>`
-                     : m.outcome==='left' ? `<span class="tag left">Left</span>`
+                     : m.outcome==='left' ? `<span class="tag left">${m.dnf?'Didn’t finish':'Left'}</span>`
                      : '';
     // they exist on the Retention tracker now — say so, on whichever card they render as
     const movedTag = memberFromChallenger(m.id) ? `<span class="tag moved">→ Member</span>` : '';
@@ -6088,9 +6093,10 @@ function memberCardHtml(m){
            <button class="btn sm stayed" onclick="setOutcome('${m.id}','stayed')">✓ Stayed on</button>
            <button class="btn sm leftbtn" onclick="setOutcome('${m.id}','left')">Left</button>
            <button class="btn sm followupbtn" onclick="openFollowUp('${m.id}')">Left — follow up</button>
+           <button class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button>
          </div>`
       : `<div class="decision">
-           <button class="btn sm ghost" onclick="setOutcome('${m.id}',null)">Undo decision (${m.outcome==='stayed'?'stayed':'left'})</button>
+           <button class="btn sm ghost" onclick="setOutcome('${m.id}',null)">Undo decision (${m.outcome==='stayed'?'stayed':m.dnf?'didn’t finish':'left'})</button>
            ${followUpPending(m)?`<button class="btn sm ghost" onclick="openFollowUp('${m.id}')">Change follow-up date</button>`:''}
          </div>`;
     // A scheduled reconnection, shown wherever they show up
@@ -6176,6 +6182,16 @@ function nameLink(m, cls='nm nm-link'){
   return `<span class="${cls}" role="button" tabindex="0" title="Open ${esc(m.name)}"
     onclick="event.stopPropagation();openPerson('${m.id}')"
     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openPerson('${m.id}')}">${esc(m.name)}</span>`;
+}
+/* The same for a member: their profile, or their details if GoTeamUp has nothing on them. */
+function openMember(id){
+  const m=retention.find(x=>x.id===id); if(!m) return;
+  if(tuFor(m)) openTaFor(id); else openRetEdit(id);
+}
+function memberLink(m){
+  return `<span class="nm nm-link" role="button" tabindex="0" title="Open ${esc(m.name)}"
+    onclick="event.stopPropagation();openMember('${m.id}')"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openMember('${m.id}')}">${esc(m.name)}</span>`;
 }
 function openPerson(id){
   if(!members.find(x=>x.id===id)) return;
@@ -6272,10 +6288,25 @@ function tableCellTap(mid,iid){
   save(); renderAll();
 }
 
+/* Stopped coming before the six weeks were up. A plain 'left', so everything that already leaves
+   leavers alone (check-ins, the chat, the automatic messages) does the same here, and it counts
+   as someone who didn't stay. `dnf` only remembers that they never finished. */
+function didntFinish(id){
+  const m=members.find(x=>x.id===id); if(!m) return;
+  const was={ outcome:m.outcome||null, followUpOn:m.followUpOn||null, followUpStatus:m.followUpStatus||null };
+  setOutcome(id,'left');
+  m.dnf={ at:toDateInput(today0()), day:currentDay(m) };
+  save(); renderAll();
+  showToast(firstNameOf(m)+' marked as didn’t finish', ()=>{
+    const x=members.find(y=>y.id===id); if(!x) return;
+    setOutcome(id, was.outcome); x.followUpOn=was.followUpOn; x.followUpStatus=was.followUpStatus;
+    save(); renderAll();
+  }, true);
+}
 function setOutcome(id,outcome){
   const m=members.find(x=>x.id===id); if(!m) return;
   // outcome: 'stayed' | 'left' | null (undecided)
-  m.outcome = outcome;
+  m.outcome = outcome; delete m.dnf;
   // signedUp no longer unlocks anything on this tracker — the touchpoints it used to gate
   // (the welcome card, then the month-1 and month-2 follow-ups) all live on the retention
   // side now. It is kept because it still records the decision on the challenger themselves,
@@ -8031,7 +8062,7 @@ function renderRetentionToday(){
         <span class="ch attention">Watch</span>
         <div class="body" onclick="toggleExpand('${m.id}','${run.key}')">
           <div class="who">
-            <span class="nm">${esc(m.name)}</span>${notesBtn(m)}
+            ${memberLink(m)}${notesBtn(m)}
             <span class="ttl">Check in with ${esc(m.name)} — attendance dropping</span>
             <span class="day">${esc(trend)}</span>
           </div>
@@ -8123,7 +8154,7 @@ function renderRetentionToday(){
         <span class="ch ${chClass}">${CH_LABEL[item.ch]}</span>
         <div class="body" onclick="toggleExpand('${m.id}','${item.id}')">
           <div class="who">
-            <span class="nm">${esc(m.name)}</span>${notesBtn(m)}
+            ${memberLink(m)}${notesBtn(m)}
             <span class="ttl">${esc(item.title)}</span>
             <span class="day">Day ${memberDay(m)}</span>
             ${overdue?'<span class="overdue">Overdue</span>':''}
@@ -8637,9 +8668,12 @@ function openTaProfile(id, keep){
       <div class="meta">${esc(t.plan||'No plan on TeamUp')}${t.paused?' · on hold':''} · Member since ${esc(since)}</div></div>
       <button type="button" class="btn sm ghost" onclick="closeTaProfile()">Close</button></div>
     <div style="margin-top:10px">${taChip(i)}${st.pausedUntil?` <span class="ta-last" style="margin-left:6px">until ${esc(new Date(st.pausedUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div>`;
+  const card = retention.find(m=>!m.left && tuFor(m)===t);
+  const editBtn = card ? `<button type="button" class="btn sm ghost" onclick="openRetEdit('${card.id}')">Edit details</button>` : '';
+  if(editBtn && !(taExtrasLoaded && !st.left && !taPanel && !taMenu)) html += `<div class="ta-actions">${editBtn}</div>`;
   if(taExtrasLoaded && !st.left){
     html += taPanel ? taPanelHtml(t) : !taMenu
-      ? `<div class="ta-actions"><button type="button" class="btn sm ghost" aria-expanded="false" onclick="taMenu=true;openTaProfile(taOpen,true)">Manage membership ▾</button></div>`
+      ? `<div class="ta-actions"><button type="button" class="btn sm ghost" aria-expanded="false" onclick="taMenu=true;openTaProfile(taOpen,true)">Manage membership ▾</button>${editBtn}</div>`
       : `<div class="ta-manage"><p>Normally the pause and cancellation forms do this. Use these if one was missed.</p><div class="ta-actions">${(st.pausedUntil||t.paused)
       ? `<button type="button" class="btn sm primary" onclick="taPanel='resume';openTaProfile(taOpen,true)">Resume now</button>`
       : `<button type="button" class="btn sm" onclick="taPanel='pause30';openTaProfile(taOpen,true)">Pause 30 days</button><button type="button" class="btn sm" onclick="taPanel='pause60';openTaProfile(taOpen,true)">Pause 60 days</button>`}

@@ -175,7 +175,7 @@ function tableHtml(app) {
   assert.deepStrictEqual(heads,
     ["Challenger", "Day", "Intro", "Text", "Wk2", "Wk3", "Wk4", "Wk5", "Wk6"],
     "the table's week columns are Wk2 to Wk6, in journey order — and there is no Postcard");
-  assert.ok(tableHtml(app).includes("Sam Live · Week 2 check-in · overdue"),
+  assert.ok(tableHtml(app).includes("Sam Live, Week 2 check-in: late"),
     "…and a cell names its touchpoint the same way the card does");
 
   const pb = app.html("playbookList");

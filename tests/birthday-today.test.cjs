@@ -174,7 +174,7 @@ const tabRow = (app, name) =>
   assert.strictEqual(app.ctx.birthdayActioned(app.find("t")), true);
   assert.strictEqual(group(app), "", "the task clears from Today's moves");
   assert.ok(/\bactioned\b/.test(tabRow(app, "Tara Today")), "…and the tab shows it handled");
-  assert.ok(/✓ Actioned/.test(tabRow(app, "Tara Today")), "…with the tick on its button");
+  assert.ok(/✓ Done/.test(tabRow(app, "Tara Today")), "…with the tick on its button");
 
   // the Birthdays tab -> Today's moves
   const back = boot({ members: [person("t", "Tara Today", at(2, 29))] });

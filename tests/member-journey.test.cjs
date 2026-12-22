@@ -96,7 +96,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
   assert.ok(h.includes("Cards and gifts to send") && h.indexOf("Day 30 as a member") < h.indexOf("Cards and gifts to send"));
   assert.strictEqual(app.el("retTodayCount").textContent, "5",
     "the tab counts every due touchpoint: three unsent cards, Mo's check-in, Yasmin's gift");
-  assert.ok(/<strong>4<\/strong> members with us/.test(app.html("retTodayBanner")),
+  assert.ok(/<strong>4<\/strong> members looked after/.test(app.html("retTodayBanner")),
     "the banner counts members, not touchpoints");
 
   // Done and Missed on every row, the same two buttons as the onboarding side

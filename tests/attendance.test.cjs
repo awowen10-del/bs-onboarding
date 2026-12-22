@@ -590,7 +590,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
 /* ---------- 13e: the upload control sits above the table ----------
    Always visible, and not pushed down the page as the member list grows. */
 {
-  const view = /<section class="view" id="view-ret-attendance"[\s\S]*?<\/section>/.exec(HTML)[0];
+  const view = /<section class="view" id="view-imports"[\s\S]*?<\/section>/.exec(HTML)[0];
   assert.ok(/id="att-file"/.test(view), "the upload control is on the tab");
   assert.ok(view.indexOf('id="att-file"') < view.indexOf('id="attList"'),
     "…above the member table, so a long list never pushes it off the screen");
@@ -793,7 +793,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
 
 /* ---------- 14e: how to get the file, on the screen ---------- */
 {
-  const view = /<section class="view" id="view-ret-attendance"[\s\S]*?<\/section>/.exec(HTML)[0];
+  const view = /<section class="view" id="view-imports"[\s\S]*?<\/section>/.exec(HTML)[0];
   assert.ok(/class="att-howto"/.test(view), "the instructions are on the tab");
   assert.ok(view.indexOf('class="att-howto"') > view.indexOf('id="att-file"'),
     "…beside the upload control they are about");

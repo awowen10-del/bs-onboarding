@@ -88,7 +88,7 @@ let SOPHIE = null;
   {
     // raw: no migration at all, so this is the record EXACTLY as Supabase holds it
     const a = boot({ members: [JSON.parse(JSON.stringify(SOPHIE))], raw: true });
-    a.ctx.setMemberFilter("notonclock");     // booked in, clock not started — that is her tab
+    a.ctx.setMemberFilter("notstarted");     // booked in, clock not started — that is her tab
     const cards = a.html("memberList");
     assert.ok(cards.includes("Sophie Webhook"), "she renders on the Challengers tab");
     assert.ok(cards.includes("Not started"), "…as a not-started challenger");
@@ -104,20 +104,20 @@ let SOPHIE = null;
   /* ---------- 3: no filter or default view hides her ---------- */
   {
     const a = boot({ members: [JSON.parse(JSON.stringify(SOPHIE))], raw: true });
-    // She is booked in with no outcome and no clock running, which is Not on the clock. The
+    // She is booked in with no outcome and no clock running, which is Not started yet. The
     // screen opens on Currently Active — the masthead's on-the-journey rule — so she is one
     // tap away rather than straight in front of you. What must never happen is her being on
     // NO tab: a challenger the webhook just created has to be reachable from this screen.
     assert.strictEqual(a.ctx.__t.memberFilter, "active", "the screen opens on Currently Active");
     const on = [...a.ctx.__t.MEMBER_FILTERS].filter((f) => f.match(a.find(SOPHIE.id))).map((f) => f.id);
-    assert.deepStrictEqual(on, ["notonclock"], "she is on exactly one tab, and it is that one");
+    assert.deepStrictEqual(on, ["notstarted"], "she is on exactly one tab, and it is that one");
 
     // …and every other tab legitimately excludes her
     for (const f of ["active", "stayed", "paused", "leftfu", "left"]) {
       a.ctx.setMemberFilter(f);
       assert.ok(!a.html("memberList").includes("Sophie Webhook"), "tab '" + f + "' correctly excludes her");
     }
-    a.ctx.setMemberFilter("notonclock");
+    a.ctx.setMemberFilter("notstarted");
     assert.ok(a.html("memberList").includes("Sophie Webhook"), "…and hers shows her");
   }
 
@@ -135,8 +135,8 @@ let SOPHIE = null;
       "both load, in row order");
     // they are on different tabs now — Ellie's clock is running, Sophie's has not started —
     // so each is checked on the one that holds them
-    a.ctx.setMemberFilter("notonclock");
-    assert.ok(a.html("memberList").includes("Sophie Webhook"), "she is on Not on the clock");
+    a.ctx.setMemberFilter("notstarted");
+    assert.ok(a.html("memberList").includes("Sophie Webhook"), "she is on Not started yet");
     a.ctx.setMemberFilter("active");
     assert.ok(a.html("memberList").includes("Existing Ellie"), "…and Ellie on Currently Active");
     // the sort is still by start date, which the whole-journey table shows on one list
@@ -170,7 +170,7 @@ let SOPHIE = null;
 
     // …and the coach can now actually see her, without reloading
     assert.ok(a.members().some((m) => m.name === "Sophie Webhook"), "she is folded into the open tab");
-    a.ctx.setMemberFilter("notonclock");
+    a.ctx.setMemberFilter("notstarted");
     assert.ok(a.html("memberList").includes("Sophie Webhook"), "…and rendered, on her tab");
     // the edit that triggered all this is still intact
     assert.ok(a.find("m1").completed.includes("d1_text"), "the coach's tick survived the merge");
@@ -192,7 +192,7 @@ let SOPHIE = null;
   {
     const a = boot({ cloud: { rows: { roster: [ELLIE], seeded: true } }, render: false });
     await a.ctx.bootData();
-    a.ctx.setMemberFilter("notonclock");     // watching the tab she will arrive on
+    a.ctx.setMemberFilter("notstarted");     // watching the tab she will arrive on
     a.cloud.table.set("roster", [ELLIE, SOPHIE]);
     assert.ok(!a.html("memberList").includes("Sophie Webhook"), "not there yet");
     await a.ctx.refreshFromCloud();          // what the poll / tab-focus handler calls

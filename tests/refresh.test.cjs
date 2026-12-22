@@ -5,10 +5,10 @@ const SAM = { id: "sam", name: "Sam", coach: "Grace", day0: daysFromToday(-1), b
 const coaches = { "dan@x": { name: "Dan", role: "coach", active: true }, "grace@x": { name: "Grace", role: "coach", active: true } };
 const start = async (who = "dan@x") => { const a = boot({ cloud: { rows: { roster: [SAM], seeded: true }, auth: { coaches, session: { access_token: "t", user: { email: who } } } } }); await tick(); a.ctx.location = { hash: "" }; return a; };
 const tab = () => { const m = {}; return { m, getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; };
-const shown = (a) => ["today", "checkins", "members", "birthdays", "playbook", "ret-today", "ret-members", "ret-attendance", "ret-catchups", "shifts", "rota", "holidays", "events", "sops"].filter((v) => a.el("view-" + v).classList.contains("active"));
+const shown = (a) => ["today", "checkins", "members", "birthdays", "playbook", "ret-today", "ret-members", "ret-attendance", "ret-catchups", "shifts"].filter((v) => a.el("view-" + v).classList.contains("active"));
 const reopen = async (store, who) => { const a = await start(who); a.ctx.sessionStorage = store; const p = a.ctx.placeRead(); await a.ctx.placeFinish(p, a.ctx.placeStart(p)); return a; };
 (async () => {
-  const views = { onboarding: ["today", "checkins", "members", "playbook"], retention: ["ret-today", "ret-members", "ret-attendance", "ret-catchups"], shifts: ["birthdays", "rota", "holidays", "events", "sops"] };
+  const views = { onboarding: ["today", "checkins", "members", "playbook"], retention: ["ret-today", "ret-members", "ret-attendance", "ret-catchups"], shifts: ["birthdays"] };
   for (const tk in views) for (const v of views[tk]) {
     const store = tab(), a = await start(); a.ctx.sessionStorage = store; a.ctx.showTracker(tk); a.ctx.setTab(tk, v); a.ctx.placeSave();
     assert.deepEqual(shown(await reopen(store)), [v], "back on " + v);

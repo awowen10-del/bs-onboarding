@@ -50,7 +50,7 @@
     { h:'Home', p:'Your jobs for right now. Always start here.', go:goHome, at:()=>$(wide()?'#homeBtn':'#dock-home') },
     { h:'Onboarding', p:'Everyone on their 6 weeks.', go:today, at:menu('onboarding') },
     { h:'Retention', p:'Our full members. Everyone who stayed.', go:()=>ret(), at:menu('retention') },
-    { h:'Team', p:'Things for us. Shift notes, birthdays, and more on the way.', go:()=>team('shifts'), at:menu('shifts') },
+    { h:'Team', p:'Things for us. Shift notes and birthdays.', go:()=>team('shifts'), at:menu('shifts') },
     { h:'An orange number means jobs waiting', p:'This says how many are left in there today. No number means you’re all done.', go:today, at:()=>$(wide()?'#todayCount':'#dockN-onboarding') },
     { h:'Looking for someone?', p:'Press Find and type their name. Challengers and members are both in here.', go:()=>{ goHome(); openFind(); $('#findInput').value = 'sam'; renderFind(); }, at:'#findBg .modal, #findBg > div' },
     { k:'quiz', h:'Where do you look first, every single shift?', a:'Home. It tells you what needs doing.' },
@@ -83,7 +83,7 @@
     { k:'flow', h:'You press send once. Look what happens.', n:[['slack','The whole checklist is posted in our team chat.'],['ghl','Each note is saved on that client’s record.'],['tracker','You can read those notes on the client here, too.'],['tracker','6 week notes go on their check-in card.'],['tracker','Follow-ups go on the follow-up list.']] },
     { h:'Follow-ups live here', p:'Team, then Shift notes. When you’ve done one, tick it. Everyone can see who did it.', go:()=>{ shiftNotes(); }, at:'.sh-f' },
     { h:'Every old checklist is here', p:'Tap one to read it. Good for a quick look before you start.', go:()=>{ sh.openId = '2027-01-02-early'; shiftNotes(); sh.openId = '2027-01-02-early'; }, at:'.sh-card' },
-    { k:'quiz', h:'Sam’s knee was sore today. Where do you write it?', a:'On the checklist, under 6 week trialists. It gets to Slack, GHL and Sam’s check-in card by itself.' },
+    { k:'quiz', h:'Sam’s knee was sore today. Where do you write it?', a:'On the checklist, under challengers. It gets to Slack, GHL and Sam’s check-in card by itself.' },
   ]},
 
   { name:'Someone new joins', line:'From paying us, to their first session.', steps:[
@@ -151,7 +151,6 @@
     { h:'Then come back and press Checked in', p:'GHL can’t do this bit for you. It takes Ruby off the list for a week and counts towards Monday’s job.', go:risk, at:()=>{ const r = riskRow('Ruby Risk')(); return r && [...r.querySelectorAll('button')].find(b=>/Checked in/.test(b.textContent)); } },
     { h:'Using open gym?', p:'Less of a worry. They’re still coming in, just not to sessions. Ask how they’re getting on.', go:risk, at:riskRow('Olly Open') },
     { h:'Everyone', p:'The full list, if you want to look someone up.', go:()=>{ ret('ret-attendance'); setTaView('all'); }, at:'.ta-bar' },
-    { h:'You can leave this alone', p:'It’s a spare, for adding a week by hand if GoTeamUp ever stops talking to us.', go:()=>{ ret('ret-attendance'); setTaView('all'); }, at:'.ta-manual' },
     { k:'quiz', h:'You’ve rung Ruby and written a note in GHL. What’s left to do?', a:'Press Checked in on the tracker, so nobody rings her again.' },
   ]},
 
@@ -189,8 +188,6 @@
     { h:'Shift notes', p:'Every checklist, and every follow-up. You’ve seen this one.', go:()=>shiftNotes(), at:'#shiftBody' },
     { h:'Birthdays', p:'Everyone in one place. An orange dot shows up when one’s coming.', go:()=>team('birthdays'), at:'#birthdayList' },
     { h:'Done something for them? Press Actioned', p:'A card, a message, a song. Ignore hides someone for good, so only use it if they don’t want a fuss.', go:()=>team('birthdays'), at:'.bday-acts' },
-    { h:'Coming soon', p:'Staff rota. Holidays. Events. We’ll show you when they’re ready.', go:()=>team('rota'), at:'#view-rota .coming' },
-    { h:'And the SOPs', p:'How we do everything here, all in one place. Coming soon as well.', go:()=>team('sops'), at:'#view-sops .coming' },
   ]},
 
   { name:'Your shift, start to finish', line:'If you only remember one part, remember this one.', steps:[

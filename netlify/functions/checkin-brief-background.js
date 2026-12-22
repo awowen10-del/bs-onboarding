@@ -294,7 +294,7 @@ async function appFor(m, now) {
    adding it to the form, 26 Nov 2026) plus "Any new trialists on their first week?", which is
    week 1 of the challenge. A line is a section heading when it opens with one of the form's
    questions. Pure. */
-const CHALLENGE_HEADS = /^(any (new )?(6|six)[- ]?(week|wk)s?[- ]?(challenge|challengers|trialists?)\b|any 6wc\b|any new trialists)/i;
+const CHALLENGE_HEADS = /^(any (new )?(6|six)[- ]?(week|wk)s?[- ]?(challenge|challengers|trialists?)\b|any 6wc\b|any new trialists|any (new )?challengers?\b)/i;
 const OTHER_HEADS = /^(everyone ticked|anyone at risk|any wow|is trainerize|anything the late team|onboarding checklist|any post[- ]?session|hoovered|post[- ]?shift checklist)/i;
 function sectionOf(l) {
   if (CHALLENGE_HEADS.test(l)) return 'challenge';

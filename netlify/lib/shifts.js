@@ -18,11 +18,11 @@ const LATE_AFTER = DAY, SHOW_FOR = 7 * DAY, LOCK_FOR = 10 * 60000;
 const fail = (status, msg) => Object.assign(new Error(msg), { status });
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-const GROUPS = { six: '6 week trialist', new90: 'First 90 days', member: 'Member', other: 'Not on the tracker yet' };
+const GROUPS = { six: 'Challenger', new90: 'First 90 days', member: 'Member', other: 'Not on the tracker yet' };
 const ITEMS = [
   { id: 'ticked', type: 'check', label: 'Everyone ticked off their session' },
   { id: 'wow', type: 'people', label: 'Any WOW moments to capitalise on?', hint: 'New job, promotion, birthday, milestone', ask: "What's the moment, and how do we act on it?", prefix: 'WOW moment: ' },
-  { id: 'six', type: 'people', group: 'six', label: 'Any 6 week trialist updates?', missed: true, ask: "How's it going?" },
+  { id: 'six', type: 'people', group: 'six', label: 'Any challenger updates?', missed: true, ask: "How's it going?" },
   { id: 'new90', type: 'people', group: 'new90', label: 'Any updates on people in their first 90 days?', missed: true, ask: "What's the update?" },
   { id: 'member', type: 'people', group: 'member', label: 'Any member updates?', ask: "What's the update?" },
   { id: 'other', type: 'text', label: 'Anything else from the session?', hint: 'How it went, or something for Ash or another coach', ask: 'What do we need to know?' },

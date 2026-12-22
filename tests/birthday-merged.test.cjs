@@ -82,7 +82,7 @@ const onbGroup = (app) => {
     members: [challenger("c", "Chris Challenger", at(3, 30))],
     retention: [member("r", "Mo Member", at(4, 31))],
   });
-  assert.ok(/bday-type challenge">6-week challenge</.test(rowFor(app, "Chris Challenger")),
+  assert.ok(/bday-type challenge">Challenger</.test(rowFor(app, "Chris Challenger")),
     "a challenger is tagged 6-week challenge");
   assert.ok(/bday-type member">Full member</.test(rowFor(app, "Mo Member")),
     "…and a member Full member");

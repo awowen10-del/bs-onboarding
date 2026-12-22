@@ -238,7 +238,7 @@ const gym = () => boot({
   assert.ok(/<div class="group-label">/.test(h), "the months are still months");
   assert.ok(/<span class="bday-day">/.test(h), "…with ordinal days down the side");
   assert.ok(/class="bday-today"/.test(h), "…and today's birthday is still flagged as today's");
-  assert.ok(/6-week challenge/i.test(h) && /full member/i.test(h),
+  assert.ok(/Challenger/i.test(h) && /full member/i.test(h),
     "both type tags still say which list somebody came off");
   assert.ok(/class="notes-btn/.test(h), "the notes icon is still on the row");
   assert.ok(/toggleBirthdayActioned\('l'\)/.test(h) && /setBirthdayIgnored\('l',true\)/.test(h),

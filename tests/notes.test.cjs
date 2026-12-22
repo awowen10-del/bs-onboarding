@@ -105,7 +105,7 @@ async function online(reply, opts = {}) {
       const h = app.html(id); assert.ok(h.includes("openNotes('sam')") && !h.includes("notes-btn has"), id);
       (h.match(/<button[^>]*class="notes-btn[^"]*"[^>]*>/g) || []).forEach((b) => assert.ok(/onclick="event\.stopPropagation\(\)/.test(b)));
     }
-    app.ctx.setMemberFilter("notonclock"); assert.ok(app.html("memberList").includes("Add notes: Ned New"));
+    app.ctx.setMemberFilter("notstarted"); assert.ok(app.html("memberList").includes("Add notes: Ned New"));
   }
   /* 7: offline says so */
   { const app = boot({ members: [LIVE] }); app.ctx.openNotes("sam"); await tick(); assert.ok(/internet connection/.test(app.html("notesBody"))); }

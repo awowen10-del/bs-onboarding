@@ -1234,6 +1234,7 @@
   .sh-q .sh-q{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;margin:14px 0 0}
   .sh-q .sh-q.bad{border:1px solid var(--red);border-radius:10px;padding:14px}
   .sh-q.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+  .sh-why{color:var(--red);font-size:14.5px;font-weight:650;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .sh-top{display:flex;align-items:center;gap:14px}
   .sh-top>div:first-child{min-width:0;margin-right:auto}
   .sh-lbl{font-size:16px;font-weight:650;line-height:1.35}
@@ -1647,11 +1648,6 @@
     padding:1px 7px;min-width:20px;text-align:center}
   .nav-label .tab-dot,.dock .tab-dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--spark)}
   .nav-label .tab-dot.on,.dock .tab-dot.on{display:block}
-  .tab-soon{font-size:11px;font-weight:600;color:var(--side-dim);border:1px solid var(--side-line);border-radius:20px;
-    padding:1px 7px;margin-left:6px}
-  .coming{max-width:560px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:30px 28px}
-  .coming h2{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;margin-bottom:10px}
-  .coming p{font-size:16px;line-height:1.5;color:var(--ink-dim)} .coming b{color:var(--ink)}
   .dock{display:none}
   @media (max-width:1023px){
     body{--dock:calc(62px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
@@ -1679,7 +1675,6 @@
     header.mast nav.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
     header.mast #tabs-shifts{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
     header.mast nav.tabs button{padding:9px 6px;font-size:13.5px;text-align:center}
-    header.mast nav.tabs .tab-soon{display:none}
   }
   /* main carries .wrap, whose padding shorthand outranks a bare `main` rule — so the gap above
      the first thing on a screen has to be asked for at .wrap's weight or it is never applied */
@@ -1764,7 +1759,7 @@
     header.mast div:not(.hide) > nav.tabs button[aria-selected="true"]::before,
     header.mast .homebtn.hide::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;
       border-radius:0 3px 3px 0;background:var(--spark)}
-    header.mast nav.tabs button .count,header.mast nav.tabs button .tab-soon,header.mast nav.tabs button .tab-dot.on{margin-left:auto}
+    header.mast nav.tabs button .count,header.mast nav.tabs button .tab-dot.on{margin-left:auto}
     header.mast nav.tabs button .count.tally,
     header.mast nav.tabs button[aria-selected="true"] .count.tally{border:0;color:var(--side-dim);padding:0;
       font-size:12.5px}
@@ -2707,10 +2702,7 @@
     <nav class="tabs" id="tabs-shifts" data-tracker="shifts" role="tablist">
       <button role="tab" aria-selected="true" class="tab-lead" data-tracker="shifts" data-view="shifts">Shift notes <span class="count hide" id="shiftCount">0</span></button>
       <button role="tab" aria-selected="false" data-tracker="shifts" data-view="birthdays">Birthdays<span class="tab-dot" id="bdayDot" role="img" aria-label="A birthday is coming up"></span></button>
-      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="rota">Staff rota <span class="tab-soon">Soon</span></button>
-      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="holidays">Holidays <span class="tab-soon">Soon</span></button>
-      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="events">Events <span class="tab-soon">Soon</span></button>
-      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="sops">SOPs <span class="tab-soon">Soon</span></button>
+      <button role="tab" aria-selected="false" class="hide" id="tabImports" data-tracker="shifts" data-view="imports">Imports</button>
     </nav>
   </div>
 </header>
@@ -2738,10 +2730,42 @@
        toggle underneath repeats it. The screen goes straight to the work. main's padding-top
        supplies the gap the removed block used to sit in. -->
   <section class="view" id="view-shifts" data-tracker="shifts"><div class="sh-wrap" id="shiftBody"></div></section>
-  <section class="view" id="view-rota" data-tracker="shifts"><div class="coming"><h2>Staff rota</h2><p><b>Coming soon.</b> Who’s coaching which session, week by week.</p></div></section>
-  <section class="view" id="view-holidays" data-tracker="shifts"><div class="coming"><h2>Holidays</h2><p><b>Coming soon.</b> Who’s off and when.</p></div></section>
-  <section class="view" id="view-events" data-tracker="shifts"><div class="coming"><h2>Events</h2><p><b>Coming soon.</b> What’s coming up at Bodysculpt.</p></div></section>
-  <section class="view" id="view-sops" data-tracker="shifts"><div class="coming"><h2>SOPs</h2><p><b>Coming soon.</b> How we do things here, all in one place.</p></div></section>
+  <!-- ===== TEAM · IMPORTS ===== Ash only: spares for when GoTeamUp or a zap lets us down -->
+  <section class="view" id="view-imports" data-tracker="shifts">
+    <div class="sec-head"><h2>Imports</h2></div>
+    <p class="sub" style="margin-top:-2px;margin-bottom:18px">Only you can see this. It all normally happens by itself, so these are spares.</p>
+    <div class="admin-strip">
+      <button class="btn sm" onclick="openImport()">Challengers’ dates of birth</button>
+      <button class="btn sm" onclick="openImport('retention')">Members’ dates of birth</button>
+      <span class="admin-hint">From a GoTeamUp export. It fills in dates of birth for people already here. It never adds anyone.</span>
+    </div>
+    <details class="ta-manual" open>
+      <summary>Add a week by hand from a TeamUp export</summary>
+    <div class="att-upload">
+      <label class="att-file">
+        <span class="att-file-label">⇪ Upload weekly attendance</span>
+        <input type="file" id="att-file" accept=".csv,text/csv" onchange="runAttendanceImport(this)">
+      </label>
+      <span class="admin-hint">One file a week. Re-uploading the same week replaces it rather than counting it twice, so it is safe to do again if you're not sure.</span>
+    </div>
+    <!-- The path through GoTeamUp, on the screen, always. It is four clicks and nobody does it
+         often enough to remember them, and a coach who has to go and ask is a week of
+         attendance nobody uploaded. -->
+    <div class="att-howto">
+      <div class="att-howto-head">How to get the report from GoTeamUp</div>
+      <ol class="att-steps">
+        <li><b>Classes / Appointments</b> → <b>Class Attendances</b></li>
+        <li><b>See results from</b> — set the dates for the week you want</li>
+        <li><b>Export</b> → <b>Name &amp; Email</b> → <b>Download</b></li>
+      </ol>
+      <p class="att-howto-warn"><b>Check the year on the dates before you export.</b> The date box
+        often opens on the wrong one, and a wrong year downloads either somebody else's week or
+        an empty file — both of which look like the upload has failed when it has not.</p>
+    </div>
+      <div id="attResult"></div>
+      <div id="attList" style="margin-top:16px"></div>
+    </details>
+  </section>
   <section class="view" id="view-today" data-tracker="onboarding">
     <div class="viewtoggle" id="todayViewToggle">
       <button class="vt active" data-tview="moves" onclick="setTodayView('moves')">Today's moves</button>
@@ -2787,10 +2811,6 @@
       <button class="btn primary toolbar-add" onclick="openAdd()">+ Add challenger</button>
     </div>
     <div id="memberList" role="tabpanel"></div>
-    <div class="admin-strip">
-      <button class="btn sm ghost" onclick="openImport()">⇪ Import DOBs from CSV</button>
-      <span class="admin-hint">One-off backfill from a GoTeamUp export. Fills in dates of birth for challengers already in here — it never adds anyone.</span>
-    </div>
   </section>
 
   <!-- ===== BIRTHDAYS =====
@@ -2859,15 +2879,11 @@
       <h2>Members</h2>
       <button class="btn primary" onclick="openRetAdd()">+ Add member</button>
     </div>
-    <p class="sub" style="margin-top:-2px;margin-bottom:14px">Full members — the people who stayed on. Anyone marked <b>Stayed on</b> in the Onboarding tracker lands here automatically, details and shared notes intact, dated from the day they joined.</p>
+    <p class="sub" style="margin-top:-2px;margin-bottom:14px">People who’ve joined since we started using this tracker, so they get the cards and voice notes. They arrive by themselves when you press <b>Stayed on</b>. Longer-standing members are under <b>Attendance</b>.</p>
     <div class="toolbar" style="margin-top:14px">
       <input type="search" id="retSearch" placeholder="Search by name…" oninput="renderRetentionMembers()">
     </div>
     <div id="retMemberList"></div>
-    <div class="admin-strip">
-      <button class="btn sm ghost" onclick="openImport('retention')">⇪ Import DOBs from CSV</button>
-      <span class="admin-hint">Same backfill as the onboarding tracker, pointed at the member list. Fills in dates of birth for members already in here — it never adds anyone.</span>
-    </div>
   </section>
 
   <!-- ===== RETENTION · ATTENDANCE ===== -->
@@ -2881,37 +2897,11 @@
       <div class="filterbar" role="tablist" aria-label="Which members">
         <button role="tab" aria-selected="true" data-ta="first90" onclick="setTaView('first90')">First 90 days <span class="count tally" id="taN1">0</span></button>
         <button role="tab" aria-selected="false" data-ta="risk" onclick="setTaView('risk')">At risk <span class="count tally" id="taN2">0</span></button>
-        <button role="tab" aria-selected="false" data-ta="all" onclick="setTaView('all')">Everyone <span class="count tally" id="taN3">0</span></button>
+        <button role="tab" aria-selected="false" data-ta="all" onclick="setTaView('all')">All members <span class="count tally" id="taN3">0</span></button>
       </div>
       <input type="search" id="taSearch" placeholder="Search a name…" aria-label="Search a member" oninput="renderAttendance()">
     </div>
     <div id="taTable"></div>
-    <details class="ta-manual">
-      <summary>Add a week by hand from a TeamUp export</summary>
-    <div class="att-upload">
-      <label class="att-file">
-        <span class="att-file-label">⇪ Upload weekly attendance</span>
-        <input type="file" id="att-file" accept=".csv,text/csv" onchange="runAttendanceImport(this)">
-      </label>
-      <span class="admin-hint">One file a week. Re-uploading the same week replaces it rather than counting it twice, so it is safe to do again if you're not sure.</span>
-    </div>
-    <!-- The path through GoTeamUp, on the screen, always. It is four clicks and nobody does it
-         often enough to remember them, and a coach who has to go and ask is a week of
-         attendance nobody uploaded. -->
-    <div class="att-howto">
-      <div class="att-howto-head">How to get the report from GoTeamUp</div>
-      <ol class="att-steps">
-        <li><b>Classes / Appointments</b> → <b>Class Attendances</b></li>
-        <li><b>See results from</b> — set the dates for the week you want</li>
-        <li><b>Export</b> → <b>Name &amp; Email</b> → <b>Download</b></li>
-      </ol>
-      <p class="att-howto-warn"><b>Check the year on the dates before you export.</b> The date box
-        often opens on the wrong one, and a wrong year downloads either somebody else's week or
-        an empty file — both of which look like the upload has failed when it has not.</p>
-    </div>
-      <div id="attResult"></div>
-      <div id="attList" style="margin-top:16px"></div>
-    </details>
   </section>
 
   <!-- ===== RETENTION · CATCH-UPS ===== monthly 1-to-1s members book from their email -->
@@ -3270,6 +3260,8 @@ function firstNameOf(m){
   const n = String((m && m.name) || '').trim();
   return n ? n.split(/\s+/)[0] : '';
 }
+/* The same for the screen, with shouted capitals tidied. Messages keep what was typed. */
+const shortName = m => ciName(m && m.name).split(' ')[0];
 /* A challenger with no name at all shouldn't produce "Hey " with a hole in it, so the whole
    salutation changes rather than the name being blank. */
 function welcomeGreeting(m){
@@ -3362,7 +3354,7 @@ function wcApplyGhlTicks(){
 function wcMarkSent(contactId){
   const who = taWho();
   if(!who) return;
-  hold('wc', contactId, { word:'Sent', text:'Card sent: '+firstNameOf(wcCards[contactId]), job:{ do:'card', row:WC_ROW_KEY, id:contactId } });
+  hold('wc', contactId, { word:'Sent', text:'Card sent: '+shortName(wcCards[contactId]), job:{ do:'card', row:WC_ROW_KEY, id:contactId } });
 }
 /* 1-year anniversary cards (v314, built on Ash's dashboard site next to the welcome card).
    Ash: a card and a personalised bottle of fizz, "a year is a big deal". Every 5 minutes it looks
@@ -3390,7 +3382,7 @@ function acDetailHtml(c){
   const addr = (c.address||[]).length ? esc(c.address.join(', ')) : '<b>Not on GHL.</b> Ask them for it.';
   return `<div class="wc-card" style="margin-top:8px" onclick="event.stopPropagation()">
     <div><b>Send:</b> a card and a personalised bottle of fizz</div>
-    <div style="margin-top:4px"><b>Name:</b> ${esc(c.name)}</div>
+    <div style="margin-top:4px"><b>Name:</b> ${esc(ciName(c.name))}</div>
     <div style="margin-top:4px"><b>Address:</b> ${addr}</div>
     <div style="margin-top:4px"><b>Their anniversary:</b> ${esc(acDay(c.date))}${c.sessions?` · ${c.sessions} sessions in their first year`:''}</div>
     ${c.partner?`<div style="margin-top:4px"><b>Joined the same day as ${esc(c.partner)}.</b> One bottle for both?</div>`:''}
@@ -3418,7 +3410,7 @@ function acApplyGhlTicks(){
 function acMarkSent(contactId){
   const who = taWho();
   if(!who) return;
-  hold('ac', contactId, { word:'Sent', text:'Card and fizz sent: '+firstNameOf(acCards[contactId]), job:{ do:'card', row:AC_ROW_KEY, id:contactId } });
+  hold('ac', contactId, { word:'Sent', text:'Card and fizz sent: '+shortName(acCards[contactId]), job:{ do:'card', row:AC_ROW_KEY, id:contactId } });
 }
 /* ---- Monthly catch-ups (booking page /catch-up, function catchup.js) ----
    Members book from their monthly email: in the gym with Dan or on Zoom with Ash, at one of the
@@ -3470,7 +3462,7 @@ function renderCatchups(){
         if(CU_OFFER[lane].indexOf(cuDow(d))===-1) return `<div class="cu-cell off" aria-label="No ${esc(CU_LANES[lane].short)} on ${esc(cuDayLabel(d))}"><span>–</span></div>`;
         const b = cuBookingAt(d,t,lane), bl = cuBlockAt(d,t,lane);
         const lab = `${cuDayLabel(d)} ${cuHour(t)}, ${CU_LANES[lane].short}`;
-        if(b) return `<button type="button" class="cu-cell booked" onclick="cuOpen('booking','${b.id}')" aria-label="${esc(lab)}: booked by ${esc(b.name)}"><b>${esc(b.name)}</b></button>`;
+        if(b) return `<button type="button" class="cu-cell booked" onclick="cuOpen('booking','${b.id}')" aria-label="${esc(lab)}: booked by ${esc(ciName(b.name))}"><b>${esc(ciName(b.name))}</b></button>`;
         if(bl) return `<button type="button" class="cu-cell blocked" onclick="cuOpen('unblock','${d}','${t}','${lane}')" aria-label="${esc(lab)}: blocked"><span>Blocked</span>${bl.why?`<small>${esc(bl.why)}</small>`:''}</button>`;
         return `<button type="button" class="cu-cell free" onclick="cuOpen('block','${d}','${t}','${lane}')" aria-label="${esc(lab)}: free, tap to block"><span>Free</span></button>`;
       }).join('');
@@ -3492,14 +3484,14 @@ function cuOpen(kind, a, b, c){
   if(kind==='booking'){
     const bk = cuBookings.find(x=>x.id===a); if(!bk) return;
     const m = retention.find(x=>wcNorm(x.email)===wcNorm(bk.email));
-    box.innerHTML = `<h3>${esc(bk.name)}</h3>
+    box.innerHTML = `<h3>${esc(ciName(bk.name))}</h3>
       <p class="note">${esc(cuDayLabel(bk.date,true))} at ${cuHour(bk.time)} · ${esc(CU_LANES[bk.who].label)}</p>
       ${bk.note?`<div class="cu-note"><b>Wants to talk about:</b> ${esc(bk.note)}</div>`:'<p class="note">They didn\'t say what they want to talk about.</p>'}
       ${m&&m.personal?`<p class="note">Remember: <b>${esc(m.personal)}</b></p>`:''}
       <p class="note">Booked ${esc(new Date(bk.createdAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}. ${bk.who==='ash'?'Ash has a GHL task to send the Zoom link.':''}</p>
       <div class="cu-confirm hide" id="cuCancelBox"><p class="note"><b>This won't email them.</b> Let them know yourself, then cancel it here so the time is free again.</p>
         <div class="modal-acts"><button class="btn sm ghost" onclick="document.getElementById('cuCancelBox').classList.add('hide');document.getElementById('cuActs').classList.remove('hide')">Keep it</button><button class="btn sm warn" onclick="cuCancelBooking('${esc(bk.id)}')">Yes, cancel it</button></div></div>
-      <div class="modal-acts" id="cuActs"><button class="btn sm ghost" onclick="cuClose()">Close</button>${m?`<button class="btn sm" onclick="cuClose();openMember('${m.id}')">Open ${esc(firstNameOf(m))}</button>`:''}<button class="btn sm" onclick="document.getElementById('cuCancelBox').classList.remove('hide');document.getElementById('cuActs').classList.add('hide')">Cancel booking</button></div>`;
+      <div class="modal-acts" id="cuActs"><button class="btn sm ghost" onclick="cuClose()">Close</button>${m?`<button class="btn sm" onclick="cuClose();openMember('${m.id}')">Open ${esc(shortName(m))}</button>`:''}<button class="btn sm" onclick="document.getElementById('cuCancelBox').classList.remove('hide');document.getElementById('cuActs').classList.add('hide')">Cancel booking</button></div>`;
   } else if(kind==='unblock'){
     const bl = cuBlockAt(a,b,c) || {};
     box.innerHTML = `<h3>Free up ${esc(cuDayLabel(a))}, ${cuHour(b)}?</h3>
@@ -4216,7 +4208,9 @@ function showMe(){
   document.querySelectorAll('.me-name').forEach(e=>{ e.textContent = me ? me.name : ''; });
   ['whoBar','stillYou'].forEach(id=>{ const e = document.getElementById(id); if(e && e.style.setProperty) e.style.setProperty('--c', c); });
   document.getElementById('whoBar').classList.toggle('hide', !me);
-  const owner = !!me && me.role==='owner';       // the tutorial is Ash's to open
+  const owner = !!me && me.role==='owner';       // the tutorial and the imports are Ash's to open
+  const imp = document.getElementById('tabImports'); if(imp) imp.classList.toggle('hide', !owner);
+  if(!owner && activeTab.shifts==='imports'){ activeTab.shifts = 'shifts'; if(tracker==='shifts') showTracker('shifts'); }
   document.querySelectorAll('.tourbtn,.tour-start').forEach(b=>{ b.hidden = !owner; });
   if(!owner) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
   if(document.body) document.body.classList.toggle('has-who', !!me);
@@ -4686,7 +4680,7 @@ function birthdayTaskHtml(x, which, isExample){
     <span class="ch birthday">${days===0?'Today 🎂':'Birthday'}</span>
     <div class="body" onclick="toggleExpand('${x.id}','birthday')">
       <div class="who">
-        ${isExample?`<span class="nm">${esc(x.name)}</span>`:which==='retention'?memberLink(x):nameLink(x)}${isExample?'<span class="bday-example-tag">Example</span>':notesBtn(x)}
+        ${isExample?`<span class="nm">${esc(ciName(x.name))}</span>`:which==='retention'?memberLink(x):nameLink(x)}${isExample?'<span class="bday-example-tag">Example</span>':notesBtn(x)}
         <span class="ttl">Birthday — ${dayName} ${ordinal(nb.d)}</span>
         <span class="day">${near}</span>
         ${age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}
@@ -4963,8 +4957,8 @@ function jobRow(j, home){
   const only = home && (j.kind==='intro' || j.kind==='start') && !heldNow;
   const btn = (b,cls)=> b ? `<button type="button" class="btn sm ${cls}" onclick="event.stopPropagation();${b.fn}">${b.label}</button>` : '';
   const btns = only ? `<button type="button" class="btn sm primary" onclick="event.stopPropagation();${esc(open)}">Open</button>` : (x.extra||'')+btn(x.done,'primary mark')+btn(x.alt,'ghost missed-btn');
-  const date = x.date && !home && !heldNow ? `<input type="date" class="await-date" value="${x.person.booked?toDateInput(x.person.booked):''}" aria-label="First session date for ${esc(x.person.name)}" onclick="event.stopPropagation()" onchange="setBookedDate('${id}', this.value)">` : '';
-  const nm = home || !x.person || x.open ? `<span class="nm">${esc(x.name)}</span>` : (j.tk==='retention'?memberLink:nameLink)(x.person);
+  const date = x.date && !home && !heldNow ? `<input type="date" class="await-date" value="${x.person.booked?toDateInput(x.person.booked):''}" aria-label="First session date for ${esc(ciName(x.person.name))}" onclick="event.stopPropagation()" onchange="setBookedDate('${id}', this.value)">` : '';
+  const nm = home || !x.person || x.open ? `<span class="nm">${esc(ciName(x.name))}</span>` : (j.tk==='retention'?memberLink:nameLink)(x.person);
   return `<div class="action job act-${x.act}${j.late>0?' late':''}${x.mile?' milestone':''}${heldCls(x.id,j.key)}${!home && x.detail && cbOpen.has(k)?' open':''}" id="${home?'home-':''}act-${id}-${key}" data-kind="${j.kind}">
       ${actPill(x.act)}
       <div class="body"${open?` onclick="${esc(open)}"`:''}>
@@ -4973,7 +4967,7 @@ function jobRow(j, home){
       </div>
       <span class="job-end">${jobWhen(j)}<span class="job-who${isMine(x.who)?' me':''}">${esc(x.who)}</span></span>
       ${date}${markBtns(x.id, j.key, btns)}
-      ${open ? `<button type="button" class="chev" aria-label="Open ${esc(x.name)}" onclick="event.stopPropagation();${esc(open)}"></button>` : '<span class="chev-gap"></span>'}
+      ${open ? `<button type="button" class="chev" aria-label="Open ${esc(ciName(x.name))}" onclick="event.stopPropagation();${esc(open)}"></button>` : '<span class="chev-gap"></span>'}
     </div>`;
 }
 /* From Home: straight to that person's job. The check-in panel opens where you are; anything
@@ -5076,7 +5070,7 @@ function retDoneTodayHtml(){
   const rows = retDoneTodayRows();
   if(!rows.length) return '';
   return `<div class="group-label">Done today<span class="gcount">${rows.length}</span></div><div class="wins">`
-    + rows.map(r=>`<div class="win"><span class="win-tick" aria-hidden="true">✓</span><span class="nm">${esc(r.name)}</span><span class="ttl">${esc(r.title)}</span></div>`).join('')
+    + rows.map(r=>`<div class="win"><span class="win-tick" aria-hidden="true">✓</span><span class="nm">${esc(ciName(r.name))}</span><span class="ttl">${esc(r.title)}</span></div>`).join('')
     + `</div>`;
 }
 
@@ -5222,16 +5216,20 @@ function renderCheckins(){
 /* A name typed in all capitals (or none) is shown in ordinary case on the card, so one shouted
    name does not stand out from the rest. Display only: the record keeps what was typed, and a
    name with its own mix of cases (McHugh) is left exactly as it is. */
+const NAME_SMALL = ['de','da','di','du','la','le','van','von','der','den','del','dos','bin','al'];
 function ciName(name){
-  const n = String(name||'').trim();
-  if(n !== n.toUpperCase() && n !== n.toLowerCase()) return n;
-  return n.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (x,a,b)=> a+b.toUpperCase());
+  const n = String(name||'').trim().replace(/\s+/g,' '), shout = n===n.toUpperCase();
+  return n.split(' ').map((w,i)=>{
+    if(w!==w.toLowerCase() && !(w===w.toUpperCase() && (shout || w.length>2))) return w;    // has its own mix of cases
+    const l = w.toLowerCase();
+    return i && !shout && NAME_SMALL.includes(l) ? l : l.replace(/(^|['’-])([a-z])/g, (x,a,b)=>a+b.toUpperCase());
+  }).join(' ');
 }
 function ciCardHtml(p){
   const m = p.m, st = ciState(p);
   const tick = !p.item || p.paused ? ''
     : p.done ? `<span class="ci-donemark" aria-hidden="true">${st==='missed'?'–':'✓'}</span>`
-    : `<button type="button" class="ci-tick" title="Checked in with ${esc(firstNameOf(m))}" aria-label="Checked in with ${esc(m.name)}" onclick="event.stopPropagation();ciDone('${m.id}')">✓</button>`;
+    : `<button type="button" class="ci-tick" title="Checked in with ${esc(shortName(m))}" aria-label="Checked in with ${esc(ciName(m.name))}" onclick="event.stopPropagation();ciDone('${m.id}')">✓</button>`;
   return `<div class="ci-card ${st}" data-id="${m.id}" role="button" tabindex="0" onclick="ciOpen('${m.id}')"
       onkeydown="if(event.key==='Enter'){ciOpen('${m.id}')}">
       <span class="ci-name">${esc(ciName(m.name))}</span>
@@ -5267,7 +5265,7 @@ function ciBack(id){
   if(m.doneMeta) delete m.doneMeta[last.id];
   if(m.doneBy) delete m.doneBy[last.id];
   save(); renderAll();
-  showToast('Unticked: '+firstNameOf(m)+', '+tpTitle(last), ()=>{
+  showToast('Unticked: '+shortName(m)+', '+tpTitle(last), ()=>{
     const x = members.find(y=>y.id===id); if(!x) return;
     tpRestore(x, last.id, before);
     save(); renderAll();
@@ -5301,7 +5299,7 @@ function renderCiDrawer(){
       : 'due '+new Date(p.due).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}));
   const whyHere = `<div class="ci-why"><div><span>${p.late>0 ? 'Still to do' : 'This week'}</span><b class="${st}">${nowLine}</b></div>
       <div><span>Before that</span><b>${lastLine}</b></div></div>`
-    + (stale.length ? `<p class="ci-stale"><b>Check these ticks.</b> ${stale.length} of their check-ins ${stale.length===1?'is':'are'} dated before they started on ${fmt(m.day0)}, so ${stale.length===1?'it looks':'they look'} left over from an earlier challenge. If ${esc(firstNameOf(m))} has started again, press <b>Untick the last one</b> until those are cleared.</p>` : '');
+    + (stale.length ? `<p class="ci-stale"><b>Check these ticks.</b> ${stale.length} of their check-ins ${stale.length===1?'is':'are'} dated before they started on ${fmt(m.day0)}, so ${stale.length===1?'it looks':'they look'} left over from an earlier challenge. If ${esc(shortName(m))} has started again, press <b>Untick the last one</b> until those are cleared.</p>` : '');
   const hadOne = ciSequence(m).some(x=>isHandled(m,x.id));
   const acts = (it && !p.done ? `<button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button>
         <button type="button" class="btn" onclick="ciMissed('${m.id}')">Couldn’t reach them</button>` : '')
@@ -5311,7 +5309,7 @@ function renderCiDrawer(){
         <div class="seed-text">“${esc(tpSeed(it))}”</div></div>` : '';
   box.innerHTML = `<div class="ci-top"><span class="ci-kicker">${it ? esc(tpTitle(it))+(p.done?' · done':'') : (p.col==='free' ? 'Free weeks' : 'All six check-ins done')}</span>
         <button type="button" class="btn sm ghost" onclick="ciClose()">Close</button></div>
-      <h3 class="ci-title">${esc(m.name)}${notesBtn(m)}</h3>
+      <h3 class="ci-title">${esc(ciName(m.name))}${notesBtn(m)}</h3>
       <p class="ci-meta">Coach ${esc(m.coach)} · ${where}${p.paused ? ' · Paused' : ''}</p>
       <div class="ci-acts">${acts}</div>
       ${m.personal ? `<p class="ci-remember"><b>Remember:</b> ${esc(m.personal)}</p>` : ''}
@@ -5348,24 +5346,34 @@ function findPeople(q){
       : st==='live' ? (inFreeWeeks(m) ? 'Free weeks' : 'Day '+currentDay(m)+' of '+totalDays(m))
       : 'Finished the 6 weeks';
     // people on the clock first, then members, then those who have finished or left
-    out.push({kind:'challenger', id:m.id, name:m.name, sub:where+(m.coach?' · Coach '+m.coach:''), tag:'6-week challenge',
+    out.push({kind:'challenger', id:m.id, name:m.name, sub:where+(m.coach?' · Coach '+m.coach:''), tag:'Challenger',
       rank: st==='done' || m.outcome ? 2 : 0});
   });
   retention.filter(m=>hit(m.name)).forEach(m=>{
-    out.push({kind:'member', id:m.id, name:m.name, sub:'Full member'+(m.coach?' · Coach '+m.coach:''), tag:'Member', rank:1});
+    out.push({kind:'member', id:m.id, name:m.name, sub:(hasLeft(m)?'Left':'Member')+(m.coach?' · Coach '+m.coach:''), tag:'Member', rank:hasLeft(m)?2:1});
   });
-  return out.sort((a,b)=> a.rank-b.rank || a.name.localeCompare(b.name)).slice(0,9);
+  // everyone else at the gym: most members never came through this tracker, so they only exist on Attendance
+  const known = new Set(retention.map(tuFor).filter(Boolean));
+  tuMembers().filter(t=>!known.has(t) && hit(t.name)).forEach(t=>{
+    const st = taInfo(t).status;
+    out.push({kind:'gym', id:t.id, name:t.name, tag:t.staff?'Staff':'Member', rank:st==='left'?2:1,
+      sub:[st==='left'?'Left':st==='paused'?'Paused':st==='leaving'?'Leaving':'', t.plan||'', t.since?'since '+fmtYear(parseDate(t.since)):''].filter(Boolean).join(' · ')||'Member'});
+  });
+  return out.sort((a,b)=> a.rank-b.rank || a.name.localeCompare(b.name));
 }
+const FIND_MAX = 12;
+const fmtYear = ts => new Date(ts).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 function renderFind(){
   const box = document.getElementById('findList'), inp = document.getElementById('findInput');
   if(!box || !inp) return;
-  const rows = findPeople(inp.value);
+  const all = findPeople(inp.value), rows = all.slice(0, FIND_MAX);
   if(findIdx >= rows.length) findIdx = Math.max(0, rows.length-1);
-  box.innerHTML = !inp.value.trim() ? `<div class="find-hint">Type a name. Challengers and members are both in here.</div>`
-    : !rows.length ? `<div class="find-hint">Nobody called that on either tracker.</div>`
+  box.innerHTML = !inp.value.trim() ? `<div class="find-hint">Type a name. Every challenger and every member is in here.</div>`
+    : !rows.length ? `<div class="find-hint">Nobody called that. Check the spelling, or try just their first name.</div>`
     : rows.map((r,i)=>`<button type="button" class="find-row${i===findIdx?' on':''}" onclick="findGo('${r.kind}','${r.id}')">
-        <span class="find-who"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span></span>
-        <span class="find-tag ${r.kind}">${r.tag}</span></button>`).join('');
+        <span class="find-who"><b>${esc(ciName(r.name))}</b><span>${esc(r.sub)}</span></span>
+        <span class="find-tag ${r.kind==='gym'?'member':r.kind}">${r.tag}</span></button>`).join('')
+      + (all.length>rows.length ? `<div class="find-hint">${all.length-rows.length} more. Keep typing to narrow it down.</div>` : '');
 }
 function openFind(){
   const bg = document.getElementById('findBg'), inp = document.getElementById('findInput');
@@ -5377,6 +5385,7 @@ function closeFind(){ const bg = document.getElementById('findBg'); if(bg) bg.cl
 function findGo(kind, id){
   closeFind();
   if(kind==='challenger') return openPerson(id);
+  if(kind==='gym') return openTaProfile(id);
   const m = retention.find(x=>x.id===id);
   if(m && tuFor(m)) return openTaFor(id);
   // no TeamUp record to open: take them to the member's card on the Members screen instead
@@ -5385,7 +5394,7 @@ function findGo(kind, id){
   if(box && m){ box.value = m.name; renderRetentionMembers(); }
 }
 function findKey(e){
-  const rows = findPeople(document.getElementById('findInput').value);
+  const rows = findPeople(document.getElementById('findInput').value).slice(0, FIND_MAX);
   if(e.key==='ArrowDown'){ e.preventDefault(); findIdx = Math.min(rows.length-1, findIdx+1); renderFind(); }
   else if(e.key==='ArrowUp'){ e.preventDefault(); findIdx = Math.max(0, findIdx-1); renderFind(); }
   else if(e.key==='Enter' && rows[findIdx]){ e.preventDefault(); findGo(rows[findIdx].kind, rows[findIdx].id); }
@@ -5809,7 +5818,7 @@ const TP_LISTS = {
 /* Every Done, Couldn't reach them and table tap goes through here. */
 function tickWith(which, id, key, word, change){
   const L = TP_LISTS[which], m = L.get().find(x=>x.id===id); if(!m) return;
-  const text = word+': '+firstNameOf(m)+', '+L.title(key);
+  const text = word+': '+shortName(m)+', '+L.title(key);
   if(word==='Done' && L.waits.includes(key) && !isDone(m,key)) return hold(id, key, { word, text, job:{ do:'tick', list:which, id, key } });
   const was = tpSnapshot(m,key);
   change(m);
@@ -5886,7 +5895,7 @@ function setTodayView(v){
    The other four split on OUTCOME, which is null, 'stayed' or 'left' and nothing else:
 
      null      → Paused if their clock is stopped, otherwise Currently Active or Not on the
-                 clock depending on whether it is running.
+                 clock (Not started yet, or Finished with no decision yet) depending on whether it is running.
      'stayed'  → Stayed On.
      'left'    → split by whether there is a follow-up booked in:
                  Left & Needs Followup if there is, Left if there is not.
@@ -5901,18 +5910,20 @@ function setTodayView(v){
    a coach types ever reaches them. */
 const MEMBER_FILTERS = [
   // the masthead's function itself, deliberately — see above
-  {id:'active', label:'Currently Active',
+  {id:'active', label:'Active now',
    match:onJourney},
   // the rest of the open cases: no decision recorded, and the clock is not running. Sits
   // beside Currently Active because it is the other half of the same question — these are
   // people you still have work to do about, they are just not counting days yet.
-  {id:'notonclock', label:'Not on the clock',
-   match:m=> !!m && !m.outcome && !onJourney(m) && status(m)!=='paused'},
-  {id:'stayed', label:'Stayed On',
+  {id:'notstarted', label:'Not started yet',
+   match:m=> !!m && !m.outcome && status(m)==='notstarted'},
+  {id:'undecided', label:'Finished, no decision yet',
+   match:m=> !!m && !m.outcome && !onJourney(m) && status(m)!=='paused' && status(m)!=='notstarted'},
+  {id:'stayed', label:'Stayed on',
    match:m=> m.outcome==='stayed'},
   {id:'paused', label:'Paused',
    match:m=> !m.outcome && status(m)==='paused'},
-  {id:'leftfu', label:'Left &amp; Needs Followup',
+  {id:'leftfu', label:'Left, follow up',
    match:m=> m.outcome==='left' && followUpPending(m)},
   {id:'left',   label:'Left',
    match:m=> m.outcome==='left' && !followUpPending(m)}
@@ -6004,7 +6015,8 @@ function memberCardHtml(m){
     const ext = (started && m.extraDays) ? `<div class="ext-note">+${m.extraDays} days added · finishes ${fmt(finishDate(m))}</div>`:'';
     const endTs = started ? challengeEnd(m) : null;
     const startNote = (started && m.outcome!=='left' && endTs)
-      ? `<div class="mstart-note">Membership starts ${fmt(endTs)}${m.memberStart?' (set by hand)':s==='paused'?' if they come back today':''}</div>` : '';
+      ? `<div class="mstart-note">${endTs>=today0() ? 'Membership starts '+fmt(endTs)+(m.memberStart?' (set by hand)':s==='paused'?' if they come back today':'')
+          : m.outcome==='stayed' ? 'Membership started '+fmt(endTs) : '6 weeks finished '+fmt(endTs)}</div>` : '';
     const payBox = needsPaymentMove(m)
       ? `<div class="paybox"><b>Paid for a membership through the link.</b> Move their next payment to
            <b>${endTs?fmt(monthAfter(endTs)):'a month after their challenge ends'}</b> in GHL: Payments, Subscriptions, their name, change the next payment date.
@@ -6031,7 +6043,7 @@ function memberCardHtml(m){
       return `<div class="mcard notstarted">
         <div class="top">
           <div>
-            <div class="name">${esc(m.name)}${notesBtn(m)}${tag}${movedTag}</div>
+            <div class="name">${esc(ciName(m.name))}${notesBtn(m)}${tag}${movedTag}</div>
             <div class="sub">Coach ${esc(m.coach)} · 1st session ${bookedTxt}${m.personal?' · '+esc(m.personal):''}</div>
           </div>
           <div class="day-no"><div class="n">—</div><div class="l">not started</div></div>
@@ -6067,7 +6079,7 @@ function memberCardHtml(m){
     return `<div class="mcard ${s==='paused'?'paused':''} ${m.outcome==='left'?'inactive':''}">
       <div class="top">
         <div>
-          <div class="name">${esc(m.name)}${notesBtn(m)}${tag}${chatDue(m)?'<span class="tag chat">Membership chat due</span>':''}${outcomeTag}${movedTag}${fuTag}</div>
+          <div class="name">${esc(ciName(m.name))}${notesBtn(m)}${tag}${chatDue(m)?'<span class="tag chat">Membership chat due</span>':''}${outcomeTag}${movedTag}${fuTag}</div>
           <div class="sub">Coach ${esc(m.coach)} · started ${fmt(m.day0)}${m.personal?' · '+esc(m.personal):''}</div>
         </div>
         <div class="day-no${s==='done'?' fin':''}"><div class="n">${s==='done'?'✓':cd}</div><div class="l">${s==='done'?'done':'of '+tot}</div></div>
@@ -6099,9 +6111,10 @@ function memberCardHtml(m){
 
 /* The moments, marked on the person's line where they fall. The statuses are cellStatus's —
    the same ones the Whole journey grid paints — so the line and the grid cannot disagree. */
+const CELL_WORD = {done:'done', missed:'couldn’t reach them', due:'due now', overdue:'late', future:'still to come', na:'not needed'};
 function railAt(day, tot){ return Math.max(0, Math.min(100, (day+1)/(tot+1)*100)); }
 function railStops(m, tot){
-  const WORD = {done:'done', missed:'missed', due:'due now', overdue:'overdue', future:'still to come'};
+  const WORD = CELL_WORD;
   return JOURNEY.map(it=>{
     const st = cellStatus(m,it);
     if(st==='na') return '';
@@ -6124,9 +6137,9 @@ function personJourneyHtml(m){
     // the stamp is a date ("29 Oct") or a word about where it happened ("Off tracker")
     const byWho = (m.doneBy||{})[it.id];
     const state = st==='done' ? (!stamp ? 'Done' : /^\d/.test(stamp) ? 'Done '+stamp : 'Done, '+stamp.toLowerCase())+(byWho?' by '+byWho:'')
-      : st==='missed' ? 'Missed'
+      : st==='missed' ? missWord(it.id)
       : st==='due' ? 'Due now'
-      : st==='overdue' ? 'Overdue'
+      : st==='overdue' ? 'Late'
       : (started && live && it.phase!=='intro' && !inFreeWeeks(m)) ? fmt(addDays(today0(), ed-cd)) : 'Still to come';
     return `<li class="pj-row ${st}"><i class="pj-dot" aria-hidden="true"></i><span class="pj-when">${when}</span>`
       + `<span class="pj-title">${esc(tpTitle(it))}</span><span class="pj-state">${esc(state)}</span></li>`;
@@ -6142,9 +6155,9 @@ function personJourneyHtml(m){
    time and the rest update it in place; if the person is removed it closes. */
 let personTarget=null;
 function nameLink(m, cls='nm nm-link'){
-  return `<span class="${cls}" role="button" tabindex="0" title="Open ${esc(m.name)}"
+  return `<span class="${cls}" role="button" tabindex="0" title="Open ${esc(ciName(m.name))}"
     onclick="event.stopPropagation();openPerson('${m.id}')"
-    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openPerson('${m.id}')}">${esc(m.name)}</span>`;
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openPerson('${m.id}')}">${esc(ciName(m.name))}</span>`;
 }
 /* The same for a member: their profile, or their details if GoTeamUp has nothing on them. */
 function openMember(id){
@@ -6152,9 +6165,9 @@ function openMember(id){
   if(tuFor(m)) openTaFor(id); else openRetEdit(id);
 }
 function memberLink(m){
-  return `<span class="nm nm-link" role="button" tabindex="0" title="Open ${esc(m.name)}"
+  return `<span class="nm nm-link" role="button" tabindex="0" title="Open ${esc(ciName(m.name))}"
     onclick="event.stopPropagation();openMember('${m.id}')"
-    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openMember('${m.id}')}">${esc(m.name)}</span>`;
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openMember('${m.id}')}">${esc(ciName(m.name))}</span>`;
 }
 function openPerson(id){
   if(!members.find(x=>x.id===id)) return;
@@ -6213,13 +6226,13 @@ function renderMemberTable(){
       ${cols.map(c=>`<th>${COL_LABEL[c.id]}</th>`).join('')}
     </tr>
   </thead>`;
-  const body = arr.map(m=>{
+  const rows = list => list.map(m=>{
     const s=status(m);
     const dayCell = s==='notstarted'?'–':(s==='paused'?'⏸':(s==='done'?'✓':currentDay(m)));
     const cells = cols.map(c=>{
       const st = cellStatus(m,c);
       const glyph = st==='done'?'✓' : st==='missed'?'✕' : st==='overdue'?'!' : st==='due'?'•' : st==='na'?'·' : '–';
-      const title = `${m.name} · ${tpTitle(c)} · ${st}`;
+      const title = `${ciName(m.name)}, ${tpTitle(c)}: ${CELL_WORD[st]||st}`;
       // clicking a cell toggles done (only meaningful if applicable)
       const click = st==='na' ? '' : `onclick="tableCellTap('${m.id}','${c.id}')"`;
       return `<td><span class="cell ${st}" title="${esc(title)}" ${click}>${glyph}</span></td>`;
@@ -6232,16 +6245,23 @@ function renderMemberTable(){
       ${cells}
     </tr>`;
   }).join('');
-  host.innerHTML = `<div class="tbl-scroll"><table class="journey">${head}<tbody>${body}</tbody></table></div>
+  // people still to look after first; everyone who's finished or gone is one line underneath
+  const now = arr.filter(m=>m.outcome!=='left' && status(m)!=='done'), past = arr.filter(m=>!now.includes(m));
+  const table = list => `<div class="tbl-scroll"><table class="journey">${head}<tbody>${rows(list)}</tbody></table></div>`;
+  host.innerHTML = `${now.length ? table(now) : '<div class="empty"><div class="big">Nobody’s on their 6 weeks right now.</div></div>'}
+    ${foldHtml('onboarding', 'Finished or left', past.length, ()=>table(past))}
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
-      <span><i class="missed"></i> Missed ✕</span>
+      <span><i class="missed"></i> Couldn’t reach them ✕</span>
       <span><i class="due"></i> Due today</span>
       <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
-      <span>· Tap a cell to cycle done → missed → clear</span>
+      <span>· Tap a square to change it: done, couldn’t reach them, then empty</span>
     </div>`;
 }
+/* One line you can open, and it stays how you left it when the screen redraws. */
+const foldOpen = {};
+const foldHtml = (id, label, n, inside)=> n ? `<details class="job-fold" ${foldOpen[id]?'open':''} ontoggle="foldOpen['${id}']=this.open"><summary><span>${label}</span><span class="gcount">${n}</span></summary>${inside()}</details>` : '';
 function tableCellTap(mid,iid){ cellTap('members', mid, iid); }
 
 /* Stopped coming before the six weeks were up. A plain 'left', so everything that already leaves
@@ -6258,7 +6278,7 @@ function decide(id, outcome, say, more){
   const now = memberFromChallenger(id), made = !had && now, gone = had && !now ? had : null;
   save(); renderAll();
   const kept = !outcome && had && now ? '. Their member record stays, as it’s been used' : '';
-  showToast(say+': '+firstNameOf(m)+kept, ()=>{
+  showToast(say+': '+shortName(m)+kept, ()=>{
     const x=members.find(y=>y.id===id); if(!x) return;
     was.forEach(([f,there,v])=>{ if(there) x[f]=v; else delete x[f]; });
     if(made) dropUnusedMember(x);
@@ -6378,7 +6398,7 @@ let fuTarget=null;
 function openFollowUp(id){
   const m=members.find(x=>x.id===id); if(!m) return;
   fuTarget=id;
-  document.getElementById('fuWho').textContent=m.name;
+  document.getElementById('fuWho').textContent=ciName(m.name);
   // default 30 days out, but it's only a default — pick any date
   document.getElementById('fu-date').value = toDateInput(m.followUpOn || addDays(today0(),FOLLOW_UP_DAYS));
   formShow('fuBg');
@@ -6398,7 +6418,7 @@ function tickFields(id, key, word, text, fields, change){
   const m=members.find(x=>x.id===id); if(!m) return;
   const was = copy(Object.fromEntries(fields.map(f=>[f, m[f]===undefined ? null : m[f]])));
   change(m); save();
-  hold(id, key, { word, text:text+': '+firstNameOf(m), undo:()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); } } });
+  hold(id, key, { word, text:text+': '+shortName(m), undo:()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); } } });
 }
 function followUpDone(id){
   tickFields(id, 'followup', 'Done', 'Followed up', ['followUpStatus'], m=>{ m.followUpStatus='done'; });   // the date stays as a record
@@ -6444,7 +6464,7 @@ function hasNotes(m){ return hasOldNotes(m) || noteCount(m)>0; }
    something to read, muted when there isn't. */
 function notesBtn(m, word){
   const has=hasNotes(m);
-  const label=(has?'Notes: ':'Add notes: ')+m.name;
+  const label=(has?'Notes: ':'Add notes: ')+ciName(m.name);
   return `<button type="button" class="notes-btn${has?' has':''}" title="${esc(label)}" aria-label="${esc(label)}"
     onclick="event.stopPropagation();openNotes('${m.id}')">${NOTE_ICON}${word?`<span>Notes</span>`:''}</button>`;
 }
@@ -6532,10 +6552,10 @@ function notesDraw(){
 const noteDay = at => { const d=new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
 function notesPickHtml(n){
   const list = n.found || n.choices || [];
-  return `<div class="nt-pick"><label for="ntFind">Find ${esc(n.person.name)} in GHL</label>
+  return `<div class="nt-pick"><label for="ntFind">Find ${esc(ciName(n.person.name))} in GHL</label>
     <div class="nt-row"><input id="ntFind" type="search" value="${esc(n.q||n.person.name)}" autocomplete="off" onkeydown="if(event.key==='Enter')notesFind()">
     <button type="button" class="btn sm primary" onclick="notesFind()">Search</button></div>
-    ${list.map(c=>`<div class="nt-found"><span><b>${esc(c.name)}</b><br>${esc(c.email||'No email')}</span>
+    ${list.map(c=>`<div class="nt-found"><span><b>${esc(ciName(c.name))}</b><br>${esc(c.email||'No email')}</span>
       <button type="button" class="btn sm ghost" onclick="notesLink('${esc(c.id)}')">This is them</button></div>`).join('')}</div>`;
 }
 function notesHtml(n){
@@ -6561,7 +6581,7 @@ function notesHtml(n){
 function openNotes(id){
   const m=clientById(id); if(!m) return;      // a challenger or a full member: one window for both
   notesTarget=id;
-  document.getElementById('notesWho').textContent=m.name;
+  document.getElementById('notesWho').textContent=ciName(m.name);
   document.getElementById('notesBg').classList.add('show');
   const t = retention.includes(m) ? tuFor(m) : null;
   nt=null;                                     // always fresh from GHL when it's opened
@@ -6626,7 +6646,7 @@ function resetStart(id){
   if(!confirm(`Reset ${m.name}'s start?\n\nThey started on ${fmt(m.day0)}. This clears that date${extra?', '+extra:''} and puts them back to not started.`)) return;
   const was = Object.fromEntries(START_FIELDS.map(f=>[f, m[f]===undefined ? null : m[f]]));
   markFirstSession(id,false);
-  showToast('Start reset: '+firstNameOf(m), ()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); renderAll(); } }, true);
+  showToast('Start reset: '+shortName(m), ()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); renderAll(); } }, true);
 }
 /* The tick on Today's moves that starts their clock. */
 function startClock(id){
@@ -7043,7 +7063,7 @@ function birthdayTick(id, which){
   const m = birthdayRoster(which).find(x=>x.id===id), nb = m && nextBirthday(m); if(!nb) return;
   const was = m.birthdayActionedYear;
   m.birthdayActionedYear = nb.year; birthdaySave(which);
-  hold(id, 'birthday', { word:'Done', text:'Done: '+firstNameOf(m)+', birthday', undo:()=>{ const x = birthdayRoster(which).find(y=>y.id===id); if(x){ x.birthdayActionedYear = was; birthdaySave(which); } } });
+  hold(id, 'birthday', { word:'Done', text:'Done: '+shortName(m)+', birthday', undo:()=>{ const x = birthdayRoster(which).find(y=>y.id===id); if(x){ x.birthdayActionedYear = was; birthdaySave(which); } } });
 }
 
 /* The two actions on a card. Small, quiet and at the far end: they are the least important
@@ -7056,7 +7076,7 @@ function birthdayActionsHtml(m, which){
   const act = ign ? '' : `<button type="button" class="bday-act${done?' done':''}"
       onclick="toggleBirthdayActioned('${m.id}'${sc})"
       title="${done?'Handled for this year — tap to undo':'Mark this year\u2019s birthday as handled'}"
-      aria-pressed="${done?'true':'false'}">${done?'✓ Actioned':'Actioned'}</button>`;
+      aria-pressed="${done?'true':'false'}">${done?'✓ Done':'Done'}</button>`;
   const ignore = `<button type="button" class="bday-act ghost"
       onclick="setBirthdayIgnored('${m.id}',${ign?'false':'true'}${sc})"
       title="${ign?'Put them back on the Birthdays tab':'Hide them from the Birthdays tab for good'}"
@@ -7200,7 +7220,7 @@ function birthdayExamplesHtml(){
       return `<div class="bday-row example${age?' milestone':''}${done?' actioned':''}">
         <span class="bday-day">${ordinal(nb.d)}</span>
         <div class="bday-who">
-          <div class="bday-name">${esc(x.name)}<span class="bday-example-tag">Example</span>${
+          <div class="bday-name">${esc(ciName(x.name))}<span class="bday-example-tag">Example</span>${
             birthdayTypeTag(birthdayExampleScope(x))}${
             age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}</div>
           <div class="bday-meta">${esc(x.meta||'')} · ${fmt(x.at)}</div>
@@ -7208,7 +7228,7 @@ function birthdayExamplesHtml(){
         <div class="bday-acts">
           <button type="button" class="bday-act${done?' done':''}" onclick="toggleExampleActioned('${x.id}')"
             aria-pressed="${done?'true':'false'}"
-            title="${done?'Handled — tap to undo':'What Actioned looks like on a real card'}">${done?'✓ Actioned':'Actioned'}</button>
+            title="${done?'Handled — tap to undo':'What Done looks like on a real card'}">${done?'✓ Done':'Done'}</button>
           <button type="button" class="bday-act ghost" onclick="dismissBirthdayExample('${x.id}')"
             title="Clear this example away for good">Ignore</button>
         </div>
@@ -7234,7 +7254,7 @@ function birthdayExamplesHtml(){
    wrong record. The index is built once per render because with the whole gym on one list an
    indexOf per row is quadratic. */
 const BDAY_TYPE = {
-  onboarding:{ cls:'challenge', label:'6-week challenge' },
+  onboarding:{ cls:'challenge', label:'Challenger' },
   retention: { cls:'member',    label:'Full member' }
 };
 function birthdayTypeTag(which){
@@ -7381,8 +7401,7 @@ function birthdaysMergedHtml(){
            Everybody with a date of birth on file has left. They are on the <b>Left</b> list,
            where a card is a decision rather than a routine.</div>`
         : `<div class="empty"><div class="big">No birthdays on file yet.</div>
-      Add a date of birth from <b>Edit</b> on somebody's card, import them from a CSV — or let
-      the Ontraport zap fill them in.</div>`),
+      Add a date of birth from <b>Edit</b> on somebody's card, and it shows up here.</div>`),
     /* What is useful about somebody, which differs by type because their situations do. A
        challenger's is their journey status: it is how you spot the ones who have left, and
        that is the whole Ignore decision. A member has no 42-day clock to report, so theirs is
@@ -7469,7 +7488,7 @@ function birthdaysHtml(roster, opts){
         return `<div class="bday-row${cls?' '+cls:''}">
           <span class="bday-day">${ordinal(p.d)}</span>
           <div class="bday-who">
-            <div class="bday-name">${esc(m.name)}${notesBtn(m)}${o.nameExtra?o.nameExtra(m):''}</div>
+            <div class="bday-name">${esc(ciName(m.name))}${notesBtn(m)}${o.nameExtra?o.nameExtra(m):''}</div>
             <div class="bday-meta">${o.meta ? o.meta(m) : 'Coach '+esc(m.coach)}</div>
           </div>
           ${(isNow && p.d===curD)?'<span class="bday-today">Today 🎂</span>':''}
@@ -7972,9 +7991,9 @@ function renderRetentionToday(){
   const list = document.getElementById('retTodayList');
   if(!banner || !list) return;
 
-  const live = retention.filter(memberStarted).length;
+  const live = retention.filter(m=>!hasLeft(m)).length, all = tuMembers().filter(t=>!t.staff && !taState(t.id).left).length;
   banner.innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>. `+
-    `<span class="bn-rest"><strong>${live}</strong> member${live===1?'':'s'} with us right now.</span>`;
+    `<span class="bn-rest"><strong>${live}</strong> member${live===1?'':'s'} looked after on this list${all>live?`. All <strong>${all}</strong> are on Attendance`:''}.</span>`;
 
   const tally = document.getElementById('retTodayCount');
   if(tally) tally.textContent = retJobs().filter(jobNow).length;
@@ -8010,28 +8029,30 @@ function renderRetentionTable(){
       <th class="who">Member</th><th>Day</th>
       ${MEMBER_JOURNEY.map(c=>`<th>${MEMBER_COL_LABEL[c.id]}</th>`).join('')}
     </tr></thead>`;
-  const body = arr.map(m=>{
+  const rows = list => list.map(m=>{
     const cells = MEMBER_JOURNEY.map(c=>{
       const st = memberCellStatus(m,c);
       const glyph = st==='done'?'✓' : st==='missed'?'✕' : st==='overdue'?'!' : st==='due'?'•' : '–';
-      return `<td><span class="cell ${st}" title="${esc(m.name+' · '+c.title+' · '+st)}"
+      return `<td><span class="cell ${st}" title="${esc(ciName(m.name)+', '+c.title+': '+(CELL_WORD[st]||st))}"
         onclick="retTableCellTap('${m.id}','${c.id}')">${glyph}</span></td>`;
     }).join('');
     const meta = (m.coach?'Coach '+esc(m.coach):'') + (m.joined?` · joined ${fmt(m.joined)}`:'');
     return `<tr>
-      <td class="who"><div class="nm">${esc(m.name)}${notesBtn(m)}</div><div class="meta">${meta}</div></td>
+      <td class="who"><div class="nm">${esc(ciName(m.name))}${notesBtn(m)}</div><div class="meta">${meta}</div></td>
       <td class="day">${memberStarted(m)?memberDay(m):'–'}</td>
       ${cells}
     </tr>`;
   }).join('');
-  host.innerHTML = `<div class="tbl-scroll"><table class="journey member-journey">${head}<tbody>${body}</tbody></table></div>
+  const now = arr.filter(m=>!hasLeft(m)), past = arr.filter(hasLeft);
+  const table = list => `<div class="tbl-scroll"><table class="journey member-journey">${head}<tbody>${rows(list)}</tbody></table></div>`;
+  host.innerHTML = `${now.length ? table(now) : ''}${foldHtml('retention', 'Left', past.length, ()=>table(past))}
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
-      <span><i class="missed"></i> Missed ✕</span>
+      <span><i class="missed"></i> Couldn’t reach them ✕</span>
       <span><i class="due"></i> Due today</span>
       <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
-      <span>· Tap a cell to cycle done → missed → clear</span>
+      <span>· Tap a square to change it: done, couldn’t reach them, then empty</span>
     </div>`;
 }
 
@@ -8276,8 +8297,8 @@ function renderAttendance(){
       ? `<div class="ta-wk">Week ${i.weekNo} of ${TA_FIRST_WEEKS}</div><div class="ta-prog" aria-hidden="true"><i style="width:${Math.round(i.weekNo/TA_FIRST_WEEKS*100)}%"></i></div>`
       : `<div class="ta-wk">${t.since?new Date(t.since).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–'}</div>`;
     const wks = i.recent4.length ? `<span class="ta-weeks" aria-label="Last ${i.recent4.length} weeks: ${i.recent4.join(', ')}">${i.recent4.map(n=>`<span${n===0?' class="z"':''}>${n}</span>`).join('')}</span>` : '<span class="ta-last">–</span>';
-    return `<tr tabindex="0" onclick="openTaProfile('${esc(t.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaProfile('${esc(t.id)}')}" aria-label="Open ${esc(t.name)}">
-      <td class="ta-who"><div class="ta-name">${esc(t.name)}${taNoteBtn(t)}</div><div class="ta-plan">${esc(t.plan||'')}${t.paused?' · on hold':''}</div></td>
+    return `<tr tabindex="0" onclick="openTaProfile('${esc(t.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaProfile('${esc(t.id)}')}" aria-label="Open ${esc(ciName(t.name))}">
+      <td class="ta-who"><div class="ta-name">${esc(ciName(t.name))}${taNoteBtn(t)}</div><div class="ta-plan">${esc(t.plan||'')}${t.paused?' · on hold':''}</div></td>
       <td data-l="${isFirst||i.inFirst?'Week':'Member since'}">${second}</td><td data-l="${isFirst?'Average a week':'Average, last 8 weeks'}">${taAvgHtml(i)}</td><td data-l="Last 4 weeks">${wks}</td><td data-l="Last session">${taLastHtml(i)}</td><td class="ta-st">${taChip(i, riskMap[t.id])}</td></tr>`;
   }).join('');
   host.innerHTML = `<div class="tbl-scroll"><table class="ta">${head}<tbody>${body}</tbody></table></div>
@@ -8331,7 +8352,7 @@ const taNotesFor = id => Array.isArray(taNotes[id]) ? taNotes[id] : [];
 const taOldNotes = id => taNotesFor(id).filter(x=>!/^Checked in/i.test(x.text||'') && !(notesMoved.notes||{})[x.id]);
 function taNoteBtn(t){
   const n = (noteCounts[t.id]||0) + taOldNotes(t.id).length; if(!n) return '';
-  return `<button type="button" class="ta-nbtn" title="${n} note${n===1?'':'s'}" aria-label="${n} note${n===1?'':'s'} for ${esc(t.name)}" onclick="event.stopPropagation();openTaProfile('${esc(t.id)}');setTimeout(()=>{const e=document.getElementById('taNotesSec');if(e)e.scrollIntoView({block:'start'})},50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>${n}</button>`;
+  return `<button type="button" class="ta-nbtn" title="${n} note${n===1?'':'s'}" aria-label="${n} note${n===1?'':'s'} for ${esc(ciName(t.name))}" onclick="event.stopPropagation();openTaProfile('${esc(t.id)}');setTimeout(()=>{const e=document.getElementById('taNotesSec');if(e)e.scrollIntoView({block:'start'})},50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>${n}</button>`;
 }
 function taPanelHtml(t){
   if(!taPanel) return '';
@@ -8500,7 +8521,7 @@ function taMarkCheckedIn(id){
   const who = taWho();
   if(!who) return;
   const t = tuMembers().find(x=>x.id===id)||{};
-  hold('risk', id, { word:'Checked in', text:'Checked in: '+firstNameOf(t), job:{ do:'checkedin', id, text: taOpenGym(t) ? 'Checked in: using open gym' : (((taRisk()||{}).long)||[]).some(r=>r.t.id===id) ? 'Checked in: been away a while' : 'Checked in: no sessions booked' } });
+  hold('risk', id, { word:'Checked in', text:'Checked in: '+shortName(t), job:{ do:'checkedin', id, text: taOpenGym(t) ? 'Checked in: using open gym' : (((taRisk()||{}).long)||[]).some(r=>r.t.id===id) ? 'Checked in: been away a while' : 'Checked in: no sessions booked' } });
 }
 const taSessions = n => n===1 ? '1 session' : n+' sessions';
 /* "28 Sep – 25 Oct" for a run of finished ISO weeks (Monday of the first to Sunday of the last). */
@@ -8516,7 +8537,7 @@ function taRiskTable(list, opts){
     const ch = r.drop>0 ? `<span class="ta-avg low">−${r.drop}</span>` : r.drop<0 ? `<span class="ta-avg good">+${-r.drop}</span>` : '<span class="ta-last">same</span>';
     const checked = r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS ? `<div class="ta-plan">Checked in ${r.checked===0?'today':r.checked===1?'yesterday':r.checked+' days ago'}</div>` : '';
     return `<tr tabindex="0" onclick="openTaProfile('${esc(r.t.id)}')" onkeydown="if(event.key==='Enter'){openTaProfile('${esc(r.t.id)}')}">
-      <td class="ta-who"><div class="ta-name">${esc(r.t.name)}${taNoteBtn(r.t)}</div><div class="ta-plan">${esc(r.t.plan||'')}${opts.fresh?' · joined '+r.joinedDays+' days ago':''}${opts.top&&r.quiet90?' · in their first 90 days':''}</div>${checked}</td>
+      <td class="ta-who"><div class="ta-name">${esc(ciName(r.t.name))}${taNoteBtn(r.t)}</div><div class="ta-plan">${esc(r.t.plan||'')}${opts.fresh?' · joined '+r.joinedDays+' days ago':''}${opts.top&&r.quiet90?' · in their first 90 days':''}</div>${checked}</td>
       <td data-l="Last session">${taLastHtml(r.i)}</td>
       <td data-l="Last 4 weeks"><span class="ta-avg">${r.last4}</span></td>
       <td data-l="4 weeks before"><span class="ta-last">${r.prev4}</span></td>
@@ -8555,7 +8576,7 @@ function openTaProfile(id, keep){
   taOpen = id;
   const i = taInfo(t), now = thisWeekKey(), st = taState(t.id);
   const since = t.since ? new Date(t.since).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'start date not in TeamUp';
-  let html = `<div class="ta-ph"><div><h3 id="taProfileName">${esc(t.name)}</h3>
+  let html = `<div class="ta-ph"><div><h3 id="taProfileName">${esc(ciName(t.name))}</h3>
       <div class="meta">${esc(t.plan||'No plan on TeamUp')}${t.paused?' · on hold':''} · Member since ${esc(since)}</div></div>
       <button type="button" class="btn sm ghost" onclick="closeTaProfile()">Close</button></div>
     <div style="margin-top:10px">${taChip(i, taRiskMap()[t.id])}${st.pausedUntil?` <span class="ta-last" style="margin-left:6px">until ${esc(new Date(st.pausedUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div>`;
@@ -8684,7 +8705,7 @@ function renderAttendanceUploadList(){
       : !attendanceWeeks(m).length ? 'no attendance uploaded yet' : '';
     const note = `<div class="meta">${[wkLine, state].filter(Boolean).join(' · ')}</div>`;
     return `<tr${flagged?' class="att-flagged"':''}>
-      <td class="who"><div class="nm">${esc(m.name)}${notesBtn(m)}</div>${note}</td>
+      <td class="who"><div class="nm">${esc(ciName(m.name))}${notesBtn(m)}</div>${note}</td>
       ${cells}
       <td>${attendanceSpark(m, allWeeks.length)}</td>
     </tr>`;
@@ -8744,7 +8765,7 @@ function renderRetentionMembers(){
     return `<div class="mcard${flagged?' att-flagged':''}">
       <div class="top">
         <div>
-          <div class="name">${tuFor(m)?`<button type="button" class="ta-open" onclick="openTaFor('${m.id}')" title="See their attendance">${esc(m.name)}</button>`:esc(m.name)}${notesBtn(m)}<span class="tag member">Member</span>${attTag}</div>
+          <div class="name">${tuFor(m)?`<button type="button" class="ta-open" onclick="openTaFor('${m.id}')" title="See their attendance">${esc(ciName(m.name))}</button>`:esc(ciName(m.name))}${notesBtn(m)}<span class="tag member">Member</span>${attTag}</div>
           <div class="sub">${bits.join(' · ') || 'No details on file yet'}</div>
         </div>
         ${spark?`<div class="att-mini">${spark}<div class="att-mini-l">PT · last ${recentAttendance(m).length}w</div></div>`:''}
@@ -9155,9 +9176,12 @@ async function shiftOpen(id){
   }catch(e){ if(sf!==cur) return; cur.state='error'; cur.msg=e.message; }
   renderShifts();
 }
+/* That question's been answered: take its red off, and leave the others'. */
+const shLeft = n => n===1 ? 'One question still needs an answer. It’s marked in red.' : n+' questions still need an answer. They’re marked in red.';
+function shOk(id){ if(sf.bad && sf.bad[id]) delete sf.bad[id]; const n = Object.keys(sf.bad||{}).length; sf.msg = n ? shLeft(n) : ''; }
 const shAns = id => sf.a[id] || (sf.a[id]={});
 function shSet(id, v){
-  shAns(id).v = v; sf.bad=''; sf.msg='';
+  shAns(id).v = v; shOk(id);
   const it = sf.items.find(i=>i.id===id);
   if(it.type==='people'){ sf.find = v==='yes' && !sf.notes.some(n=>n.q===id) ? id : (sf.find===id?'':sf.find); sf.q=''; }
   shDraftSave(); renderShifts();
@@ -9179,7 +9203,7 @@ const shMiss = h => h==='no show' || h==='cancelled late';
 function shListHtml(it){
   const list = shMatches(it);
   if(!list.length) return `<div class="sh-none">${sf.q ? 'Nobody matches that. If they\'re brand new, put it under "Anything else from the session?" with their full name.' : 'Start typing a name.'}</div>`;
-  return list.map(p=>`<button type="button" onclick="shPick('${esc(p.pid)}')">${esc(p.name)}<span class="sh-tag${shMiss(p.here)?' miss':''}">${[p.here==='came'||p.here==='booked'?'on this shift':p.here||'', esc(sf.groups[p.group]||'')].filter(Boolean).join(' · ')}</span></button>`).join('');
+  return list.map(p=>`<button type="button" onclick="shPick('${esc(p.pid)}')">${esc(ciName(p.name))}<span class="sh-tag${shMiss(p.here)?' miss':''}">${[p.here==='came'||p.here==='booked'?'on this shift':p.here||'', esc(sf.groups[p.group]||'')].filter(Boolean).join(' · ')}</span></button>`).join('');
 }
 function shPick(pid, qid, text){
   const it = sf.items.find(i=>i.id===(qid||sf.find)), p = sf.people.find(x=>x.pid===pid); if(!it || !p) return;
@@ -9190,7 +9214,7 @@ function shPick(pid, qid, text){
   let n = sf.notes.find(x=>x.q===home.id && x.pid===pid);
   if(!n) sf.notes.push(n = { q:home.id, pid, name:p.name, group:p.group, here:p.here||'', text:text||'' });
   if(home!==it && !sf.notes.some(x=>x.q===it.id)) delete sf.a[it.id];
-  sf.movedTo=home.id; sf.find=''; sf.q=''; sf.bad=''; sf.msg='';
+  sf.movedTo=home.id; sf.find=''; sf.q=''; shOk(home.id); shOk(it.id);
   shDraftSave(); renderShifts();
   const box=document.getElementById('shN-'+sf.notes.indexOf(n)); if(box && box.focus) box.focus();
 }
@@ -9212,48 +9236,53 @@ function shGo(where){
   activeTab.retention='ret-attendance'; showTracker('retention'); setTaView(where==='risk'?'risk':'first90');
 }
 function shQuestionHtml(it){
-  const a = sf.a[it.id]||{}, bad = sf.bad===it.id ? ' bad' : '';
+  const a = sf.a[it.id]||{}, why = (sf.bad||{})[it.id], bad = why ? ' bad' : '', whyHtml = why ? `<div class="sh-why">${esc(why)}</div>` : '';
   const go = it.go ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="shGo('${it.go}')">${esc(it.goText)}</button>` : '';
   const waiting = it.id==='ticked' ? sf.people.filter(p=>p.here==='booked').map(p=>p.name) : [];
   const say = waiting.length ? 'Not ticked off in GoTeamUp yet: '+shNames(waiting) : it.hint;
   const hint = say ? `<div class="sh-hint">${esc(say)}</div>` : '';
-  if(it.type==='check') return `<div class="sh-q${bad}" id="shQ-${it.id}"><label class="sh-tick"><input type="checkbox" ${a.v===true?'checked':''} onchange="shAns('${it.id}').v=this.checked;shDraftSave()"><span><span class="sh-lbl">${esc(it.label)}</span>${hint}</span></label>${go}</div>`;
+  if(it.type==='check') return `<div class="sh-q${bad}" id="shQ-${it.id}"><label class="sh-tick"><input type="checkbox" ${a.v===true?'checked':''} onchange="shCheck('${it.id}',this.checked)"><span><span class="sh-lbl">${esc(it.label)}</span>${hint}</span></label>${a.v===false?'<div class="sh-hint">Marked as not done.</div>':''}${why?`<div class="sh-why">Not done yet? Tick it if it is, or <button type="button" class="btn sm" onclick="shCheck('${it.id}',false)">Say it’s not done</button></div>`:''}${go}</div>`;
   let more = '';
   if(it.type!=='people'){
     if(it.ask && a.v===(it.askOn||'yes')) more = `<div class="sh-more"><label for="shT-${it.id}">${esc(it.ask)}</label><textarea id="shT-${it.id}" maxlength="3000" oninput="shType('${it.id}',this.value)">${esc(a.text||'')}</textarea>${it.type==='text'?shFollowHtml(it.id,a):''}</div>`;
   }else{
     const missed = it.missed ? sf.people.filter(p=>p.group===it.group && shMiss(p.here) && !sf.notes.some(n=>n.q===it.id && n.pid===p.pid)) : [];
-    if(missed.length) more += `<div class="sh-more"><div class="sh-ask">Didn't come. Tap to say what's happening:</div><div class="sh-chips">${missed.map(p=>`<button type="button" class="sh-chip" onclick="shPick('${esc(p.pid)}','${it.id}')">${esc(p.name)} <span class="sh-tag miss">${p.here}</span></button>`).join('')}</div></div>`;
+    if(missed.length) more += `<div class="sh-more"><div class="sh-ask">Didn't come. Tap to say what's happening:</div><div class="sh-chips">${missed.map(p=>`<button type="button" class="sh-chip" onclick="shPick('${esc(p.pid)}','${it.id}')">${esc(ciName(p.name))} <span class="sh-tag miss">${p.here}</span></button>`).join('')}</div></div>`;
     if(a.v==='yes'){
       const mine = sf.notes.map((n,i)=>({n,i})).filter(x=>x.n.q===it.id);
-      more += `<div class="sh-more">${sf.moved && sf.movedTo===it.id?`<div class="sh-hint" role="status" style="margin-bottom:8px">${esc(sf.moved)}</div>`:''}${mine.map(({n,i})=>`<div class="sh-note"><div class="sh-notehead"><b>${esc(n.name)}</b><span class="sh-tag${shMiss(n.here)?' miss':''}">${shMiss(n.here)?n.here:!it.group||n.group==='other'?esc(sf.groups[n.group]||''):''}</span><button type="button" class="sh-x" onclick="shDrop(${i})" aria-label="Remove ${esc(n.name)}">Remove</button></div>
-        <textarea id="shN-${i}" maxlength="3000" aria-label="${esc(it.ask)} ${esc(n.name)}" placeholder="${esc(it.ask)}" oninput="shNote(${i},this.value)">${esc(n.text)}</textarea>${shFollowHtml(i,n)}</div>`).join('')}
+      more += `<div class="sh-more">${sf.moved && sf.movedTo===it.id?`<div class="sh-hint" role="status" style="margin-bottom:8px">${esc(sf.moved)}</div>`:''}${mine.map(({n,i})=>`<div class="sh-note"><div class="sh-notehead"><b>${esc(ciName(n.name))}</b><span class="sh-tag${shMiss(n.here)?' miss':''}">${shMiss(n.here)?n.here:!it.group||n.group==='other'?esc(sf.groups[n.group]||''):''}</span><button type="button" class="sh-x" onclick="shDrop(${i})" aria-label="Remove ${esc(ciName(n.name))}">Remove</button></div>
+        <textarea id="shN-${i}" maxlength="3000" aria-label="${esc(it.ask)} ${esc(ciName(n.name))}" placeholder="${esc(it.ask)}" oninput="shNote(${i},this.value)">${esc(n.text)}</textarea>${shFollowHtml(i,n)}</div>`).join('')}
         ${sf.find===it.id ? `<div class="sh-find"><label class="sh-ask" for="shFind">Who?</label><input id="shFind" type="search" autocomplete="off" placeholder="Type their name" value="${esc(sf.q)}" oninput="shSearch(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('#shList button');if(b){event.preventDefault();b.click()}}"><div class="sh-list" id="shList">${shListHtml(it)}</div></div>`
           : `<button type="button" class="btn sm ghost" onclick="shFind('${it.id}')">+ Add someone else</button>`}</div>`;
     }
   }
   return `<div class="sh-q${bad}" id="shQ-${it.id}"><div class="sh-top"><div><div class="sh-lbl" id="shL-${it.id}">${esc(it.label)}</div>${hint}</div>
-    <div class="sh-yn" role="group" aria-labelledby="shL-${it.id}">${['yes','no'].map(v=>`<button type="button" id="shB-${it.id}-${v}" aria-pressed="${a.v===v}" onclick="shSet('${it.id}','${v}')">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>${more}${go}${sf.items.filter(i=>i.inside===it.id).map(shQuestionHtml).join('')}</div>`;
+    <div class="sh-yn" role="group" aria-labelledby="shL-${it.id}">${['yes','no'].map(v=>`<button type="button" id="shB-${it.id}-${v}" aria-pressed="${a.v===v}" onclick="shSet('${it.id}','${v}')">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>${whyHtml}${more}${go}${sf.items.filter(i=>i.inside===it.id).map(shQuestionHtml).join('')}</div>`;
 }
-/* The first thing still to do, so the page can take them to it. Same rules as the server's. */
+/* Everything still to do, so it can all be marked at once: { question: why }. Same rules as the server's,
+   plus one: a box left empty is asked about, because "not done" and "forgot to say" look the same. */
 function shMissing(){
+  const out = {};
   for(const it of sf.items){
-    const a = sf.a[it.id]||{}; if(it.type==='check') continue;
-    if(a.v!=='yes' && a.v!=='no') return [it.id, 'Answer this one first.'];
+    const a = sf.a[it.id]||{};
+    if(it.type==='check'){ if(a.v!==true && a.v!==false) out[it.id] = 'Not done yet?'; continue; }
+    if(a.v!=='yes' && a.v!=='no'){ out[it.id] = 'Yes or no?'; continue; }
     if(it.type==='people'){
       if(a.v!=='yes') continue;
-      const mine = sf.notes.filter(n=>n.q===it.id);
-      if(!mine.length) return [it.id, 'Add who, or switch it to No.'];
-      const blank = mine.find(n=>!n.text.trim()); if(blank) return [it.id, 'Write something about '+blank.name+' first.'];
-    }else if(it.ask && a.v===(it.askOn||'yes') && !(a.text||'').trim()) return [it.id, 'Fill this one in first.'];
+      const mine = sf.notes.filter(n=>n.q===it.id), blank = mine.find(n=>!n.text.trim());
+      if(!mine.length) out[it.id] = 'Add who, or switch it to No.';
+      else if(blank) out[it.id] = 'Write something about '+ciName(blank.name)+' first.';
+    }else if(it.ask && a.v===(it.askOn||'yes') && !(a.text||'').trim()) out[it.id] = 'Fill this one in first.';
   }
-  return null;
+  return out;
 }
+function shCheck(id, on){ shAns(id).v = on; shOk(id); shDraftSave(); renderShifts(); const b = document.querySelector('#shQ-'+id+' input'); if(b && b.focus) b.focus(); }
 async function shSend(){
   const cur = sf; if(!cur || cur.saving) return;
   const miss = shMissing();
-  if(miss){ [cur.bad, cur.msg] = miss; renderShifts(); const q=document.getElementById('shQ-'+miss[0]); if(q && q.scrollIntoView) q.scrollIntoView({block:'center'}); return; }
-  cur.saving=true; cur.msg=''; cur.bad=''; renderShifts();
+  const ids = Object.keys(miss);
+  if(ids.length){ cur.bad = miss; cur.msg = shLeft(ids.length); renderShifts(); const q=document.getElementById('shQ-'+ids[0]); if(q && q.scrollIntoView) q.scrollIntoView({block:'center'}); return; }
+  cur.saving=true; cur.msg=''; cur.bad=null; renderShifts();
   try{
     const r = await shiftCall({ action:'save', id:cur.shift.id, token:cur.token, answers:cur.a, notes:cur.notes.filter(n=>(cur.a[n.q]||{}).v==='yes').map(({q,pid,text,follow,who})=>({q,pid,text,follow,who})) });
     shDraftDrop(cur.shift.id);
@@ -9298,7 +9327,7 @@ function shiftDoneHtml(s){
   const parts = (sh.items||[]).filter(i=>s.answers && s.answers[i.id]).map(it=>{
     const a = s.answers[it.id], notes = s.notes.filter(n=>n.q===it.id);
     if(!notes.length && !a.text) return '';
-    return `<h4>${esc(lbl(it.id))}</h4>`+(a.text?`<p>${esc(a.text)}</p>`:'')+notes.filter(n=>n.name).map(n=>`<p><b>${esc(n.name)}</b>${shMiss(n.here)?' ('+n.here+')':''}: ${esc(n.text)}${n.ghl==='none'?'\n<span class="sh-tag miss">Not found in GHL, so this isn\'t on their notes. Add it by hand.</span>':''}</p>`).join('');
+    return `<h4>${esc(lbl(it.id))}</h4>`+(a.text?`<p>${esc(a.text)}</p>`:'')+notes.filter(n=>n.name).map(n=>`<p><b>${esc(ciName(n.name))}</b>${shMiss(n.here)?' ('+n.here+')':''}: ${esc(n.text)}${n.ghl==='none'?'\n<span class="sh-tag miss">Not found in GHL, so this isn\'t on their notes. Add it by hand.</span>':''}</p>`).join('');
   }).join('');
   const not = (sh.items||[]).filter(i=>s.answers && s.answers[i.id] && ((i.type==='check' && !s.answers[i.id].v) || (i.type==='yesno' && s.answers[i.id].v==='no')));
   return (parts||'<p>Nothing to report.</p>')+(not.length?`<h4>Not done</h4><p>${not.map(i=>esc(i.label.replace(/\?$/,''))).join('\n')}</p>`:'');
@@ -9308,7 +9337,7 @@ function shiftListHtml(){
   if(!sh.shifts) return head+(sh.state==='error'?`<p class="sh-msg">${esc(sh.msg)}</p><button type="button" class="btn" onclick="shiftListLoad()">Try again</button>`:'<p class="sh-when">Getting the checklists…</p>');
   const todo = sh.shifts.filter(s=>!s.done), done = sh.shifts.filter(s=>s.done);
   const f = done.flatMap(s=>s.notes.filter(n=>n.follow).map(n=>({s,n}))), open = f.filter(x=>!x.n.followDone), ticked = f.filter(x=>x.n.followDone && Date.now()-x.n.followDone.at<7*MS_DAY);
-  const row = ({s,n})=>`<label class="sh-f${n.followDone?' done':''}"><input type="checkbox" ${n.followDone?'checked':''} onchange="shTickFollow('${esc(s.id)}','${esc(n.nid)}',this.checked)"><span>${n.name?`<b>${esc(n.name)}</b>: `:''}${esc(n.text)}<small>${esc(n.who)} to do · from ${esc(s.done.by)}, ${esc(shTitle(s))}, ${shDay(s,{day:'numeric',month:'short'})}${n.followDone?' · done by '+esc(n.followDone.by):''}</small></span></label>`;
+  const row = ({s,n})=>`<label class="sh-f${n.followDone?' done':''}"><input type="checkbox" ${n.followDone?'checked':''} onchange="shTickFollow('${esc(s.id)}','${esc(n.nid)}',this.checked)"><span>${n.name?`<b>${esc(ciName(n.name))}</b>: `:''}${esc(n.text)}<small>${esc(n.who)} to do · from ${esc(s.done.by)}, ${esc(shTitle(s))}, ${shDay(s,{day:'numeric',month:'short'})}${n.followDone?' · done by '+esc(n.followDone.by):''}</small></span></label>`;
   return `${head}${sh.msg?`<p class="sh-msg">${esc(sh.msg)}</p>`:''}
     <div class="group-label">Needs following up<span class="gcount">${open.length}</span></div>${open.map(row).join('')||'<p class="sh-when">Nothing waiting.</p>'}
     ${ticked.length?`<div class="group-label">Followed up this week<span class="gcount">${ticked.length}</span></div>${ticked.map(row).join('')}`:''}
@@ -9418,7 +9447,7 @@ function setTabDot(id, on){
 const TRACKER_TABS = {
   onboarding:['today','checkins','members','playbook'],
   retention:['ret-today','ret-members','ret-attendance','ret-catchups'],
-  shifts:['shifts','birthdays','rota','holidays','events','sops']     // Team
+  shifts:['shifts','birthdays','imports']     // Team. Staff rota, holidays, events and SOPs join when they're built
 };
 const TRACKER_LABEL = {
   onboarding:{ title:'Onboarding', sub:'The First 42 Days · Warrington' },
@@ -9502,7 +9531,7 @@ function setTab(which, view){
   const tk = TRACKER_TABS[which] ? which : null;
   if(tk){
     const tabs = TRACKER_TABS[tk];
-    if(tabs.indexOf(view)===-1) view = tabs[0];
+    if(tabs.indexOf(view)===-1 || (view==='imports' && !(me && me.role==='owner'))) view = tabs[0];
     activeTab[tk] = view;
   }
   Object.keys(TRACKER_TABS).forEach(k=>{

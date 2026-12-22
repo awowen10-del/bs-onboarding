@@ -79,7 +79,7 @@ const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, ""
   assert.ok(mel, "there is a member example");
   assert.ok(/bday-type member">Full member</.test(mel), "…tagged as a full member");
   assert.ok(!/bday-type challenge/.test(mel), "…and never as a challenger");
-  assert.ok(/bday-type challenge">6-week challenge</.test(jo), "while Jo is tagged a challenger");
+  assert.ok(/bday-type challenge">Challenger</.test(jo), "while Jo is tagged a challenger");
   assert.ok(!/bday-type member/.test(jo));
 
   // all three are unmistakably examples
@@ -157,7 +157,7 @@ const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, ""
   app.ctx.toggleExampleActioned("eg-milestone");
   const pat = rowFor(app, "Pat Example");
   assert.ok(/\bactioned\b/.test(classesOf(pat)), "the row goes to the handled state");
-  assert.ok(/✓ Actioned/.test(pat) && /aria-pressed="true"/.test(pat), "…and the button with it");
+  assert.ok(/✓ Done/.test(pat) && /aria-pressed="true"/.test(pat), "…and the button with it");
   assert.ok(/🎉 Turning 50/.test(pat), "…while the milestone badge stays: it is still their 50th");
   assert.ok(!/\bactioned\b/.test(classesOf(rowFor(app, "Jo Example"))), "the other is untouched");
 
@@ -534,7 +534,7 @@ const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, ""
     for (const n of ["Jo Example", "Pat Example", "Mel Example"]) {
       assert.ok(/bday-example-tag">Example</.test(row(n)), n + " is tagged as an example");
     }
-    assert.ok(/bday-type challenge">6-week challenge</.test(row("Jo Example")), "…Jo as a challenger");
+    assert.ok(/bday-type challenge">Challenger</.test(row("Jo Example")), "…Jo as a challenger");
     assert.ok(!/bday-type member/.test(row("Jo Example")), "…never as a member");
     assert.ok(/bday-type member">Full member</.test(row("Mel Example")), "…and Mel as a member");
     assert.ok(!/bday-type challenge/.test(row("Mel Example")), "…never as a challenger");

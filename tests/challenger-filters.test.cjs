@@ -35,9 +35,9 @@ const base = (id, name, extra) => Object.assign({
 // by name rather than glossed over.
 const ROSTER = [
   // ── open cases the journey is not currently running for ──
-  [["notonclock"], base("new", "Ned NotStarted", { firstSessionDone: false, day0: null,
+  [["notstarted"], base("new", "Ned NotStarted", { firstSessionDone: false, day0: null,
     booked: daysFromToday(3), completed: [] })],   // intro still to run, so his card offers it
-  [["notonclock"], base("fin", "Fay Finished", { day0: daysFromToday(-60), booked: daysFromToday(-60) })],
+  [["undecided"], base("fin", "Fay Finished", { day0: daysFromToday(-60), booked: daysFromToday(-60) })],
   // ── plainly on the journey ──
   [["active"], base("run", "Ruby Running")],
   // ── the overlap: marked Stayed on with days still left to run ──
@@ -63,7 +63,7 @@ const expectedTabs = (id) => (ROSTER.find(([, m]) => m.id === id) || [, {}])[0] 
 const expectedOn = (tab) => ROSTER.filter(([t]) => t.includes(tab)).map(([, m]) => m.name).sort();
 
 // the filter row as the app renders it, split into one string per tab
-const ALL = ["active", "notonclock", "stayed", "paused", "leftfu", "left"];
+const ALL = ["active", "notstarted", "undecided", "stayed", "paused", "leftfu", "left"];
 const tabs = (app) => app.html("memberFilters").split("<button").slice(1);
 const tabFor = (app, id) => tabs(app).find((t) => t.includes('data-filter="' + id + '"')) || "";
 const badge = (t) => {
@@ -98,11 +98,11 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
 {
   const app = boot({ members: members() });
   const row = tabs(app);
-  assert.strictEqual(row.length, 6, "six tabs, no more and no fewer");
+  assert.strictEqual(row.length, 7, "seven tabs");
   assert.deepStrictEqual(row.map((t) => /data-filter="([^"]+)"/.exec(t)[1]), ALL,
-    "in order, with Not on the clock beside Currently Active — the two halves of an open case");
-  const labels = ["Currently Active", "Not on the clock", "Stayed On", "Paused",
-    "Left &amp; Needs Followup", "Left"];
+    "in order, the open cases first");
+  const labels = ["Active now", "Not started yet", "Finished, no decision yet", "Stayed on", "Paused",
+    "Left, follow up", "Left"];
   row.forEach((t, i) => assert.ok(t.includes(labels[i]), "tab " + i + " reads “" + labels[i] + "”"));
 
   // separate buttons in a row, wearing the same surface as the nav tabs above them
@@ -171,7 +171,7 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
 {
   const app = boot({ members: members() });
   const FILTERS = [...app.ctx.__t.MEMBER_FILTERS];
-  assert.strictEqual(FILTERS.length, 6);
+  assert.strictEqual(FILTERS.length, 7);
 
   const active = FILTERS.find((f) => f.id === "active");
   assert.strictEqual(active.match, app.ctx.onJourney,
@@ -239,14 +239,14 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
   assert.deepStrictEqual(lost, [], "every challenger is on at least one tab");
 
   // and the ones onJourney lets go of are on the tab that exists to catch them, card and all
-  assert.deepStrictEqual(expectedOn("notonclock"), ["Fay Finished", "Ned NotStarted"],
-    "not started yet, and finished with no outcome recorded");
-  app.ctx.setMemberFilter("notonclock");
+  assert.deepStrictEqual([expectedOn("notstarted"), expectedOn("undecided")], [["Ned NotStarted"], ["Fay Finished"]],
+    "not started yet, and finished with no outcome recorded, each on its own tab");
+  app.ctx.setMemberFilter("notstarted");
   const held = app.html("memberList");
   assert.ok(/Go to the intro on Today/.test(held),
     "…and the not-started card's intro button renders somewhere, which is the whole point");
   assert.ok(held.includes("Add notes: Ned NotStarted"), "…as does their notes icon");
-  for (const m of app.members().filter((x) => tabsFor(x).includes("notonclock"))) {
+  for (const m of app.members().filter((x) => /notstarted|undecided/.test(tabsFor(x).join()))) {
     assert.strictEqual(m.outcome, null, "everybody on it is an open case, not a settled one");
     assert.notStrictEqual(app.ctx.status(m), "paused", "…and none of them is paused");
     assert.strictEqual(app.ctx.onJourney(m), false, "…and none is on the journey");

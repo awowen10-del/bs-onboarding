@@ -175,7 +175,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   assert.strictEqual(app.findMember("r").birthdayActionedYear, yearOf(3),
     "the YEAR is stored, the same as it is for a challenger");
   assert.ok(/\bactioned\b/.test(classesOf(tabRow(app, "Ann Actioned"))), "the tab shows it handled");
-  assert.ok(/✓ Actioned/.test(tabRow(app, "Ann Actioned")), "…with the tick");
+  assert.ok(/✓ Done/.test(tabRow(app, "Ann Actioned")), "…with the tick");
   assert.ok(app.html("birthdayList").includes("Ann Actioned"),
     "…and still listed: handled is not hidden, which is the difference from Ignore");
 
@@ -291,7 +291,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   assert.ok(app.html("birthdayList").includes("Jo Example"), "…on the same merged tab either way");
 
   const jo = app.html("birthdayList").split('<div class="bday-row').find((r) => r.includes("Jo Example"));
-  assert.ok(/bday-type challenge">6-week challenge</.test(jo), "tagged as a challenger, not a member");
+  assert.ok(/bday-type challenge">Challenger</.test(jo), "tagged as a challenger, not a member");
   assert.ok(/bday-example-tag">Example</.test(jo), "…and as an example");
 
   // …and the CHALLENGER props never reach the member side's work. The member prop does — that

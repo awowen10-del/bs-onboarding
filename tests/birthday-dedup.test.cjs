@@ -61,7 +61,7 @@ const retGroup = (app) => {
   const shown = rowsNamed(app, "Sam Doyle");
   assert.strictEqual(shown.length, 1, "one card, not two");
   assert.strictEqual(tagOf(shown[0]), "Full member", "…and it is the member's");
-  assert.ok(!/6-week challenge/.test(tab(app)), "the challenger's card is gone from the tab");
+  assert.ok(!/Challenger/.test(tab(app)), "the challenger's card is gone from the tab");
 
   // the member's own line and actions are what show
   assert.ok(/<div class="bday-meta">Coach Grace<\/div>/.test(shown[0]), "the member's line");
@@ -75,7 +75,7 @@ const retGroup = (app) => {
 {
   const app = boot({ members: [challenger("c1", "Sam Doyle", at(3, 30), { outcome: null })] });
   assert.strictEqual(rowsNamed(app, "Sam Doyle").length, 1, "one card before converting");
-  assert.strictEqual(tagOf(rowsNamed(app, "Sam Doyle")[0]), "6-week challenge");
+  assert.strictEqual(tagOf(rowsNamed(app, "Sam Doyle")[0]), "Challenger");
 
   app.ctx.setOutcome("c1", "stayed");
   assert.strictEqual(app.retention().length, 1, "sanity: a member record was created");
@@ -110,7 +110,7 @@ const retGroup = (app) => {
   assert.strictEqual(rowsNamed(names, "Sarah Jones").length, 2,
     "two people can share a name and both keep their birthday");
   assert.deepStrictEqual(rowsNamed(names, "Sarah Jones").map(tagOf).sort(),
-    ["6-week challenge", "Full member"], "…one of each, tagged apart");
+    ["Challenger", "Full member"], "…one of each, tagged apart");
 
   // the same name AND the same day, which is as close as a coincidence gets
   const sameDay = boot({
@@ -146,7 +146,7 @@ const retGroup = (app) => {
     retention: [member("r1", "Ann Other", at(4, 31), { fromChallenger: "gone-long-ago" })],
   });
   assert.strictEqual(rowsNamed(dangling, "Sam Doyle").length, 1, "the challenger is still shown");
-  assert.strictEqual(tagOf(rowsNamed(dangling, "Sam Doyle")[0]), "6-week challenge");
+  assert.strictEqual(tagOf(rowsNamed(dangling, "Sam Doyle")[0]), "Challenger");
 }
 
 /* ---------- 5: neither record is touched — this is display only ---------- */

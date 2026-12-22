@@ -49,9 +49,9 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
 
 /* ---------- 2: what a row says ---------- */
 {
-  const app = boot({ members: [live("a", "ann TWO", 9), live("t", "TOM TEXT", 1), preStart("p", "Ned New")], retention: [M("m", "Mo Month", 60), M("c", "Cal Card", 5, { completed: [] })] });
+  const app = boot({ members: [live("a", "ANN TWO", 9), live("t", "TOM TEXT", 1), preStart("p", "Ned New")], retention: [M("m", "Mo Month", 60), M("c", "Cal Card", 5, { completed: [] })] });
   const h = app.html("todayList"), r = app.html("retTodayList");
-  assert.ok(/^.*Voice note ann TWO Notes Week 2 check-in Day 9 2 days late Grace Done Couldn’t reach them/.test(words("<" + rowOf(h, "act-a-wk2"))), words(rowOf(h, "act-a-wk2")));
+  assert.ok(/^.*Voice note Ann Two Notes Week 2 check-in Day 9 2 days late Grace Done Couldn’t reach them/.test(words("<" + rowOf(h, "act-a-wk2"))), words(rowOf(h, "act-a-wk2")));
   assert.ok(/Text Tom Text .*The morning after their first session Day 1 Due today Grace Done/.test(words(rowOf(h, "act-t-d1_text"))), "names shouted in capitals are tidied");
   assert.ok(/In person Ned New .*Grace Done Didn’t happen/.test(words(rowOf(h, "act-p-intro"))));
   assert.ok(/Voice note Mo Month .*Day 60 as a member .*Due today Gaz Done Couldn’t reach them/.test(words(rowOf(r, "act-m-day60"))), "what, who for, why, when, who by");

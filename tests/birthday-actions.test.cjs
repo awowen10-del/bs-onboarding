@@ -216,14 +216,14 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   assert.ok(onTab(app, "Ann Actioned"), "an actioned person is still on the tab");
   const row = rowFor(app, "Ann Actioned");
   assert.ok(/\bactioned\b/.test(classesOf(row)), "…in a visibly handled state");
-  assert.ok(/✓ Actioned/.test(row), "…with a tick on the button");
+  assert.ok(/✓ Done/.test(row), "…with a tick on the button");
   assert.ok(/aria-pressed="true"/.test(row), "…and the button reads as pressed");
 
   // and it is reversible from the same button
   app.ctx.toggleBirthdayActioned("a");
   assert.strictEqual(app.find("a").birthdayActionedYear, null, "tapping again unparks it");
   assert.strictEqual(app.ctx.birthdayActioned(app.find("a")), false);
-  assert.ok(!/✓ Actioned/.test(rowFor(app, "Ann Actioned")));
+  assert.ok(!/✓ Done/.test(rowFor(app, "Ann Actioned")));
 }
 
 /* ---------- 8: it expires by itself when the next birthday comes round ----------
@@ -301,7 +301,7 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   const moRow = ret.split('<div class="bday-row').find((r) => r.includes("Mo Member")) || "";
   const calRow = ret.split('<div class="bday-row').find((r) => r.includes("Cal Challenger")) || "";
   assert.ok(/bday-type member">Full member</.test(moRow), "the member is tagged as one");
-  assert.ok(/bday-type challenge">6-week challenge</.test(calRow), "…and the challenger as one");
+  assert.ok(/bday-type challenge">Challenger</.test(calRow), "…and the challenger as one");
 
   // a member's line is their coach — there is no 42-day clock to report on — and only a
   // challenger's carries a journey status

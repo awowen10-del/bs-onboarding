@@ -73,6 +73,7 @@
        traffic light, for a tile's top edge. --side* dress the black masthead / side menu. */
     --spark:#f3662e; --spark-deep:#b84311; --spark-rgb:243,102,46;
     --watch:#c98a12;
+    --chat:#6a3fc0;
     --side:#0c0c0c; --side-2:#1c1c1d; --side-ink:#ffffff; --side-dim:#a5a29b; --side-line:#2c2c2d;
     --side-w:252px; --side-rail:68px;
   }
@@ -2053,6 +2054,8 @@
   .rail{margin:16px 0 2px}
   .rail .track{height:6px;border-radius:999px;overflow:visible;position:relative;background:var(--navy-2)}
   .rail .fill{border-radius:999px;background:var(--ink)}
+  .rail .fill.chat-fill{background:var(--chat)}
+  .tag.chat{background:var(--chat);color:#fff}
   .rail .fill.paused-fill{background:var(--watch)}
   .rail .ticks{margin-top:10px}
   .rail .ticks span{font-size:12px;font-weight:500}
@@ -5451,7 +5454,7 @@ function renderCiDrawer(){
       <p class="ci-meta">Coach ${esc(m.coach)} · ${where}${p.paused ? ' · Paused' : ''}</p>
       ${whyHere}
       ${m.personal ? `<p class="ci-remember"><b>Remember:</b> ${esc(m.personal)}</p>` : ''}
-      <div class="rail ci-rail"><div class="track"><div class="fill ${p.paused?'paused-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
+      <div class="rail ci-rail"><div class="track"><div class="fill ${p.paused?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
         <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div></div>
       <div class="ci-acts">${acts}<button type="button" class="btn ghost ci-full" onclick="openPerson('${m.id}')">Their whole journey</button></div>
       ${it ? `<div class="ci-for"><div class="ci-forhead">What this one is for</div><p>${tpWhatHtml(it)}</p>${seed}</div>` : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next: open their whole journey to record what they decide.'}</p></div>`}
@@ -6020,6 +6023,11 @@ function renderMembers(){
 
 /* One challenger's card. The Challengers screen lists these, and the popup opened from a name
    on Today's moves shows the same one, so there is a single place that says what a card is. */
+/* From week 5 they're due the chat about staying on. Their line turns purple until someone says
+   what they decided. Added time moves it, the same as it moves the week 5 check-in. */
+function chatDue(m){
+  return hasStarted(m) && !m.outcome && !m.pausedAt && !inFreeWeeks(m) && currentDay(m) >= effectiveDay(JOURNEY.find(j=>j.id==='wk5'), m);
+}
 function memberCardHtml(m){
     const cd = currentDay(m), tot = totalDays(m), s = status(m);
     const started = hasStarted(m);
@@ -6090,13 +6098,13 @@ function memberCardHtml(m){
     return `<div class="mcard ${s==='paused'?'paused':''} ${m.outcome==='left'?'inactive':''}">
       <div class="top">
         <div>
-          <div class="name">${esc(m.name)}${notesBtn(m)}${tag}${outcomeTag}${movedTag}${fuTag}</div>
+          <div class="name">${esc(m.name)}${notesBtn(m)}${tag}${chatDue(m)?'<span class="tag chat">Membership chat due</span>':''}${outcomeTag}${movedTag}${fuTag}</div>
           <div class="sub">Coach ${esc(m.coach)} · started ${fmt(m.day0)}${m.personal?' · '+esc(m.personal):''}</div>
         </div>
         <div class="day-no${s==='done'?' fin':''}"><div class="n">${s==='done'?'✓':cd}</div><div class="l">${s==='done'?'done':'of '+tot}</div></div>
       </div>
       <div class="rail">
-        <div class="track"><div class="fill ${s==='paused'?'paused-fill':''}" style="width:${started?railAt(cd,tot).toFixed(1):0}%"></div>${railStops(m,tot)}</div>
+        <div class="track"><div class="fill ${s==='paused'?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${started?railAt(cd,tot).toFixed(1):0}%"></div>${railStops(m,tot)}</div>
         <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div>
       </div>
       <div class="mcard-facts">
@@ -8319,7 +8327,8 @@ function tuWeeks(t){
   return out;
 }
 const thisWeekKey = () => weekKeyOfTs(Date.now());
-function tuAim(plan){ return /silver|pt 8\b/i.test(plan||'') ? 2 : 3; }
+/* Two a week is acceptable, whatever the plan (Ash, 22 Dec 2026). Nobody is flagged while they're doing it. */
+const TA_ENOUGH = 2, TA_LOW = 1.5;
 const avgOf = (arr) => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
 /* Everything the screens say about one member, worked out once. */
 function taInfo(t){
@@ -8332,13 +8341,13 @@ function taInfo(t){
   const daysSince = lastDay ? Math.floor((today0() - Date.parse(lastDay+'T00:00:00'))/86400000) : null;
   const sinceDays = t.since ? Math.floor((today0() - Date.parse(t.since+'T00:00:00'))/86400000) : null;
   const recent4 = done.slice(-4).map(n);
-  const aim = tuAim(t.plan);
+  const aim = TA_ENOUGH;
   const avgFirst = avgOf(firstDone.map(n));
   const avgRecent = avgOf(done.slice(-8).map(n));
   const avg = inFirst ? avgFirst : avgRecent;
   // three finished weeks each lower than the one before
   const r = done.slice(-4).map(n);
-  const dropping = r.length===4 && r[0]>r[1] && r[1]>r[2] && r[2]>r[3];
+  const dropping = r.length===4 && r[0]>r[1] && r[1]>r[2] && r[2]>r[3] && r[3]<TA_ENOUGH;
   let status = 'ok';
   const st = taState(t.id);
   if(st.left) status = 'left';
@@ -8348,19 +8357,19 @@ function taInfo(t){
   else if(done.length < 2) status = 'new';
   else if(daysSince===null ? (sinceDays!==null && sinceDays>=TA_QUIET_DAYS) : daysSince>=TA_QUIET_DAYS) status = 'quiet';
   else if(dropping) status = 'dropping';
-  else if(avg!==null && avg < aim*0.6) status = 'low';
+  else if(avg!==null && avg < TA_LOW) status = 'low';
   return { weeks, done, first, inFirst, weekNo: Math.min(weeks.length, TA_FIRST_WEEKS), lastDay, daysSince,
     recent4, aim, avg, avgFirst, avgRecent, status, thisWeek: n(now) };
 }
 const TA_STATUS = {
   ok:{cls:'ok',label:'On track'}, new:{cls:'new',label:'Just started'}, quiet:{cls:'quiet',label:'Gone quiet'},
-  dropping:{cls:'slip',label:'Dropping'}, low:{cls:'slip',label:'Below aim'}, unknown:{cls:'new',label:'Not on TeamUp'},
+  dropping:{cls:'slip',label:'Dropping'}, low:{cls:'slip',label:'Under 2 a week'}, unknown:{cls:'new',label:'Not on TeamUp'},
   paused:{cls:'paused',label:'Paused'}, left:{cls:'new',label:'Left'}, leaving:{cls:'new',label:'Leaving'}
 };
 
 function taAvgHtml(i){
   if(i.avg===null) return '<span class="ta-avg">–</span>';
-  const r = i.avg / i.aim, cls = r>=0.9?'good':(r>=0.6?'mid':'low');
+  const r = i.avg / i.aim, cls = r>=0.9?'good':(i.avg>=TA_LOW?'mid':'low');
   return `<span class="ta-avg ${cls}">${i.avg.toFixed(1)} <small>of ${i.aim}</small></span>`;
 }
 function taLastHtml(i){
@@ -8415,7 +8424,7 @@ function renderAttendance(){
       <td data-l="${isFirst||i.inFirst?'Week':'Member since'}">${second}</td><td data-l="${isFirst?'Average a week':'Average, last 8 weeks'}">${taAvgHtml(i)}</td><td data-l="Last 4 weeks">${wks}</td><td data-l="Last session">${taLastHtml(i)}</td><td class="ta-st">${taChip(i)}</td></tr>`;
   }).join('');
   host.innerHTML = `<div class="tbl-scroll"><table class="ta">${head}<tbody>${body}</tbody></table></div>
-    <p class="ta-foot">Counts sessions they <b>attended</b> (PT, BUILD, SWEAT, Capacity): not intros or reviews, and never no-shows or late cancels. “Of 3” is the plan's aim a week. <b>Gone quiet</b>: no session in ${TA_QUIET_DAYS} days. <b>Dropping</b>: three weeks each lower than the last. <b>Below aim</b>: averaging under 60% of their aim. Who to message is on <b>At risk</b>. Tap a name for their weeks.</p>`;
+    <p class="ta-foot">Counts sessions they <b>attended</b> (PT, BUILD, SWEAT, Capacity): not intros or reviews, and never no-shows or late cancels. <b>2 a week</b> is what we're looking for. <b>Gone quiet</b>: no session in ${TA_QUIET_DAYS} days. <b>Dropping</b>: three weeks each lower than the last, and now under 2. <b>Under 2 a week</b>: averaging less than 1.5. Who to message is on <b>At risk</b>. Tap a name for their weeks.</p>`;
 }
 /* The bars: one per week, the number on top, the aim as a dashed line. */
 function taChartHtml(t, keys, opts){
@@ -8545,7 +8554,8 @@ function taRisk(){
   out.rest.sort((a,b)=> b.drop-a.drop || ds(b)-ds(a));
   const quiet = r => r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS;
   out.open = out.rest.filter(r=>r.openGym && !quiet(r)).sort((a,b)=> b.openGym-a.openGym);
-  out.top = out.rest.filter(r=>r.drop>0 && !r.openGym && !(r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS)).slice(0, TA_RISK_TOP);
+  // still doing two a week is fine, even if it used to be more
+  out.top = out.rest.filter(r=>r.drop>0 && r.last4 < TA_ENOUGH*4 && !r.openGym && !(r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS)).slice(0, TA_RISK_TOP);
   const topIds = new Set(out.top.concat(out.open).map(r=>r.t.id));
   out.rest = out.rest.filter(r=>!topIds.has(r.t.id)).sort((a,b)=> ds(b)-ds(a));
   out.fresh.sort((a,b)=> ds(b)-ds(a));
@@ -8605,8 +8615,8 @@ function taRiskHtml(q){
   const top = f(risk.top), open = f(risk.open), rest = f(risk.rest), fresh = f(risk.fresh);
   const sample = top[0] || rest[0];
   return `<p class="sub" style="margin:0 0 12px">Members with <b>nothing booked in the next 7 days</b>, not counting anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p>
-    <div class="group-label">Check in with these ${top.length}<span class="gcount">fell furthest against their own previous 4 weeks</span></div>
-    ${top.length ? taRiskTable(top, {top:true}) : '<div class="ta-empty">Nobody whose visits have dropped. 👍</div>'}
+    <div class="group-label">Check in with these ${top.length}<span class="gcount">under 2 a week, and down the most on the 4 weeks before</span></div>
+    ${top.length ? taRiskTable(top, {top:true}) : '<div class="ta-empty">Nobody whose visits have dropped below 2 a week. 👍</div>'}
     ${sample?`<div class="ta-confirm" style="margin-top:12px"><h5>The check-in message (tweak it for them before you send)</h5><p class="sub" style="margin:0;max-width:none">${esc(taCheckinMsg(sample.t)).replace(esc(String(sample.t.name).split(' ')[0]), '<b>[first name]</b>')}</p></div>`:''}
     ${open.length?`<div class="group-label" style="margin-top:22px">Using open gym<span class="gcount">${open.length} · less of a worry, just see how they're getting on</span></div>${taRiskTable(open, {top:true, open:true})}`:''}
     <div class="group-label" style="margin-top:22px">Also no bookings<span class="gcount">${rest.length}</span></div>

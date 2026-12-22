@@ -25,7 +25,7 @@ assert.ok(!table.includes("Long Timer"), "…and not someone two years in");
 assert.ok(/Week \d+ of 13/.test(table));
 assert.ok(table.indexOf("Mark Lee") < table.indexOf("Sarah Doyle"), "whoever needs a nudge sorts first");
 assert.ok(/Gone quiet/.test(table), "16 days without a session reads as gone quiet");
-assert.ok(/of 2/.test(table) && /of 3/.test(table), "Silver aims at 2, Gold at 3");
+assert.ok(/of 2/.test(table) && !/of 3/.test(table), "two a week is enough on any plan");
 c.setTaView("all");
 assert.ok(app.html("taTable").includes("Long Timer") && app.html("taTable").includes("Not on TeamUp"));
 c.setTaView("risk");
@@ -144,6 +144,14 @@ assert.ok(app.html("retMemberList").includes("Stays") && !app.html("retMemberLis
     assert.ok(/open gym/.test(c.taCheckinMsg(k.open[0].t)) && !/open gym/.test(c.taCheckinMsg(k.top[0].t)));
     c.__t.taNotes = { a: [{ ...keep.a[0], text: "Checked in: using open gym" }] }; assert.equal(c.riskJobLeft(), 1); assert.deepEqual(c.taRisk().open, [], "left alone for a week once checked in with");
     delete c.__t.tuAtt.openGym; c.__t.taNotes = keep; }
+  // two a week is fine: not at risk, not dropping, not "under", however many it used to be
+  { const w = c.__t.tuAtt.weeks, was = { ...w["1"] }; const set2 = (v) => { const ks = Object.keys(was).sort(); ks.forEach((k, i) => { w["1"][k] = v[Math.max(0, v.length - ks.length + i)]; }); };
+    const keep = c.__t.taNotes; c.__t.taNotes = {}; const me1 = c.__t.tuAtt.members[0], lastWas = c.__t.tuAtt.last["1"]; c.__t.tuAtt.last["1"] = y(3);
+    set2([5, 5, 5, 5, 2, 2, 2, 2]); assert.deepEqual(c.taRisk().top.map((x) => x.t.name).includes("Big Drop"), false, "5 a week down to 2 is still fine"); assert.equal(c.taInfo(me1).status, "ok");
+    set2([5, 5, 5, 5, 5, 4, 3, 2]); assert.equal(c.taInfo(me1).status, "ok", "sliding, but still at 2");
+    set2([5, 5, 5, 5, 4, 3, 2, 1]); assert.equal(c.taInfo(me1).status, "dropping");
+    set2([1, 1, 1, 1, 1, 1, 1, 1]); assert.equal(c.taInfo(me1).status, "low");
+    w["1"] = was; c.__t.tuAtt.last["1"] = lastWas; c.__t.taNotes = keep; }
   // the job on the home page: counts down, and is done at ten for the week
   assert.equal(c.riskJobLeft(), 1);
   assert.deepEqual([21, 22, 23, 27, 28].map((d) => c.riskJobLate(new Date(2026, 11, d, 12))), [false, false, true, true, false], "Monday and Tuesday to do it, red from Wednesday");

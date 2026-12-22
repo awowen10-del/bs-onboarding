@@ -184,3 +184,17 @@ body.touring #syncBanner{display:none!important}
 }
 @media (hover:hover){.tr-b:hover{filter:brightness(1.08)}.tr-ico:hover{background:rgba(128,128,128,.16)}}
 @media (prefers-reduced-motion:reduce){.tr-ring,.tr-b{transition:none}.tr-n.new .tr-dot{animation:none}}
+
+/* on a phone the tracker's pop-ups come up from the bottom, which is where the tutorial sits, so here they hang from the top */
+@media (max-width:639px){
+  body.touring .modal-bg:not(#findBg){align-items:flex-start;padding:8px}
+  body.touring .modal-bg:not(#findBg) > .modal{border-radius:18px;animation:none;max-height:calc(100dvh - 16px)}
+}
+/* a six-stop flow on the shortest phones */
+@media (max-width:760px) and (max-height:625px) and (min-height:481px){
+  .tr-flowing .tr-mid h2{font-size:25px}
+  .tr-flowing .tr-flow{margin-top:10px;--d:32px}
+  .tr-flowing .tr-n{padding-bottom:7px}
+  .tr-flowing .tr-n b{margin-top:2px;font-size:14.5px;line-height:1.2}
+  .tr-flowing .tr-n p{font-size:14px;line-height:1.24}
+}

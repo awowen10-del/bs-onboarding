@@ -103,7 +103,7 @@ const lit = (isoDob) => boot({ members: [live("a", "A", 8, { dob: isoDob })] })
   const playbook = tab(ob, "playbook");
   assert.ok(/class="[^"]*\btab-core\b/.test(playbook), "The Playbook is marked as the core tab");
   assert.ok(/<span class="tab-star"[\s\S]*?<svg/.test(playbook), "…and carries the star");
-  assert.ok(playbook.includes("The Playbook"), "…without the marker replacing the name");
+  assert.ok(playbook.replace(/<[^>]+>/g, "").includes("The Playbook"), "…without the marker replacing the name");
   assert.ok(/aria-hidden="true"/.test(playbook), "…and the star is decoration to a screen reader");
 
   for (const v of ["today", "members", "birthdays"]) {

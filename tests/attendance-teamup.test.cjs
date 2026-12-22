@@ -139,6 +139,7 @@ assert.ok(app.html("retMemberList").includes("Stays") && !app.html("retMemberLis
   assert.deepEqual(c.taRisk().top.map((x) => x.t.name), ["Small Drop"]);
   // the job on the home page: counts down, and is done at ten for the week
   assert.equal(c.riskJobLeft(), 1);
+  assert.deepEqual([21, 22, 23, 27, 28].map((d) => c.riskJobLate(new Date(2026, 11, d, 12))), [false, false, true, true, false], "Monday and Tuesday to do it, red from Wednesday");
   { const keep = c.__t.taNotes, ten = {}; for (let i = 0; i < 10; i++) { const id = "x" + i; c.__t.tuAtt.members.push({ id, name: "Done " + i, tid: "9" + i, since: y(300), plan: "Membership - Gold" }); ten[id] = keep.a; }
     c.__t.taNotes = ten; assert.equal(c.riskJobLeft(), 0, "ten checked in with this week: done");
     for (const k in ten) ten[k] = [{ ...keep.a[0], at: new Date(Date.now() - 8 * D).toISOString() }]; assert.equal(c.riskJobLeft(), 2, "last week's don't count towards this week");

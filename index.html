@@ -1381,12 +1381,6 @@
   .sh-list button:hover,.sh-list button:focus-visible{background:var(--navy-2);outline:none}
   .sh-list .sh-tag{margin-left:auto;font-weight:500;text-align:right}
   .sh-none{padding:12px 14px;font-size:14.5px;color:var(--ink-dim)}
-  .sh-gone{list-style:none;margin:8px 0 0;padding:0}
-  .sh-gone li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-  .sh-gone li:first-child{border-top:0}
-  .sh-gone li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-  .sh-gone small{display:block;font-size:13px;color:var(--ink-dim)}
-  .sh-gone .sh-tag{white-space:nowrap}
   .sh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .sh-foot{position:sticky;bottom:0;background:var(--navy);padding:12px 0 calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .sh-foot .btn{font-size:16px;padding:13px 22px;min-height:48px}
@@ -9160,11 +9154,13 @@ function riskJobLeft(){
   const did = tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && Date.parse(x.at)>=+mon)).length;
   return Math.max(0, Math.min(risk.top.length, TA_RISK_TOP-did));
 }
+/* It's a Monday job, done by the end of Tuesday. */
+function riskJobLate(d=new Date()){ return d.getDay()!==1 && d.getDay()!==2; }
 function riskJobHtml(){
   // who's been checked in with is read fresh now and then, so another coach's ticks count here too
   if(me && Date.now()-riskReadAt > 5*60000){ riskReadAt = Date.now(); taLoadExtras(true).then(()=>{ if(taExtrasLoaded) renderAll(); }); }
-  const n = me && taExtrasLoaded ? riskJobLeft() : 0;
-  return n ? `<button type="button" class="sh-job" onclick="shGo('risk')"><span><b>Check in with ${n} at risk member${n===1?'':'s'}</b><small>Nothing booked in the next 7 days, and coming less than they were</small></span><span class="go">Open <span aria-hidden="true">→</span></span></button>` : '';
+  const n = me && taExtrasLoaded ? riskJobLeft() : 0, late = riskJobLate();
+  return n ? `<button type="button" class="sh-job${late?' late':''}" onclick="shGo('risk')"><span><b>${late?'Overdue: check':'Check'} in with ${n} at risk member${n===1?'':'s'}</b><small>${late?'This was due by the end of Tuesday':'Every Monday, done by the end of Tuesday'}</small></span><span class="go">Open <span aria-hidden="true">→</span></span></button>` : '';
 }
 function renderShiftHome(){
   const el = document.getElementById('homeShift'); if(!el) return;
@@ -9268,7 +9264,9 @@ function shGo(where){
 function shQuestionHtml(it){
   const a = sf.a[it.id]||{}, bad = sf.bad===it.id ? ' bad' : '';
   const go = it.go ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="shGo('${it.go}')">${esc(it.goText)}</button>` : '';
-  const hint = it.hint ? `<div class="sh-hint">${esc(it.hint)}</div>` : '';
+  const waiting = it.id==='ticked' ? sf.people.filter(p=>p.here==='booked').map(p=>p.name) : [];
+  const say = waiting.length ? 'Not ticked off in GoTeamUp yet: '+shNames(waiting) : it.hint;
+  const hint = say ? `<div class="sh-hint">${esc(say)}</div>` : '';
   if(it.type==='check') return `<div class="sh-q${bad}" id="shQ-${it.id}"><label class="sh-tick"><input type="checkbox" ${a.v===true?'checked':''} onchange="shAns('${it.id}').v=this.checked;shDraftSave()"><span><span class="sh-lbl">${esc(it.label)}</span>${hint}</span></label>${go}</div>`;
   let more = '';
   if(it.type!=='people'){
@@ -9315,18 +9313,6 @@ async function shSend(){
     showToast(r.shift.slack ? 'Checklist done and posted in Slack. Have a good one.' : "Checklist saved. Slack isn't answering, so it'll post by itself within the hour.", null);
   }catch(e){ cur.saving=false; cur.msg='Not sent: '+e.message; if(sf===cur) renderShifts(); }
 }
-/* Who was booked and didn't turn up, before any of the questions. 6 week trialists first. */
-function shMissedHtml(){
-  if(!sf.live) return '';
-  const order = { six:0, new90:1, member:2, other:3 }, by = (a,b)=> order[a.group]-order[b.group] || a.name.localeCompare(b.name);
-  const gone = sf.people.filter(p=>shMiss(p.here)).sort(by), waiting = sf.people.filter(p=>p.here==='booked').sort(by);
-  const q = p => (sf.items.find(i=>i.type==='people' && i.group===p.group)||{}).id || 'member';
-  const row = p => { const has = sf.notes.some(n=>n.pid===p.pid);
-    return `<li><span><b>${esc(p.name)}</b><small>${esc(sf.groups[p.group]||'')}</small></span><span class="sh-tag miss">${p.here==='no show'?'No show':'Cancelled late'}</span>${has?'<span class="sh-tag">Added below</span>':`<button type="button" class="btn sm ghost" aria-label="Add a note about ${esc(p.name)}" onclick="shPick('${esc(p.pid)}','${q(p)}')">Add a note</button>`}</li>`; };
-  return `<div class="sh-q" id="shGone"><div class="sh-lbl">Didn't come${gone.length?` (${gone.length})`:''}</div>
-    ${gone.length?`<ul class="sh-gone">${gone.map(row).join('')}</ul>`:'<div class="sh-hint">Nobody marked as a no show or late cancel.</div>'}
-    ${waiting.length?`<div class="sh-hint" style="margin-top:10px"><b>Not ticked off in GoTeamUp yet:</b> ${esc(shNames(waiting.map(p=>p.name)))}</div>`:''}</div>`;
-}
 function shiftFormHtml(){
   const back = '<button type="button" class="sh-back" onclick="shiftNotes()">← All shift notes</button>';
   if(sf.state==='loading') return back+'<p class="sh-when">Getting who was in from GoTeamUp…</p>';
@@ -9345,7 +9331,7 @@ function shiftFormHtml(){
   const s = sf.shift, inn = sf.people.filter(p=>p.here==='came'||p.here==='booked').length;
   return `${back}<div class="sec-head"><h2>Post-session checklist</h2></div>
     <p class="sh-when"><b>${esc(shTitle(s))}</b>, ${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))} · ${sf.live?inn+(inn===1?' person':' people')+' in':"GoTeamUp isn't answering, so search for names"}<br>${s.practice?'<b>Practice.</b> The names are real, but nothing gets sent or saved.':`This goes in as <b>${esc(me?me.name:'')}</b>.`}</p>
-    ${shMissedHtml()}${sf.items.filter(i=>!i.inside).map(shQuestionHtml).join('')}
+    ${sf.items.filter(i=>!i.inside).map(shQuestionHtml).join('')}
     <div class="sh-foot"><button type="button" class="btn primary" onclick="shSend()"${sf.saving?' disabled':''}>${sf.saving?'Sending…':s.practice?'Finish practice':'Send and post to Slack'}</button><span class="sh-msg" role="status">${esc(sf.msg||'')}</span></div>`;
 }
 

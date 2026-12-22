@@ -23,7 +23,7 @@ const ITEMS = [
   { id: 'ticked', type: 'check', label: 'Everyone ticked off their session' },
   { id: 'wow', type: 'people', label: 'Any WOW moments to capitalise on?', hint: 'New job, promotion, birthday, milestone', ask: "What's the moment, and how do we act on it?", prefix: 'WOW moment: ' },
   { id: 'six', type: 'people', group: 'six', label: 'Any 6 week trialist updates?', missed: true, ask: "How's it going?" },
-  { id: 'new90', type: 'people', group: 'new90', label: 'Any updates on people in their first 90 days?', ask: "What's the update?" },
+  { id: 'new90', type: 'people', group: 'new90', label: 'Any updates on people in their first 90 days?', missed: true, ask: "What's the update?" },
   { id: 'member', type: 'people', group: 'member', label: 'Any member updates?', ask: "What's the update?" },
   { id: 'other', type: 'text', label: 'Anything else from the session?', hint: 'How it went, or something for Ash or another coach', ask: 'What do we need to know?' },
   { id: 'trainerize', type: 'yesno', label: 'Is Trainerize up to date?', askOn: 'no', ask: "What's outstanding?" },

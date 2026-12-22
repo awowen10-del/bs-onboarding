@@ -93,6 +93,7 @@
     { h:'Tick each thing as you do it', p:'GoTeamUp, Trainerize, InBody, and her welcome pack. Someone else can carry on where you stopped.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .checklist, #act-c1-intro .detail' },
     { h:'Then press Done', p:'Press it once she’s been to her intro. It starts her emails and puts her guides on Trainerize, so don’t press it early.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .mark-btns' },
     { h:'Waiting for their first session', p:'Will’s intro is done and he’s booked in. When he’s been, press the button. That’s day 0, and his 6 weeks begin.', go:today, at:text('#todayList .action','Will Waiting') },
+    { k:'say', h:'Training free until January?', p:'Home and their card ask when their 6 weeks start. Pick 4 Jan if they’re free until then. Their challenge emails wait until you answer.' },
     { k:'flow', h:'From then on, the emails send themselves', n:[['tracker','Counts the days for every person.'],['ghl','Sends the right email on the right day.'],['client','Gets help every week, without you typing a thing.']] },
     { k:'quiz', h:'Nina hasn’t been to her intro yet. Should you press Done?', a:'No. Done starts her emails. Wait until she’s been.' },
   ]},

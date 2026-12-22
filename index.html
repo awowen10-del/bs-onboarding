@@ -1579,7 +1579,7 @@
   .ci-card.missed .ci-donemark{background:var(--line);color:var(--ink-dim)}
   .ci-pill.done{color:var(--green);background:rgba(var(--green-rgb),.1)}
   .ci-card.stale .ci-due{color:var(--amber);font-weight:650}
-  .ci-how b{color:var(--ink-dim);font-weight:700}
+  .ci-how b{color:var(--ink-dim);font-weight:700} .ci-how .ci-talk{color:var(--chat)}
   .ci-card.paused{box-shadow:0 0 0 1px rgba(var(--lift-rgb),.07);background:var(--card-2)}
   .ci-card.paused .ci-name{color:var(--ink-dim);font-weight:500}
   .ci-tick{position:absolute;right:7px;top:50%;margin-top:-13px;appearance:none;width:26px;height:26px;border-radius:50%;
@@ -1606,6 +1606,12 @@
   .ci-col.soon .ci-colhead{background:var(--ink)} .ci-col.soon .ci-coltitle{color:var(--on-accent)}
   .ci-col.ok .ci-colhead{background:var(--green)} .ci-col.ok .ci-coltitle,.ci-col.ci-done.ok .ci-coltitle{color:var(--on-green)}
   .ci-card.done .ci-donemark{background:rgba(var(--green-rgb),.13);color:var(--green)}
+  /* Week 5 onwards is membership chat time, in the same purple as the bar on their card. The purple
+     wins over the week's own colour, so an orange count is what says a check-in still needs doing. */
+  .ci-col.talk .ci-colhead{background:var(--chat)}
+  .ci-col.talk .ci-coltitle,.ci-col.ci-done.talk .ci-coltitle{color:#fff}
+  .ci-col.talk.now .ci-n{background:var(--spark);color:var(--side)}
+  .ci-chat{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:700;line-height:1.25;color:#fff;background:var(--chat);border-radius:7px;padding:3px 8px}
   @media (min-width:640px){
     .ci-board{gap:6px;align-items:start}
     .ci-colhead{--tip:15px;flex-wrap:nowrap;justify-content:space-between;gap:6px;height:46px;margin:0 calc(3px - var(--tip)) 12px 0;
@@ -5250,13 +5256,14 @@ function renderCheckins(){
   // (one ticked a moment ago keeps its place, so the next card doesn't slide under the finger)
   const rank = p => p.paused ? 3 : ((p.done && !p.held) || !p.item) ? 2 : p.lateBy>0 ? 0 : 1;
   el.innerHTML = `<div class="ci-head"><h2>Check-ins</h2><p class="ci-sum">${summary}</p>
-      <p class="ci-how">Tick it when it’s done. Everyone moves along on Monday. Late ones go red and stay put.</p></div>`
+      <p class="ci-how">Tick it when it’s done. Everyone moves along on Monday. Late ones go red and stay put. <b class="ci-talk">Purple means it’s time to talk membership.</b></p></div>`
     + `<div class="ci-board" style="grid-template-columns:${cols.map(c=>people.some(p=>p.col===c.key) ? 'minmax(136px,1.35fr)' : 'minmax(112px,1fr)').join(' ')}">`
     + cols.map(c=>{
         const mine = people.filter(p=>p.col===c.key).sort((a,b)=> rank(a)-rank(b) || (b.held||!b.done?b.lateBy:0)-(a.held||!a.done?a.lateBy:0) || (a.due||0)-(b.due||0) || a.m.name.localeCompare(b.m.name));
         const is = mine.map(ciState), state = is.some(x=>x==='late'||x==='today'||x==='stale') ? 'now' : is.includes('soon') ? 'soon' : is.some(x=>x!=='paused') ? 'ok' : 'none';
-        const say = {now:'someone needs you now', soon:'due later this week', ok:'all ticked', none:mine.length?'paused':'nobody'}[state];
-        return `<section class="ci-col ${mine.length&&state==='none'?'rest':state}${c.key==='done'?' ci-done':''}" data-col="${c.key}">
+        const talk = ['w5','w6','done'].includes(c.key) && mine.some(p=>!p.paused);
+        const say = (talk?'time to talk about membership, ':'')+{now:'someone needs you now', soon:'due later this week', ok:'all ticked', none:mine.length?'paused':'nobody'}[state];
+        return `<section class="ci-col ${mine.length&&state==='none'?'rest':state}${c.key==='done'?' ci-done':''}${talk?' talk':''}" data-col="${c.key}">
           <header class="ci-colhead" title="${c.tip}: ${say}"><span class="ci-coltitle">${c.title}</span><span class="ci-n">${mine.length}</span></header>`
           + (mine.length ? mine.map(ciCardHtml).join('') : `<div class="ci-empty">Nobody</div>`)
           + `</section>`;
@@ -5285,6 +5292,7 @@ function ciCardHtml(p){
       onkeydown="if(event.target===this && (event.key==='Enter'||event.key===' ')){event.preventDefault();ciOpen('${m.id}')}">
       <span class="ci-name">${esc(ciName(m.name))}</span>
       <span class="ci-due">${esc(ciCardWord(p))}</span>
+      ${chatDue(m) ? '<span class="ci-chat">Membership chat</span>' : ''}
       ${tick}
     </div>`;
 }

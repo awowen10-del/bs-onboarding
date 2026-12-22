@@ -72,6 +72,8 @@ async function notesFor(contactId) {
   return list.sort((a, b) => (b.pinned - a.pinned) || String(b.at).localeCompare(String(a.at)));
 }
 
+const addNote = (contactId, body) => ghl(`/contacts/${contactId}/notes`, 'POST', { body });
+
 /* ---------- whose notes ---------- */
 const contactOut = (c) => ({ id: c.id, name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.contactName || c.email || 'No name', email: c.email || '' });
 async function search(q) {
@@ -141,7 +143,7 @@ async function act(b, coach) {
     // resolved again here, so a note can only land on the client whose notes are open
     const r = await resolve(p, await readRow(LINKS));
     if (!r.contact || r.contact.id !== b.contactId) throw fail(409, 'This client is matched to someone else in GHL now. Close the notes and open them again.');
-    await ghl(`/contacts/${r.contact.id}/notes`, 'POST', { body: signed(text, TYPES.includes(b.type) ? b.type : 'General', coach.name) });
+    await addNote(r.contact.id, signed(text, TYPES.includes(b.type) ? b.type : 'General', coach.name));
     try { const notes = await notesFor(r.contact.id); await count(p.id, notes.length); return { ...r, notes }; }
     catch (e) { return { ...r, saved: true, notes: null }; }           // it IS saved: never invite a second go
   }
@@ -162,4 +164,4 @@ exports.handler = async (event) => {
     return out(502, { error: "Couldn't reach GHL just now. Try again in a minute." });
   }
 };
-Object.assign(exports, { signed, tidy, plain, resolve, notesFor, coachNotesFor, readRow, patchRow, norm, LINKS, COUNTS });
+Object.assign(exports, { signed, addNote, tidy, plain, resolve, notesFor, coachNotesFor, readRow, patchRow, norm, LINKS, COUNTS });

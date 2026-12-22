@@ -18,6 +18,7 @@ async function online(reply, opts = {}) {
   const calls = [];
   const app = boot({ cloud: { rows: { roster: [LIVE, NOTSTARTED], seeded: true, ...(opts.rows || {}) }, auth: { session: { access_token: "tok", user: { email: "dan@x" } } } },
     fetch: async (url, o) => {
+      if (/\/shift$/.test(String(url))) return { ok: true, status: 200, json: async () => ({ mine: [], missed: [] }) };      // the home screen asking about shifts
       const body = JSON.parse(o.body); calls.push({ url, body, auth: o.headers.Authorization });
       const r = await reply(body, calls.length);
       return { ok: !r.error, json: async () => r };

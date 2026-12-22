@@ -1332,6 +1332,72 @@
   .still-err{min-height:22px;font-weight:600}
   .gate-shared{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;color:var(--side-ink);cursor:pointer;min-height:44px}
   .gate-box .gate-shared input{flex:0 0 auto;width:20px;height:20px;padding:0;accent-color:var(--spark)}
+  /* ---------- Post-session checklist and Shift notes ---------- */
+  #homeShift:not(:empty){margin:22px 0 26px}
+  .sh-job{display:flex;align-items:center;gap:16px;width:100%;text-align:left;appearance:none;font:inherit;cursor:pointer;color:var(--on-accent);
+    background:var(--ink);border:0;border-radius:16px;padding:18px 20px;margin-bottom:12px}
+  .sh-job:hover{background:var(--ink-dim)}
+  .sh-job.late{background:var(--red)}
+  .sh-job:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+  .sh-job b{display:block;font-size:18px;font-weight:700}
+  .sh-job small{display:block;font-size:14.5px;margin-top:2px}
+  .sh-job .go{margin-left:auto;flex:0 0 auto;font-weight:700;font-size:14.5px}
+  .sh-homelink{appearance:none;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;padding:12px 0;min-height:44px;cursor:pointer}
+  .sh-wrap{max-width:760px}
+  .sh-back{appearance:none;background:none;border:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink-dim);padding:10px 0;min-height:44px;cursor:pointer}
+  .sh-when{font-size:15px;color:var(--ink-dim);margin:0 0 18px}
+  .sh-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+  .sh-q.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+  .sh-top{display:flex;align-items:center;gap:14px}
+  .sh-top>div:first-child{min-width:0;margin-right:auto}
+  .sh-lbl{font-size:16px;font-weight:650;line-height:1.35}
+  .sh-hint{font-size:14px;color:var(--ink-dim);margin-top:2px}
+  .sh-yn{display:flex;gap:6px;flex:0 0 auto}
+  .sh-yn button,.sh-chip{appearance:none;font:inherit;font-size:14.5px;font-weight:650;min-height:44px;min-width:56px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .sh-yn button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
+  .sh-tick{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:44px}
+  .sh-tick input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--green)}
+  .sh-more{margin-top:14px}
+  .sh-more>label,.sh-ask{display:block;font-size:14px;font-weight:650;margin-bottom:6px}
+  .sh-q textarea,.sh-find input{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .sh-q textarea{min-height:76px;resize:vertical;display:block}
+  .sh-q textarea:focus-visible,.sh-find input:focus-visible,.sh-yn button:focus-visible,.sh-chip:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+  .sh-note{border-top:1px solid var(--line);padding:14px 0}
+  .sh-notehead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sh-notehead b{font-size:16px;overflow-wrap:anywhere}
+  .sh-tag{font-size:13px;color:var(--ink-dim)}
+  .sh-tag.miss{color:var(--red);font-weight:650}
+  .sh-x{appearance:none;background:none;border:0;font:inherit;font-size:14px;color:var(--ink-dim);text-decoration:underline;margin-left:auto;min-height:44px;padding:0 4px;cursor:pointer}
+  .sh-follow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:14.5px;margin-top:8px}
+  .sh-follow label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+  .sh-follow input{width:20px;height:20px;accent-color:var(--ink)}
+  .sh-follow select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  .sh-find{position:relative;margin-top:12px}
+  .sh-list{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:auto;max-height:290px;background:var(--card)}
+  .sh-list button{appearance:none;display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:46px;cursor:pointer}
+  .sh-list button:last-child{border-bottom:0}
+  .sh-list button:hover,.sh-list button:focus-visible{background:var(--navy-2);outline:none}
+  .sh-list .sh-tag{margin-left:auto;font-weight:500;text-align:right}
+  .sh-none{padding:12px 14px;font-size:14.5px;color:var(--ink-dim)}
+  .sh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .sh-foot{position:sticky;bottom:0;background:var(--navy);padding:12px 0 calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .sh-foot .btn{font-size:16px;padding:13px 22px;min-height:48px}
+  .sh-msg{font-size:14.5px;font-weight:600;color:var(--red);flex:1 1 200px}
+  .sh-msg.ok{color:var(--green)}
+  .sh-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+  .sh-card summary{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:15px 18px;cursor:pointer;font-size:15.5px;list-style:none}
+  .sh-card summary::-webkit-details-marker{display:none}
+  .sh-card summary b{font-weight:700}
+  .sh-card summary .sh-tag:last-child{margin-left:auto}
+  .sh-in{padding:0 18px 16px}
+  .sh-in h4{font-size:14px;font-weight:650;color:var(--ink-dim);margin:14px 0 4px}
+  .sh-in p{font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;margin:0 0 6px}
+  .sh-f{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:8px;font-size:15px;line-height:1.5;cursor:pointer}
+  .sh-f input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--green)}
+  .sh-f span{min-width:0;overflow-wrap:anywhere}
+  .sh-f small{display:block;font-size:13.5px;color:var(--ink-dim)}
+  .sh-f.done{opacity:.65}
+  @media (max-width:520px){ .sh-job{flex-wrap:wrap;gap:8px} .sh-job .go{margin-left:0} .sh-list button{flex-direction:column;gap:2px} .sh-list .sh-tag{margin-left:0;text-align:left} .sh-q{padding:14px} .sh-top{flex-wrap:wrap} .sh-yn{width:100%} .sh-yn button{flex:1} }
   .nt-match{font-size:13px;color:var(--ink-dim);margin:10px 0 14px}
   .nt-match button{appearance:none;background:none;border:0;padding:4px;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
   .nt-lbl,.nt-pick label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
@@ -1700,6 +1766,7 @@
     header.mast .homebtn.hide{background:var(--side-2);color:var(--side-ink);font-weight:650;cursor:default}
     header.mast #nav-onboarding,header.mast #nav-onboarding.hide{order:3;display:block !important;margin-top:26px}
     header.mast #nav-retention,header.mast #nav-retention.hide{order:4;display:block !important;margin-top:26px}
+    header.mast #nav-shifts,header.mast #nav-shifts.hide{order:5;display:block !important;margin-top:26px}
     .nav-label{display:flex;align-items:baseline;gap:8px;padding:0 12px 9px;font-size:12px;
       font-weight:600;color:var(--side-dim)}
     .nav-label b{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.05em;
@@ -2549,6 +2616,12 @@
       <button role="tab" aria-selected="false" data-tracker="retention" data-view="ret-birthdays">Birthdays<span class="tab-dot" id="retBdayDot" role="img" aria-label="A birthday is coming up"></span></button>
     </nav>
   </div>
+  <div class="wrap hide" id="nav-shifts">
+    <div class="nav-label" aria-hidden="true"><b>Team</b>after every shift</div>
+    <nav class="tabs" id="tabs-shifts" data-tracker="shifts" role="tablist">
+      <button role="tab" aria-selected="true" class="tab-lead" data-tracker="shifts" data-view="shifts">Shift notes <span class="count hide" id="shiftCount">0</span></button>
+    </nav>
+  </div>
 </header>
 
 <main class="wrap">
@@ -2559,6 +2632,7 @@
        than guess from last time. -->
   <section class="home" id="homeScreen">
     <div class="home-date" id="homeDate"></div>
+    <div id="homeShift"></div>
     <div class="home-lead">Which tracker?</div>
     <div class="home-grid">
       <!-- The whole card is the button. The icons are inline line-art in the same family as
@@ -2594,6 +2668,7 @@
       </button>
     </div>
     <div id="homeUrgent"></div>
+    <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
   </section>
 
   <!-- ===== TODAY ===== -->
@@ -2602,6 +2677,7 @@
   <!-- No heading and no blurb: the tab you just tapped already says "Today's moves", and the
        toggle underneath repeats it. The screen goes straight to the work. main's padding-top
        supplies the gap the removed block used to sit in. -->
+  <section class="view" id="view-shifts" data-tracker="shifts"><div class="sh-wrap" id="shiftBody"></div></section>
   <section class="view" id="view-today" data-tracker="onboarding">
     <div class="viewtoggle" id="todayViewToggle">
       <button class="vt active" data-tview="moves" onclick="setTodayView('moves')">Today's moves</button>
@@ -4235,7 +4311,7 @@ async function bootData(){
     writeRetentionCache();
     writePlaybookCache();
     showSync('ok','Connected ✓', true);
-    renderAll();
+    renderAll(); shiftHomeLoad(true);
     // live updates: if Dan changes something, Ash sees it (and vice versa).
     sb.channel('roster-changes')
       .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+ROW_KEY }, payload=>heard(SYNC.roster, payload.new))
@@ -4318,6 +4394,7 @@ async function refreshFromCloud(){
       const r = await sb.from('bodysculpt').select('key,value,updated_at').in('key', newer);
       if(!r.error){ applyRows(r.data); renderAll(); }
     }
+    if(tracker===null) shiftHomeLoad();
     await Promise.all(lists.filter(S=>unsaved(S) || (at[S.key] && when(at[S.key])!==when(S.seen))).map(syncRow));
   }catch(e){ /* still no connection: the next look will do it */ }
   finally{ catchingUp = false; }
@@ -9040,6 +9117,223 @@ if(typeof window!=='undefined' && typeof window.addEventListener==='function') w
   rows.forEach((r,i)=> r.classList.toggle('on', i===at));
 }, {passive:true});
 
+/* ======================= POST-SESSION CHECKLIST =======================
+   GoTeamUp says who was on shift, so the job is on their home screen by itself. The questions,
+   the names and every save come from netlify/functions/shift.js; nothing about a checklist is
+   kept in the shared table this page can read. A half-done one is kept on this device only. */
+const SHIFT_FN = '/.netlify/functions/shift', SH_DRAFT = 'bsj_shift_';
+let shHome = { mine:[], missed:[] }, shHomeAt = 0;
+let sh = { mode:'list', state:'idle', msg:'' };     // the Shift notes screen
+let sf = null;                                       // the checklist being filled in
+async function shiftCall(body){
+  const token = await sessionToken();
+  const r = await fetch(SHIFT_FN, { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+token }, body:JSON.stringify(body) });
+  let out={}; try{ out = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(out.error || "Couldn't reach the checklist just now. Try again in a minute.");
+  return out;
+}
+const shDay = (s, o) => new Date(s.day+'T12:00:00').toLocaleDateString('en-GB', o||{weekday:'long',day:'numeric',month:'short'});
+const shPart = s => s.part==='early' ? 'early' : 'late';
+const shTitle = s => shDay(s,{weekday:'long'})+' '+shPart(s);
+const shNames = l => l.length>1 ? l.slice(0,-1).join(', ')+' and '+l[l.length-1] : (l[0]||'Nobody named on GoTeamUp');
+async function shiftHomeLoad(force){
+  if(!sb || !me || (!force && Date.now()-shHomeAt < 5*60000)) return;
+  shHomeAt = Date.now();
+  try{ shHome = await shiftCall({ action:'home' }); renderShiftHome(); }catch(e){ shHomeAt = 0; }
+}
+function renderShiftHome(){
+  const el = document.getElementById('homeShift'); if(!el) return;
+  const row = (s, mine) => `<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span>
+      <b>${mine?(s.late?'Overdue: complete':'Complete')+' your post-session checklist':'Checklist missed: '+esc(shTitle(s))}</b>
+      <small>${mine ? esc(shTitle(s))+', '+shDay(s,{day:'numeric',month:'short'})+(s.coaches.length>1?' · one between '+esc(shNames(s.coaches)):'') : shDay(s,{day:'numeric',month:'short'})+' · '+esc(shNames(s.coaches))}</small></span>
+      <span class="go">${mine?'Start':'Open'} <span aria-hidden="true">→</span></span></button>`;
+  el.innerHTML = shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('');
+  const n = document.getElementById('shiftCount');
+  if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); }
+}
+function shiftNotes(){ sf=null; sh.mode='list'; showTracker('shifts'); shiftListLoad(); }
+async function shiftListLoad(){
+  sh.state='loading'; renderShifts();
+  try{ const r = await shiftCall({ action:'list' }); sh.shifts=r.shifts; sh.items=r.items; sh.state='ready'; sh.msg=''; }
+  catch(e){ sh.state='error'; sh.msg=e.message; }
+  renderShifts();
+}
+
+/* ---- filling one in ---- */
+function shDraftSave(){
+  if(!sf || sf.state!=='ready' || !me) return;
+  try{ localStorage.setItem(SH_DRAFT+sf.shift.id, JSON.stringify({ by:me.name, token:sf.token, a:sf.a, notes:sf.notes })); }catch(e){}
+}
+function shDraftRead(id){
+  try{ const d = JSON.parse(localStorage.getItem(SH_DRAFT+id)||'null'); return d && me && d.by===me.name ? d : null; }catch(e){ return null; }
+}
+function shDraftDrop(id){ try{ localStorage.removeItem(SH_DRAFT+id); }catch(e){} }
+async function shiftOpen(id){
+  const cur = sf = { state:'loading', shift:{ id } };
+  sh.mode='form'; showTracker('shifts'); renderShifts(); window.scrollTo && window.scrollTo(0,0);
+  try{
+    const r = await shiftCall({ action:'open', id });
+    if(sf!==cur) return;
+    if(r.shift.done){ shDraftDrop(id); sf=null; sh.mode='list'; sh.openId=id; shiftHomeLoad(true); await shiftListLoad(); return; }
+    const d = shDraftRead(id);
+    Object.assign(cur, { state:'ready', shift:r.shift, items:r.items, groups:r.groups, team:r.team, people:r.people, live:r.live,
+      a:(d&&d.a)||{}, notes:((d&&d.notes)||[]).filter(n=>r.people.some(p=>p.pid===n.pid)),
+      token:(d&&d.token)||(Date.now().toString(36)+Math.random().toString(36).slice(2)), find:'', q:'' });
+  }catch(e){ if(sf!==cur) return; cur.state='error'; cur.msg=e.message; }
+  renderShifts();
+}
+const shAns = id => sf.a[id] || (sf.a[id]={});
+function shSet(id, v){
+  shAns(id).v = v; sf.bad=''; sf.msg='';
+  const it = sf.items.find(i=>i.id===id);
+  if(it.type==='people'){ sf.find = v==='yes' && !sf.notes.some(n=>n.q===id) ? id : (sf.find===id?'':sf.find); sf.q=''; }
+  shDraftSave(); renderShifts();
+  const box = document.getElementById(sf.find===id ? 'shFind' : 'shT-'+id); if(box && v!=='no' && box.focus) box.focus();
+  else { const b = document.getElementById('shB-'+id+'-'+v); if(b && b.focus) b.focus(); }
+}
+function shType(id, v){ shAns(id).text=v; shDraftSave(); }
+function shFind(id){ sf.find=id; sf.q=''; renderShifts(); const b=document.getElementById('shFind'); if(b && b.focus) b.focus(); }
+function shSearch(v){ sf.q=v; const el=document.getElementById('shList'); if(el) el.innerHTML=shListHtml(sf.items.find(i=>i.id===sf.find)); }
+/* Who to offer: this question's people from this shift first, then the rest of them, then anyone else. */
+function shMatches(it){
+  const q = normName(sf.q||''), inGroup = p => !it.group || p.group===it.group || p.group==='other';
+  const rank = p => (inGroup(p)?0:2) + (p.here?0:1);
+  return sf.people.filter(p=>!sf.notes.some(n=>n.pid===p.pid && (n.q===it.id || (it.group && !inGroup(p)))))
+    .filter(p=> q ? normName(p.name).split(' ').some((w,i,all)=>all.slice(i).join(' ').startsWith(q)) : (p.here && inGroup(p)))
+    .sort((a,b)=> rank(a)-rank(b) || a.name.localeCompare(b.name)).slice(0, q?12:40);
+}
+const shMiss = h => h==='no show' || h==='cancelled late';
+function shListHtml(it){
+  const list = shMatches(it);
+  if(!list.length) return `<div class="sh-none">${sf.q ? 'Nobody matches that. If they\'re brand new, put it under "Anything else from the session?" with their full name.' : 'Start typing a name.'}</div>`;
+  return list.map(p=>`<button type="button" onclick="shPick('${esc(p.pid)}')">${esc(p.name)}<span class="sh-tag${shMiss(p.here)?' miss':''}">${[p.here==='came'||p.here==='booked'?'on this shift':p.here||'', esc(sf.groups[p.group]||'')].filter(Boolean).join(' · ')}</span></button>`).join('');
+}
+function shPick(pid, qid, text){
+  const it = sf.items.find(i=>i.id===(qid||sf.find)), p = sf.people.find(x=>x.pid===pid); if(!it || !p) return;
+  // the tracker knows which list they're on, so a note always goes under the right question
+  const home = it.group && p.group!=='other' && p.group!==it.group ? sf.items.find(i=>i.group===p.group) : it;
+  sf.moved = home!==it ? `${p.name} is ${p.group==='six'?'on their 6 weeks':p.group==='new90'?'in their first 90 days':'a member'}, so it's gone here.` : '';
+  shAns(home.id).v='yes';
+  let n = sf.notes.find(x=>x.q===home.id && x.pid===pid);
+  if(!n) sf.notes.push(n = { q:home.id, pid, name:p.name, group:p.group, here:p.here||'', text:text||'' });
+  if(home!==it && !sf.notes.some(x=>x.q===it.id)) delete sf.a[it.id];
+  sf.movedTo=home.id; sf.find=''; sf.q=''; sf.bad=''; sf.msg='';
+  shDraftSave(); renderShifts();
+  const box=document.getElementById('shN-'+sf.notes.indexOf(n)); if(box && box.focus) box.focus();
+}
+function shNote(i, v){ sf.notes[i].text=v; shDraftSave(); }
+function shDrop(i){
+  const q = sf.notes[i].q; sf.notes.splice(i,1); if(!sf.notes.some(n=>n.q===q)) sf.find=q;
+  shDraftSave(); renderShifts();
+}
+function shFollow(i, on){ const n = typeof i==='number' ? sf.notes[i] : shAns(i); n.follow=on; if(on && !n.who) n.who=me.name; shDraftSave(); renderShifts(); }
+function shWho(i, v){ (typeof i==='number' ? sf.notes[i] : shAns(i)).who=v; shDraftSave(); }
+function shFollowHtml(ref, n){
+  const r = typeof ref==='number' ? ref : `'${ref}'`;
+  return `<div class="sh-follow"><label><input type="checkbox" ${n.follow?'checked':''} onchange="shFollow(${r},this.checked)"> Needs following up</label>
+    ${n.follow?`<select aria-label="Who's following it up" onchange="shWho(${r},this.value)">${sf.team.map(t=>`<option${t===n.who?' selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</div>`;
+}
+function shGo(where){
+  shDraftSave();
+  if(where==='today'){ activeTab.onboarding='today'; showTracker('onboarding'); return; }
+  activeTab.retention='ret-attendance'; showTracker('retention'); setTaView(where==='risk'?'risk':'first90');
+}
+function shQuestionHtml(it){
+  const a = sf.a[it.id]||{}, bad = sf.bad===it.id ? ' bad' : '';
+  const go = it.go ? `<button type="button" class="btn sm ghost" style="margin-top:10px" onclick="shGo('${it.go}')">${esc(it.goText)}</button>` : '';
+  const hint = it.hint ? `<div class="sh-hint">${esc(it.hint)}</div>` : '';
+  if(it.type==='check') return `<div class="sh-q${bad}" id="shQ-${it.id}"><label class="sh-tick"><input type="checkbox" ${a.v===true?'checked':''} onchange="shAns('${it.id}').v=this.checked;shDraftSave()"><span><span class="sh-lbl">${esc(it.label)}</span>${hint}</span></label>${go}</div>`;
+  let more = '';
+  if(it.type!=='people'){
+    if(it.ask && a.v===(it.askOn||'yes')) more = `<div class="sh-more"><label for="shT-${it.id}">${esc(it.ask)}</label><textarea id="shT-${it.id}" maxlength="3000" oninput="shType('${it.id}',this.value)">${esc(a.text||'')}</textarea>${it.type==='text'?shFollowHtml(it.id,a):''}</div>`;
+  }else{
+    const missed = it.missed ? sf.people.filter(p=>p.group==='six' && shMiss(p.here) && !sf.notes.some(n=>n.q===it.id && n.pid===p.pid)) : [];
+    if(missed.length) more += `<div class="sh-more"><div class="sh-ask">Didn't make it this shift. Tap to add:</div><div class="sh-chips">${missed.map(p=>`<button type="button" class="sh-chip" onclick="shPick('${esc(p.pid)}','${it.id}')">${esc(p.name)} <span class="sh-tag miss">${p.here}</span></button>`).join('')}</div></div>`;
+    if(a.v==='yes'){
+      const mine = sf.notes.map((n,i)=>({n,i})).filter(x=>x.n.q===it.id);
+      more += `<div class="sh-more">${sf.moved && sf.movedTo===it.id?`<div class="sh-hint" role="status" style="margin-bottom:8px">${esc(sf.moved)}</div>`:''}${mine.map(({n,i})=>`<div class="sh-note"><div class="sh-notehead"><b>${esc(n.name)}</b><span class="sh-tag${shMiss(n.here)?' miss':''}">${shMiss(n.here)?n.here:!it.group||n.group==='other'?esc(sf.groups[n.group]||''):''}</span><button type="button" class="sh-x" onclick="shDrop(${i})" aria-label="Remove ${esc(n.name)}">Remove</button></div>
+        <textarea id="shN-${i}" maxlength="3000" aria-label="${esc(it.ask)} ${esc(n.name)}" placeholder="${esc(it.ask)}" oninput="shNote(${i},this.value)">${esc(n.text)}</textarea>${shFollowHtml(i,n)}</div>`).join('')}
+        ${sf.find===it.id ? `<div class="sh-find"><label class="sh-ask" for="shFind">Who?</label><input id="shFind" type="search" autocomplete="off" placeholder="Type their name" value="${esc(sf.q)}" oninput="shSearch(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('#shList button');if(b){event.preventDefault();b.click()}}"><div class="sh-list" id="shList">${shListHtml(it)}</div></div>`
+          : `<button type="button" class="btn sm ghost" onclick="shFind('${it.id}')">+ Add someone else</button>`}</div>`;
+    }
+  }
+  return `<div class="sh-q${bad}" id="shQ-${it.id}"><div class="sh-top"><div><div class="sh-lbl" id="shL-${it.id}">${esc(it.label)}</div>${hint}</div>
+    <div class="sh-yn" role="group" aria-labelledby="shL-${it.id}">${['yes','no'].map(v=>`<button type="button" id="shB-${it.id}-${v}" aria-pressed="${a.v===v}" onclick="shSet('${it.id}','${v}')">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>${more}${go}</div>`;
+}
+/* The first thing still to do, so the page can take them to it. Same rules as the server's. */
+function shMissing(){
+  for(const it of sf.items){
+    const a = sf.a[it.id]||{}; if(it.type==='check') continue;
+    if(a.v!=='yes' && a.v!=='no') return [it.id, 'Answer this one first.'];
+    if(it.type==='people'){
+      if(a.v!=='yes') continue;
+      const mine = sf.notes.filter(n=>n.q===it.id);
+      if(!mine.length) return [it.id, 'Add who, or switch it to No.'];
+      const blank = mine.find(n=>!n.text.trim()); if(blank) return [it.id, 'Write something about '+blank.name+' first.'];
+    }else if(it.ask && a.v===(it.askOn||'yes') && !(a.text||'').trim()) return [it.id, 'Fill this one in first.'];
+  }
+  return null;
+}
+async function shSend(){
+  const cur = sf; if(!cur || cur.saving) return;
+  const miss = shMissing();
+  if(miss){ [cur.bad, cur.msg] = miss; renderShifts(); const q=document.getElementById('shQ-'+miss[0]); if(q && q.scrollIntoView) q.scrollIntoView({block:'center'}); return; }
+  cur.saving=true; cur.msg=''; cur.bad=''; renderShifts();
+  try{
+    const r = await shiftCall({ action:'save', id:cur.shift.id, token:cur.token, answers:cur.a, notes:cur.notes.filter(n=>(cur.a[n.q]||{}).v==='yes').map(({q,pid,text,follow,who})=>({q,pid,text,follow,who})) });
+    shDraftDrop(cur.shift.id);
+    shHome.mine = shHome.mine.filter(s=>s.id!==cur.shift.id); shHome.missed = shHome.missed.filter(s=>s.id!==cur.shift.id); renderShiftHome();
+    if(sf===cur){ sf=null; goHome(); window.scrollTo && window.scrollTo(0,0); }
+    showToast(r.shift.slack ? 'Checklist done and posted in Slack. Have a good one.' : "Checklist saved. Slack isn't answering, so it'll post by itself within the hour.", null);
+  }catch(e){ cur.saving=false; cur.msg='Not sent: '+e.message; if(sf===cur) renderShifts(); }
+}
+function shiftFormHtml(){
+  const back = '<button type="button" class="sh-back" onclick="shiftNotes()">← All shift notes</button>';
+  if(sf.state==='loading') return back+'<p class="sh-when">Getting who was in from GoTeamUp…</p>';
+  if(sf.state==='error') return back+`<p class="sh-msg">${esc(sf.msg)}</p><button type="button" class="btn" onclick="shiftOpen('${esc(sf.shift.id)}')">Try again</button>`;
+  const s = sf.shift, inn = sf.people.filter(p=>p.here==='came'||p.here==='booked').length;
+  return `${back}<div class="sec-head"><h2>Post-session checklist</h2></div>
+    <p class="sh-when"><b>${esc(shTitle(s))}</b>, ${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))} · ${sf.live?inn+(inn===1?' person':' people')+' in':"GoTeamUp isn't answering, so search for names"}<br>This goes in as <b>${esc(me?me.name:'')}</b>.</p>
+    ${sf.items.map(shQuestionHtml).join('')}
+    <div class="sh-foot"><button type="button" class="btn primary" onclick="shSend()"${sf.saving?' disabled':''}>${sf.saving?'Sending…':'Send and post to Slack'}</button><span class="sh-msg" role="status">${esc(sf.msg||'')}</span></div>`;
+}
+
+/* ---- looking back ---- */
+async function shTickFollow(id, nid, on){
+  const s = sh.shifts.find(x=>x.id===id), n = s && s.notes.find(x=>x.nid===nid); if(!n) return;
+  const was = n.followDone; n.followDone = on ? { by:me.name, at:Date.now() } : null; renderShifts();
+  try{ const r = await shiftCall({ action:'followup', id, nid, done:on }); Object.assign(s, r.shift); sh.msg=''; }
+  catch(e){ n.followDone=was; sh.msg="Not saved: "+e.message; }
+  renderShifts();
+}
+function shiftDoneHtml(s){
+  const lbl = id => ((sh.items||[]).find(i=>i.id===id)||{}).label||'';
+  const parts = (sh.items||[]).filter(i=>s.answers && s.answers[i.id]).map(it=>{
+    const a = s.answers[it.id], notes = s.notes.filter(n=>n.q===it.id);
+    if(!notes.length && !a.text) return '';
+    return `<h4>${esc(lbl(it.id))}</h4>`+(a.text?`<p>${esc(a.text)}</p>`:'')+notes.filter(n=>n.name).map(n=>`<p><b>${esc(n.name)}</b>${shMiss(n.here)?' ('+n.here+')':''}: ${esc(n.text)}${n.ghl==='none'?'\n<span class="sh-tag miss">Not found in GHL, so this isn\'t on their notes. Add it by hand.</span>':''}</p>`).join('');
+  }).join('');
+  const not = (sh.items||[]).filter(i=>s.answers && s.answers[i.id] && ((i.type==='check' && !s.answers[i.id].v) || (i.type==='yesno' && s.answers[i.id].v==='no')));
+  return (parts||'<p>Nothing to report.</p>')+(not.length?`<h4>Not done</h4><p>${not.map(i=>esc(i.label.replace(/\?$/,''))).join('\n')}</p>`:'');
+}
+function shiftListHtml(){
+  const head = '<div class="sec-head"><h2>Shift notes</h2></div>';
+  if(!sh.shifts) return head+(sh.state==='error'?`<p class="sh-msg">${esc(sh.msg)}</p><button type="button" class="btn" onclick="shiftListLoad()">Try again</button>`:'<p class="sh-when">Getting the checklists…</p>');
+  const todo = sh.shifts.filter(s=>!s.done), done = sh.shifts.filter(s=>s.done);
+  const f = done.flatMap(s=>s.notes.filter(n=>n.follow).map(n=>({s,n}))), open = f.filter(x=>!x.n.followDone), ticked = f.filter(x=>x.n.followDone && Date.now()-x.n.followDone.at<7*MS_DAY);
+  const row = ({s,n})=>`<label class="sh-f${n.followDone?' done':''}"><input type="checkbox" ${n.followDone?'checked':''} onchange="shTickFollow('${esc(s.id)}','${esc(n.nid)}',this.checked)"><span>${n.name?`<b>${esc(n.name)}</b>: `:''}${esc(n.text)}<small>${esc(n.who)} to do · from ${esc(s.done.by)}, ${esc(shTitle(s))}, ${shDay(s,{day:'numeric',month:'short'})}${n.followDone?' · done by '+esc(n.followDone.by):''}</small></span></label>`;
+  return `${head}${sh.msg?`<p class="sh-msg">${esc(sh.msg)}</p>`:''}
+    <div class="group-label">Needs following up<span class="gcount">${open.length}</span></div>${open.map(row).join('')||'<p class="sh-when">Nothing waiting.</p>'}
+    ${ticked.length?`<div class="group-label">Followed up this week<span class="gcount">${ticked.length}</span></div>${ticked.map(row).join('')}`:''}
+    ${todo.length?`<div class="group-label">Still to do<span class="gcount">${todo.length}</span></div>${todo.map(s=>`<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span><b>${esc(shTitle(s))}</b><small>${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))}</small></span><span class="go">Fill it in <span aria-hidden="true">→</span></span></button>`).join('')}`:''}
+    <div class="group-label">Done<span class="gcount">${done.length}</span></div>
+    ${done.map(s=>`<details class="sh-card"${sh.openId===s.id?' open':''}><summary><b>${esc(shTitle(s))}</b><span class="sh-tag">${shDay(s,{day:'numeric',month:'short'})}</span><span class="sh-tag">${esc(s.done.by)}</span></summary><div class="sh-in">${shiftDoneHtml(s)}</div></details>`).join('')||'<p class="sh-when">No checklists yet.</p>'}`;
+}
+function renderShifts(){
+  const el = document.getElementById('shiftBody'); if(!el) return;
+  el.innerHTML = sh.mode==='form' && sf ? shiftFormHtml() : shiftListHtml();
+}
+
 /* ---------------- shared ---------------- */
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function stripTags(s){ return (s==null?'':String(s)).replace(/<[^>]*>/g,''); }
@@ -9112,6 +9406,7 @@ function renderHome(){
   const onb = document.getElementById('homeOnbStats');
   if(onb) onb.innerHTML = stat(badge('todayCount'),'move today','moves today',true)
     + stat(onJourneyCount(),'on the journey','on the journey');
+  renderShiftHome();
   const urgent = document.getElementById('homeUrgent');
   if(urgent) urgent.innerHTML = homeUrgentHtml();
   const ret = document.getElementById('homeRetStats');
@@ -9137,20 +9432,22 @@ function setTabDot(id, on){
    `tracker` is null at home, and 'onboarding' | 'retention' once you are inside one. */
 const TRACKER_TABS = {
   onboarding:['today','checkins','members','birthdays','playbook'],
-  retention:['ret-today','ret-members','ret-attendance','ret-catchups','ret-birthdays']
+  retention:['ret-today','ret-members','ret-attendance','ret-catchups','ret-birthdays'],
+  shifts:['shifts']
 };
 const TRACKER_LABEL = {
   onboarding:{ title:'Onboarding', sub:'The First 42 Days · Warrington' },
-  retention: { title:'Retention',  sub:'Every day after · Warrington' }
+  retention: { title:'Retention',  sub:'Every day after · Warrington' },
+  shifts:    { title:'Shift notes', sub:'Every shift · Warrington' }
 };
 let tracker = null;                                          // null = the home screen
-const activeTab = { onboarding:'today', retention:'ret-today' };
+const activeTab = { onboarding:'today', retention:'ret-today', shifts:'shifts' };
 
 /* Go into a tracker, and come back out. Which tab you were on inside each one survives the
    round trip — leaving Onboarding on the Playbook and coming back puts you on the Playbook —
    because that is per-visit convenience, not a remembered preference. */
 function enterTracker(which){ return showTracker(which==='retention' ? 'retention' : 'onboarding'); }
-function goHome(){ return showTracker(null); }
+function goHome(){ shiftHomeLoad(); return showTracker(null); }
 
 function showTracker(which){
   tracker = TRACKER_TABS[which] ? which : null;
@@ -9222,6 +9519,7 @@ function setTab(which, view){
 document.querySelectorAll('nav.tabs button').forEach(b=>{
   b.addEventListener('click',()=>{
     const tk = b.dataset.tracker||'onboarding';
+    if(tk==='shifts'){ shiftNotes(); return; }
     // In the side menu both trackers' lists are on screen, so the tab you press may belong to
     // the tracker you are not in. Remember it as that tracker's tab and walk in.
     if(tk!==tracker){ activeTab[tk]=b.dataset.view; showTracker(tk); }
@@ -9278,6 +9576,7 @@ function seedIfEmpty(pushAfter){
     if(typeof location!=='undefined' && /^#check-?ins$/i.test(location.hash||'')){
       activeTab.onboarding = 'checkins'; showTracker('onboarding');
     }
+    if(typeof location!=='undefined' && /^#shift-notes$/i.test(location.hash||'')) shiftNotes();
   }
   function enter(){
     if(inside) return;

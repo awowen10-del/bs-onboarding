@@ -22,3 +22,7 @@
 # How many GHL notes each client has, for the notes icons: every morning at 07:00 UTC
 [functions."note-counts-daily"]
   schedule = "0 7 * * *"
+
+# Post-session checklists: shifts from GoTeamUp, and tell Ash about any still missing after 24 hours
+[functions."shift-watch-hourly"]
+  schedule = "5 * * * *"

@@ -30,6 +30,7 @@
  */
 
 const { coachNotesFor } = require('./client-notes');
+const shifts = require('../lib/shifts');
 const TU = 'https://goteamup.com/api/v2';
 const TU_PROVIDER = process.env.TEAMUP_PROVIDER_ID || '1653275';
 const TZ = 'https://api.trainerize.com/v03/';
@@ -293,7 +294,7 @@ async function appFor(m, now) {
    adding it to the form, 26 Nov 2026) plus "Any new trialists on their first week?", which is
    week 1 of the challenge. A line is a section heading when it opens with one of the form's
    questions. Pure. */
-const CHALLENGE_HEADS = /^(any (new )?(6|six)[- ]?(week|wk)s?[- ]?(challenge|challengers)\b|any 6wc\b|any new trialists)/i;
+const CHALLENGE_HEADS = /^(any (new )?(6|six)[- ]?(week|wk)s?[- ]?(challenge|challengers|trialists?)\b|any 6wc\b|any new trialists)/i;
 const OTHER_HEADS = /^(everyone ticked|anyone at risk|any wow|is trainerize|anything the late team|onboarding checklist|any post[- ]?session|hoovered|post[- ]?shift checklist)/i;
 function sectionOf(l) {
   if (CHALLENGE_HEADS.test(l)) return 'challenge';
@@ -315,7 +316,12 @@ function shiftDay(text, postedMs) {
   return addYmd(posted, -back);
 }
 const unescapeSlack = (t) => String(t || '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-function checklistLines(messages) {
+/* Checklists done in the tracker come from its own table, with the client already picked. */
+function pickedLines(list) {
+  return (list || []).filter((s) => s && s.done).flatMap((s) => (s.notes || []).filter((n) => n.name)
+    .map((n) => ({ day: s.day, coach: s.done.by, text: shifts.noteText(n), id: n.group === 'six' ? n.id : '', full: true })));
+}
+function checklistLines(messages, skipTracker) {
   const out = [];
   for (const m of messages || []) {
     const parts = [m.text || ''];
@@ -324,7 +330,7 @@ function checklistLines(messages) {
       for (const e of b.elements || []) if (e && e.text) parts.push(e.text);
     }
     const all = parts.join('\n');
-    if (!/post[- ]?shift checklist/i.test(all)) continue;
+    if (!/post[- ]?shift checklist/i.test(all) || (skipTracker && all.includes('•  ' + shifts.MARK))) continue;
     const coach = (all.match(/\*([^*\n]+)\*\s+•/) || [])[1] || '';
     const day = shiftDay(all, Number(m.ts) * 1000);
     let section = '';
@@ -379,6 +385,12 @@ function mentionsOf(lines, first, last) {
     .sort((a, b) => b.day.localeCompare(a.day))
     .slice(0, 8);
 }
+/* Theirs by pick, then anything typed in Slack that names them. */
+function notesAbout(m, lines, days) {
+  const [first, ...rest] = String(m.name || '').trim().split(/\s+/);
+  return [...lines.filter((x) => x.id && x.id === m.id), ...plausible(mentionsOf(lines.filter((x) => !x.full), first, rest.join(' ')), days)]
+    .sort((a, b) => b.day.localeCompare(a.day)).slice(0, 8);
+}
 async function readShiftPosts(now) {
   const oldest = String(Math.floor(now / 1000 - SLACK_DAYS * 86400));
   const msgs = []; let cursor = '';
@@ -388,7 +400,10 @@ async function readShiftPosts(now) {
     cursor = d.response_metadata && d.response_metadata.next_cursor;
     if (!d.has_more || !cursor) break;
   }
-  return checklistLines(msgs);
+  let picked = null;
+  try { picked = pickedLines((await shifts.allShifts(40)).filter((s) => s.day >= ymd(now - SLACK_DAYS * DAY))); }
+  catch (e) { console.log('CHECKIN-BRIEF: checklists not read, using Slack: ' + e.message); }
+  return [...(picked || []), ...checklistLines(msgs, !!picked)];
 }
 
 /* ---------- Claude: what to raise, and the message ---------- */
@@ -486,7 +501,6 @@ function factsFor(m, jd, sessions, app, mentions, wk = checkInWeek(), coachNotes
 }
 
 async function briefFor(m, lines, now) {
-  const [first, ...rest] = String(m.name || '').trim().split(/\s+/);
   const jd = journeyDay(m, now);
   const wk = checkInWeek(now);
   const out = { name: m.name, at: new Date(now).toISOString(), period: { from: wk.from, to: wk.to }, free: jd.free, day: jd.day, errors: [] };
@@ -495,13 +509,13 @@ async function briefFor(m, lines, now) {
     appFor(m, now).catch((e) => { out.errors.push('Trainerize: ' + e.message.slice(0, 120)); return { found: false, error: true }; }),
   ]);
   // only what the coaches wrote about shifts IN that week: last week's notes were last week's check-in
-  const mentions = lines ? plausible(mentionsOf(lines.filter((x) => inWeek(x.day, wk)), first, rest.join(' ')), sessions.found ? sessions.days : null) : [];
+  const mentions = lines ? notesAbout(m, lines.filter((x) => inWeek(x.day, wk)), sessions.found ? sessions.days : null) : [];
   const { days, ...sessionsKept } = sessions;
   const slim = (xs) => xs.map(({ day, coach, text, full, check }) => ({ day, coach, text, full, check: !!check }));
   // the week we are in, so far: the same three things, for the "This week" side of the toggle.
   // No message is written for it — the check-in is about last week.
   const today = londonYmd(now);
-  const nowNotes = lines ? plausible(mentionsOf(lines.filter((x) => x.day >= wk.thisMonday && x.day <= today), first, rest.join(' ')), sessions.found ? sessions.days : null) : [];
+  const nowNotes = lines ? notesAbout(m, lines.filter((x) => x.day >= wk.thisMonday && x.day <= today), sessions.found ? sessions.days : null) : [];
   const dow = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
   Object.assign(out, { sessions: sessionsKept, app, slack: slim(mentions),
     current: { period: { from: wk.thisMonday, to: today }, days: dow + 1, slack: slim(nowNotes) } });
@@ -510,7 +524,8 @@ async function briefFor(m, lines, now) {
   // they are copied over; once they are, they come back from GHL and are not sent twice.
   let coachNotes = [], person = m;
   try {
-    coachNotes = await coachNotesFor({ id: m.id, name: m.name, email: m.email });
+    const said = new Set([...mentions, ...nowNotes].map((x) => x.text));          // already in the shift notes above
+    coachNotes = (await coachNotesFor({ id: m.id, name: m.name, email: m.email })).filter((n) => !said.has(n.text));
     if (m.notes && ((await readRow('notes-moved')) || {}).people?.[m.id]) person = { ...m, notes: '' };
   } catch (e) { out.errors.push('Notes: ' + e.message.slice(0, 120)); }
   try { Object.assign(out, await writeBrief(m, factsFor(person, jd, sessions, app, mentions, wk, coachNotes))); }
@@ -548,4 +563,4 @@ exports.handler = async (event) => {
   return { statusCode: 202 };
 };
 exports.run = run;
-exports._test = { onJourney, journeyDay, trainingSessions, foodWeek, checklistLines, mentionsOf, plausible, weekJob, factsFor, checkInWeek, shiftDay, weekWords, instructorName, sessionLines };
+exports._test = { pickedLines, notesAbout, onJourney, journeyDay, trainingSessions, foodWeek, checklistLines, mentionsOf, plausible, weekJob, factsFor, checkInWeek, shiftDay, weekWords, instructorName, sessionLines };

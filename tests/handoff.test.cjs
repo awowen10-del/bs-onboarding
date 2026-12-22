@@ -133,16 +133,49 @@ const SAM = () => challenger("sam", "Sam Doyle", {
     "…so a fresh device pressing Stayed on again still makes no second copy");
 }
 
-/* ---------- 4: undoing the decision leaves the member alone ---------- */
+/* ---------- 4: undoing the decision takes an untouched member away again, and leaves a used one ----------
+   (22 Dec 2026. It used to leave the member behind every time.) */
+{
+  for (const undo of [null, "left"]) {
+    const app = boot({ members: [SAM()] });
+    app.ctx.setOutcome("sam", "stayed");
+    app.ctx.setOutcome("sam", undo);
+    assert.strictEqual(app.retention().length, 0, "nobody had touched it, so it goes");
+    assert.strictEqual(app.retentionCached().length, 0, "…for everyone");
+    app.ctx.toastUndoGo();
+    assert.strictEqual(app.retention().length, 1, "Undo brings it back");
+    assert.strictEqual(app.find("sam").outcome, "stayed");
+  }
+  // Undo straight after pressing Stayed on
+  const app = boot({ members: [SAM()] }), before = JSON.stringify(app.find("sam"));
+  app.ctx.setOutcome("sam", "stayed");
+  app.ctx.toastUndoGo();
+  assert.strictEqual(app.retention().length, 0);
+  assert.strictEqual(JSON.stringify(app.find("sam")), before, "exactly as they were");
+  // anything a coach could have added keeps it
+  const added = { completed: ["welcome_card"], missed: ["day30"], doneMeta: { day30: "1 Jan" }, challengeSessions: 0, dob: "1990-01-01",
+    personal: "Two dogs", joined: daysFromToday(9), attendance: { "2026-W50": { attendedPT: 2 } }, birthdayActionedYear: 2026, birthdayIgnored: true, left: true, somethingNew: "x" };
+  for (const [k, v] of Object.entries(added)) {
+    const app = boot({ members: [SAM()] });
+    app.ctx.setOutcome("sam", "stayed");
+    app.retention()[0][k] = v;
+    app.ctx.setOutcome("sam", null);
+    assert.strictEqual(app.retention().length, 1, k + " was added, so the record stays");
+    assert.ok(/member record stays/.test(app.html("toast")), "…and the message says so");
+  }
+}
+
+/* …and a member who has been used is left alone */
 {
   for (const undo of [null, "left"]) {
     const app = boot({ members: [SAM()] });
     app.ctx.setOutcome("sam", "stayed");
     const memberId = app.retention()[0].id;
+    app.retention()[0].completed.push("welcome_card");
 
     app.ctx.setOutcome("sam", undo);
     assert.strictEqual(app.retention().length, 1,
-      "setOutcome(" + JSON.stringify(undo) + ") must not delete the member — they joined the gym");
+      "setOutcome(" + JSON.stringify(undo) + ") must not delete a member with something on their record");
     assert.strictEqual(app.retention()[0].id, memberId, "…the same one, untouched");
     assert.strictEqual(app.find("sam").outcome, undo, "…while the challenger takes the new outcome");
     assert.strictEqual(app.find("sam").signedUp, false);
@@ -168,6 +201,7 @@ const SAM = () => challenger("sam", "Sam Doyle", {
   assert.ok(app.html("memberList").includes("→ Member"), "the badge appears on their card");
   assert.ok(app.html("memberList").includes("Stayed ✓"), "…alongside the outcome tag, not instead of it");
 
+  app.retention()[0].completed.push("welcome_card");      // something on it, so undoing won't remove it
   // it tracks the member, not the outcome: undoing the decision leaves both in place. Undoing
   // it puts them back among the open cases, so the tab follows them back too.
   app.ctx.setOutcome("sam", null);

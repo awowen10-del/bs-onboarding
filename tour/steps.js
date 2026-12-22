@@ -187,8 +187,8 @@
     { h:'Shift notes', p:'Every checklist, and every follow-up. You’ve seen this one.', go:()=>shiftNotes(), at:'#shiftBody' },
     { h:'Birthdays', p:'Everyone in one place. An orange dot shows up when one’s coming.', go:()=>team('birthdays'), at:'#birthdayList' },
     { h:'Done something for them? Press Actioned', p:'A card, a message, a song. Ignore hides someone for good, so only use it if they don’t want a fuss.', go:()=>team('birthdays'), at:'.bday-acts' },
-    { h:'Coming soon', p:'Staff rota. Holidays. Events. We’ll show you when they’re ready.', go:()=>team('rota'), at:'#view-rota .soon' },
-    { h:'And the SOPs', p:'How we do everything here, all in one place. Coming soon as well.', go:()=>team('sops'), at:'#view-sops .soon' },
+    { h:'Coming soon', p:'Staff rota. Holidays. Events. We’ll show you when they’re ready.', go:()=>team('rota'), at:'#view-rota .coming' },
+    { h:'And the SOPs', p:'How we do everything here, all in one place. Coming soon as well.', go:()=>team('sops'), at:'#view-sops .coming' },
   ]},
 
   { name:'Your shift, start to finish', line:'If you only remember one part, remember this one.', steps:[

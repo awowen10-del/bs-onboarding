@@ -233,10 +233,10 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
 {
   const app = boot({ retention: [member("t", "Tess Today", at(2, 29))] });
   assert.ok(onRetToday(app, "Tess Today"), "the task is there");
-  assert.ok(/toggleBirthdayActioned\('t','retention'\)/.test(taskFor(app, "Tess Today")),
+  assert.ok(/birthdayTick\('t','retention'\)/.test(taskFor(app, "Tess Today")),
     "Done names the member list, so it cannot write to the wrong roster");
 
-  app.ctx.toggleBirthdayActioned("t", "retention");        // what the Done button calls
+  app.ctx.birthdayTick("t", "retention"); app.releaseNow();   // what the Done button calls
   assert.strictEqual(app.findMember("t").birthdayActionedYear, yearOf(2), "one field, the member's own");
   assert.ok(!onRetToday(app, "Tess Today"), "the task clears from Today's moves");
   assert.ok(/\bactioned\b/.test(classesOf(tabRow(app, "Tess Today"))), "…and the tab shows it handled");

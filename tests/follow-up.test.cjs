@@ -144,7 +144,7 @@ function setFollowUp(app, id, ts) {
   setFollowUp(app, "fin", daysFromToday(-2));
   assert.ok(app.html("todayList").includes("Follow-ups to make"));
 
-  app.ctx.followUpDone("fin");
+  app.ctx.followUpDone("fin"); app.releaseNow();
   const m = app.find("fin");
   assert.strictEqual(m.followUpStatus, "done");
   assert.strictEqual(app.ctx.followUpDue(m), false);
@@ -163,7 +163,7 @@ function setFollowUp(app, id, ts) {
 {
   const app = boot({ members: [finisher(false)] });
   setFollowUp(app, "fin", daysFromToday(-40));   // long overdue
-  app.ctx.followUpSnooze("fin");
+  app.ctx.followUpSnooze("fin"); app.releaseNow();
 
   const m = app.find("fin");
   assert.strictEqual(m.followUpStatus, "pending", "still pending — snoozing is not finishing");

@@ -123,7 +123,7 @@ const DEFAULT_WHY_WK2 = "Name the win before they start doubting it.";
    Steps and the seed line are what a coach actually reads while doing the thing, so they are
    editable too — and they are shown in two places apiece, which is exactly the trap. */
 {
-  const app = boot({ members: [preStart("p", "Ned New"), live("s", "Sara Seed", 14)] });
+  const app = boot({ members: [preStart("p", "Ned New"), Object.assign(live("s", "Sara Seed", 14), { completed: ["intro", "d1_text", "wk2"] })] });
   assert.strictEqual(app.ctx.pbSetField("intro", "step0", "Set them up on GoTeamUp for the 6 Week Challenge"), true);
   assert.strictEqual(app.ctx.pbSetField("wk3", "seed", "You are settling in. Let's talk about what comes after."), true);
   app.ctx.renderAll();
@@ -312,7 +312,7 @@ const DEFAULT_WHY_WK2 = "Name the win before they start doubting it.";
    change that: Done and Missed are still Done and Missed while somebody is retyping a title,
    and a challenger's own record never hears about any of it. */
 {
-  const app = boot({ members: [live("a", "Sam Live", 7)] });
+  const app = boot({ members: [Object.assign(live("a", "Sam Live", 7), { completed: ["intro", "d1_text"] })] });
   app.ctx.togglePlaybookEdit(true);
   assert.strictEqual(app.ctx.__t.pbEditMode, true, "edit mode is on");
 
@@ -323,7 +323,7 @@ const DEFAULT_WHY_WK2 = "Name the win before they start doubting it.";
     "rewriting a touchpoint writes nothing to a challenger");
 
   // Done still marks done, under the new name
-  app.ctx.toggleDone("a", "wk2", true);
+  app.ctx.toggleDone("a", "wk2", true); app.releaseNow();
   assert.ok((app.find("a").completed || []).includes("wk2"),
     "Done still marks the touchpoint done, by its id — the name it is wearing is irrelevant");
   // The card that asked for it goes. Since v400 the tick itself stays on the screen in the

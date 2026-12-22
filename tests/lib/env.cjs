@@ -231,7 +231,8 @@ function boot(opts = {}) {
     document: doc,
     localStorage,
     console,
-    setTimeout,
+    // the few seconds a tick can be undone for would keep a finished test process alive
+    setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); if (ms >= 5000 && t.unref) t.unref(); return t; },
     clearTimeout,
     // The app polls the cloud on an interval (the fallback for a dead realtime channel). A
     // browser tab lives forever so that is free; a node test process would simply never exit,
@@ -261,6 +262,7 @@ function boot(opts = {}) {
   // so the app exposes nothing by itself. Append an accessor to reach them.
   const src = extract() + `
 ;globalThis.__t = {
+  get held(){ return held; },
   get members(){ return members; }, set members(v){ members = v; },
   get retention(){ return retention; }, set retention(v){ retention = v; },
   get tuAtt(){ return tuAtt; }, set tuAtt(v){ tuAtt = v; },
@@ -347,6 +349,9 @@ function boot(opts = {}) {
     retentionCached: () => JSON.parse(store.get(ctx.__t.RET_CACHE) || "[]"),
     retention: () => ctx.__t.retention,
     findMember: (id) => ctx.__t.retention.find((m) => m.id === id),
+    // the few seconds a ticked row is held for, over
+    release: async () => { [...ctx.__t.held.keys()].forEach((k) => ctx.letGo(k)); await new Promise((r) => setTimeout(r, 30)); },
+    releaseNow: () => [...ctx.__t.held.keys()].forEach((k) => ctx.letGo(k)),
     // what localStorage holds, for the keys the app persists outside the rosters
     stored: (k) => (store.has(k) ? store.get(k) : null),
   };

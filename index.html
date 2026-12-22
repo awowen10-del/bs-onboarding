@@ -1440,6 +1440,12 @@
   .toast button{flex:0 0 auto;appearance:none;border:0;background:var(--side-2);color:var(--spark);font-family:inherit;
     font-size:14px;font-weight:700;border-radius:9px;padding:7px 14px;cursor:pointer}
   .toast button:hover{background:var(--spark);color:var(--side)}
+  /* a row just ticked: it stays where it was for a few seconds, with the way back on it */
+  .action.held{background:var(--card-2);border-left-color:var(--green)}
+  .action.held .nm,.action.held .ttl{color:var(--ink-dim)}
+  .held-word{display:inline-flex;align-items:center;font-weight:700;font-size:14px;color:var(--green);white-space:nowrap;-webkit-user-select:none;user-select:none}
+  .action .mark-btns:has(.held-word){flex-direction:row;align-items:center}
+  .held-word::before{content:"✓";margin-right:6px}
   /* the home screen's overdue list */
   .urgent{display:flex;flex-direction:column;gap:8px}
   .urgent-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;appearance:none;font-family:inherit;
@@ -1660,9 +1666,9 @@
   .nav-label .tab-dot.on,.dock .tab-dot.on{display:block}
   .tab-soon{font-size:11px;font-weight:600;color:var(--side-dim);border:1px solid var(--side-line);border-radius:20px;
     padding:1px 7px;margin-left:6px}
-  .soon:not(.ci-card){max-width:560px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:30px 28px}
-  .soon h2{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;margin-bottom:10px}
-  .soon p{font-size:16px;line-height:1.5;color:var(--ink-dim)} .soon b{color:var(--ink)}
+  .coming{max-width:560px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:30px 28px}
+  .coming h2{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;margin-bottom:10px}
+  .coming p{font-size:16px;line-height:1.5;color:var(--ink-dim)} .coming b{color:var(--ink)}
   .dock{display:none}
   @media (max-width:1023px){
     body{--dock:calc(62px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
@@ -1808,22 +1814,22 @@
     body:has(#view-checkins.active) header.mast{clip-path:inset(0 calc(var(--side-w) - var(--side-rail)) 0 0);
       transition:clip-path .22s cubic-bezier(.2,.7,.2,1) .12s,box-shadow .22s ease .12s}
     body:has(#view-checkins.active) header.mast:hover,
-    body:has(#view-checkins.active) header.mast:focus-within{clip-path:inset(0 -80px 0 0);
+    body:has(#view-checkins.active) header.mast:has(:focus-visible){clip-path:inset(0 -80px 0 0);
       box-shadow:30px 0 60px -24px rgba(var(--backdrop-rgb),.55);transition-delay:0s}
     /* folded: the words go, the icons stay */
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.brand-fixed,.nav-label,.mast-meta,
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.brand-fixed,.nav-label,.mast-meta,
       .findbtn kbd,nav.tabs button > *){opacity:0}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn,.tourbtn,nav.tabs button){
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,.homebtn,.tourbtn,nav.tabs button){
       color:transparent;border-color:transparent}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,nav.tabs button){background:none}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn,.tourbtn) svg{color:var(--side-dim)}
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,nav.tabs button){background:none}
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,.homebtn,.tourbtn) svg{color:var(--side-dim)}
     body:has(#view-checkins.active) header.mast :is(.brand-fixed,.nav-label,.mast-meta,.findbtn kbd){transition:opacity .15s ease}
     /* three short lines under the icons: there is a menu here */
     body:has(#view-checkins.active) header.mast::after{content:"";order:2;flex:0 0 auto;width:18px;height:12px;
       margin:22px 0 0 26px;border-top:2px solid var(--side-dim);border-bottom:2px solid var(--side-dim);
       background:linear-gradient(var(--side-dim),var(--side-dim)) 0 50%/100% 2px no-repeat;transition:opacity .15s ease}
     body:has(#view-checkins.active) header.mast:hover::after,
-    body:has(#view-checkins.active) header.mast:focus-within::after{opacity:0;width:0;height:0;margin:0;border:0}
+    body:has(#view-checkins.active) header.mast:has(:focus-visible)::after{opacity:0;width:0;height:0;margin:0;border:0}
     body:has(#view-checkins.active) .sync-banner{left:var(--side-rail)}
     body:has(#view-checkins.active) .toast{left:calc(50% + var(--side-rail) / 2)}
   }
@@ -2636,7 +2642,7 @@
 <script>
   // Ash only: his button leaves this mark in the tab, and any ordinary visit wipes it. Without it the address is just the tracker.
   if(!/[?&]tour\b/.test(location.search)) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
-  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css?v=6"><script src="tour/practice.js?v=6"><\/script><script defer src="tour/steps.js?v=6"><\/script><script defer src="tour/tour.js?v=6"><\/script>');
+  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css?v=7"><script src="tour/practice.js?v=7"><\/script><script defer src="tour/steps.js?v=7"><\/script><script defer src="tour/tour.js?v=7"><\/script>');
 </script>
 <!-- Supabase browser client (loaded from their CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2772,10 +2778,10 @@
        toggle underneath repeats it. The screen goes straight to the work. main's padding-top
        supplies the gap the removed block used to sit in. -->
   <section class="view" id="view-shifts" data-tracker="shifts"><div class="sh-wrap" id="shiftBody"></div></section>
-  <section class="view" id="view-rota" data-tracker="shifts"><div class="soon"><h2>Staff rota</h2><p><b>Coming soon.</b> Who’s coaching which session, week by week.</p></div></section>
-  <section class="view" id="view-holidays" data-tracker="shifts"><div class="soon"><h2>Holidays</h2><p><b>Coming soon.</b> Who’s off and when.</p></div></section>
-  <section class="view" id="view-events" data-tracker="shifts"><div class="soon"><h2>Events</h2><p><b>Coming soon.</b> What’s coming up at Bodysculpt.</p></div></section>
-  <section class="view" id="view-sops" data-tracker="shifts"><div class="soon"><h2>SOPs</h2><p><b>Coming soon.</b> How we do things here, all in one place.</p></div></section>
+  <section class="view" id="view-rota" data-tracker="shifts"><div class="coming"><h2>Staff rota</h2><p><b>Coming soon.</b> Who’s coaching which session, week by week.</p></div></section>
+  <section class="view" id="view-holidays" data-tracker="shifts"><div class="coming"><h2>Holidays</h2><p><b>Coming soon.</b> Who’s off and when.</p></div></section>
+  <section class="view" id="view-events" data-tracker="shifts"><div class="coming"><h2>Events</h2><p><b>Coming soon.</b> What’s coming up at Bodysculpt.</p></div></section>
+  <section class="view" id="view-sops" data-tracker="shifts"><div class="coming"><h2>SOPs</h2><p><b>Coming soon.</b> How we do things here, all in one place.</p></div></section>
   <section class="view" id="view-today" data-tracker="onboarding">
     <div class="viewtoggle" id="todayViewToggle">
       <button class="vt active" data-tview="moves" onclick="setTodayView('moves')">Today's moves</button>
@@ -3371,7 +3377,7 @@ function wcMemberFor(c){
 }
 /* Cards with nobody on the member list to hang them on — still a job, with their own button. */
 function wcLooseCards(){
-  return Object.values(wcCards).filter(c=>c && !c.closed && !c.sent && !c.ghlDone && !wcMemberFor(c))
+  return Object.values(wcCards).filter(c=>c && (isHeld('wc',c.contactId) || !c.closed && !c.sent && !c.ghlDone) && !wcMemberFor(c))
     .sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
 }
 function wcDetailHtml(c){
@@ -3394,14 +3400,10 @@ function wcApplyGhlTicks(){
   });
   if(changed) saveRetention();
 }
-async function wcMarkSent(contactId){
+function wcMarkSent(contactId){
   const who = taWho();
   if(!who) return;
-  try{
-    const v = await editRow(WC_ROW_KEY, { cards:{} }, v=>{ v.cards = v.cards||{}; if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() }; });
-    wcCards = v.cards;
-  }catch(e){ alert('Couldn\'t save: '+e.message); return; }
-  renderAll();
+  hold('wc', contactId, { word:'Sent', text:'Card sent: '+firstNameOf(wcCards[contactId]), job:{ do:'card', row:WC_ROW_KEY, id:contactId } });
 }
 /* 1-year anniversary cards (v314, built on Ash's dashboard site next to the welcome card).
    Ash: a card and a personalised bottle of fizz, "a year is a big deal". Every 5 minutes it looks
@@ -3420,7 +3422,7 @@ function acMemberFor(c){
   return retention.find(m=>m && ((c.email && wcNorm(m.email)===c.email) || wcNorm(m.name)===wcNorm(c.name))) || null;
 }
 function acLooseCards(){
-  return Object.values(acCards).filter(c=>c && !c.closed && !c.sent && !c.ghlDone && !acMemberFor(c))
+  return Object.values(acCards).filter(c=>c && (isHeld('ac',c.contactId) || !c.closed && !c.sent && !c.ghlDone) && !acMemberFor(c))
     .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
 const acDay = d => new Date(String(d)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
@@ -3454,14 +3456,10 @@ function acApplyGhlTicks(){
   });
   if(changed) saveRetention();
 }
-async function acMarkSent(contactId){
+function acMarkSent(contactId){
   const who = taWho();
   if(!who) return;
-  try{
-    const v = await editRow(AC_ROW_KEY, { cards:{} }, v=>{ v.cards = v.cards||{}; if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() }; });
-    acCards = v.cards;
-  }catch(e){ alert('Couldn\'t save: '+e.message); return; }
-  renderAll();
+  hold('ac', contactId, { word:'Sent', text:'Card and fizz sent: '+firstNameOf(acCards[contactId]), job:{ do:'card', row:AC_ROW_KEY, id:contactId } });
 }
 /* ---- Monthly catch-ups (booking page /catch-up, function catchup.js) ----
    Members book from their monthly email: in the gym with Dan or on Zoom with Ash, at one of the
@@ -3646,7 +3644,7 @@ const cbDay = d => new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateStri
 function cbWhen(iso){
   if(!iso) return '';
   const d = new Date(String(iso).replace(' ','T')); if(isNaN(d)) return '';
-  const days = Math.floor((today0() - new Date(d).setHours(0,0,0,0))/MS_DAY);
+  const days = dayGap(new Date(d).setHours(0,0,0,0), today0());
   return days<=0 ? 'today' : days===1 ? 'yesterday' : days+' days ago';
 }
 /* The three numbers on the closed card. */
@@ -3706,7 +3704,7 @@ let cbWeekView = 'last';
 function cbSetWeek(v){ cbWeekView = v==='current' ? 'current' : 'last'; renderAll(); }
 function cbAppTile(a){
   if(!a || !a.found) return cbTile(CB_ICON.app,'Trainerize app','?','Not found on Trainerize','grey');
-  const d = a.lastIn ? Math.floor((today0() - new Date(String(a.lastIn).replace(' ','T')).setHours(0,0,0,0))/MS_DAY) : 99;
+  const d = a.lastIn ? dayGap(new Date(String(a.lastIn).replace(' ','T')).setHours(0,0,0,0), today0()) : 99;
   const tone = d<=2 ? 'good' : d<=6 ? 'watch' : 'flag';
   const big = d<=0 ? 'Today' : d===1 ? 'Yesterday' : d>=99 ? 'Never' : d+' days ago';
   const done = a.workoutsDone + a.workoutsMissed;
@@ -4216,11 +4214,13 @@ function saveRetention(){ queueSync(SYNC.retention); }
    waits for the save. If this call is lost, the morning run picks them up. */
 const introDoneQueue = new Set();
 function sendIntroDone(){
-  introDoneQueue.forEach(id=>{
+  introDoneQueue.forEach(async id=>{
     introDoneQueue.delete(id);
-    if(typeof fetch!=='function') return;
-    fetch('/.netlify/functions/guides-now-background',
-      { method:'POST', keepalive:true, body:JSON.stringify({id}) }).catch(()=>{});
+    if(typeof fetch!=='function' || !sb) return;
+    try{
+      await fetch('/.netlify/functions/guides-now-background',
+        { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+await sessionToken() }, body:JSON.stringify({id}) });
+    }catch(e){ /* the morning run picks them up */ }
   });
 }
 
@@ -4426,7 +4426,7 @@ async function bootData(){
     writeRetentionCache();
     writePlaybookCache();
     showSync('ok','Connected ✓', true);
-    renderAll(); shiftHomeLoad(true);
+    renderAll(); shiftHomeLoad(true); runLeftoverJobs();
     // live updates: if Dan changes something, Ash sees it (and vice versa).
     sb.channel('roster-changes')
       .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+ROW_KEY }, payload=>heard(SYNC.roster, payload.new))
@@ -4510,6 +4510,7 @@ async function refreshFromCloud(){
       if(!r.error){ applyRows(r.data); renderAll(); }
     }
     if(tracker===null) shiftHomeLoad();
+    runLeftoverJobs();
     await Promise.all(lists.filter(S=>unsaved(S) || (at[S.key] && when(at[S.key])!==when(S.seen))).map(syncRow));
   }catch(e){ /* still no connection: the next look will do it */ }
   finally{ catchingUp = false; }
@@ -4527,6 +4528,12 @@ function fmt(ts){ return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',
 /* Calendar-day arithmetic, not "+n×86400000": the clocks change twice a year and a raw
    millisecond add lands an hour either side of midnight, which slips a follow-up by a day. */
 function addDays(ts,n){ const d=new Date(ts); d.setDate(d.getDate()+n); d.setHours(0,0,0,0); return d.getTime(); }
+/* Whole calendar days from one midnight to another. Rounded, never floored: the day the clocks
+   change is 23 or 25 hours long. Every "days ago", "in N days" and "days late" is counted here. */
+function dayGap(from,to){ return Math.round((to-from)/MS_DAY); }
+function daysUntil(ymd){ return dayGap(today0(), parseDate(ymd)); }      // "2026-12-25" -> 3
+/* The one rule for late, everywhere: it was due before today. */
+function lateBy(due){ return due==null ? 0 : Math.max(0, dayGap(due, today0())); }
 /* Value for an <input type="date">, built from LOCAL parts — toISOString() is UTC and would
    show yesterday's date all through British Summer Time. */
 function toDateInput(ts){
@@ -4582,10 +4589,10 @@ function hasStarted(m){ return !!m.firstSessionDone && !!m.day0; }
 function clockStart(m){ return (m.sixStart && m.sixStart > m.day0) ? m.sixStart : m.day0; }
 function inFreeWeeks(m){ return hasStarted(m) && !!m.sixStart && m.sixStart > m.day0 && today0() < m.sixStart; }
 /* Only the part of a pause that falls inside the six weeks holds the clock back. */
-function pausedSpan(m, from){ return Math.max(0, Math.floor((today0() - Math.max(from, clockStart(m)))/MS_DAY)); }
+function pausedSpan(m, from){ return Math.max(0, dayGap(Math.max(from, clockStart(m)), today0())); }
 function currentDay(m){
   if(!hasStarted(m)) return 0;                 // clock hasn't begun
-  let elapsed = Math.floor((today0() - clockStart(m))/MS_DAY);
+  let elapsed = dayGap(clockStart(m), today0());
   elapsed -= (m.pausedDays||0);                // banked paused days
   if(m.pausedAt){                              // days sitting in the current pause
     elapsed -= pausedSpan(m, m.pausedAt);
@@ -4728,8 +4735,8 @@ function birthdayTaskHtml(x, which, isExample){
     + `</div>`;
   const personal = (!isExample && x.personal) ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '';
   const done = isExample ? `toggleExampleActioned('${x.id}')`
-            : `toggleBirthdayActioned('${x.id}'${which==='retention'?",'retention'":''})`;
-  return `<div class="action birthday${age?' milestone':''}${isExample?' example':''}" id="act-${x.id}-birthday">
+            : `birthdayTick('${x.id}'${which==='retention'?",'retention'":''})`;
+  return `<div class="action birthday${age?' milestone':''}${isExample?' example':heldCls(x.id,'birthday')}" id="act-${x.id}-birthday">
     <span class="ch birthday">${days===0?'Today 🎂':'Birthday'}</span>
     <div class="body" onclick="toggleExpand('${x.id}','birthday')">
       <div class="who">
@@ -4746,9 +4753,7 @@ function birthdayTaskHtml(x, which, isExample){
       </div>
     </div>
     <span class="chev" onclick="toggleExpand('${x.id}','birthday')">▶</span>
-    <div class="mark-btns">
-      <button class="btn sm primary mark" onclick="event.stopPropagation();${done}">Done</button>
-    </div>
+    ${markBtns(isExample?'example':x.id, 'birthday', `<button class="btn sm primary mark" onclick="event.stopPropagation();${done}">Done</button>`)}
   </div>`;
 }
 
@@ -4869,55 +4874,43 @@ function isHandled(m,key){ return isDone(m,key) || isMissed(m,key); }
      - a personal check-in every seven days ('fw1', 'fw2', ...) until the six weeks start
    The week 2 to week 6 check-ins then run from the day the six weeks begin, as for anyone. */
 function hasFreeWeeks(m){ return hasStarted(m) && !!m.sixStart && m.sixStart > m.day0; }
-function realDay(m){ return Math.max(0, Math.floor((today0() - m.day0)/MS_DAY)); }
+function realDay(m){ return Math.max(0, dayGap(m.day0, today0())); }
 function usesRealDays(m,item){ return hasFreeWeeks(m) && !!item && (item.free===true || item.id==='d1_text'); }
 function freeWeekCheckIns(m){
   if(!hasFreeWeeks(m)) return [];
   const out = [];
-  for(let k=1; m.day0 + 7*k*MS_DAY < m.sixStart && k<=26; k++){
+  for(let k=1; addDays(m.day0, 7*k) < m.sixStart && k<=26; k++){
     out.push({day:7*k, id:'fw'+k, ch:'digital', title:'Free weeks check-in', owner:'coach', phase:'journey', win:true, free:true,
       what:'Voice note (or text if better). A warm personal check-in while they train before their six weeks start. Reference their effort and attendance, give a <b>named win</b>, and remind them they can ask for help before they struggle.'});
   }
   return out;
 }
 
-function dueToday(m){
-  if(status(m)==='paused') return [];
-  if(isInactive(m)) return [];        // left = inactive, off Today's moves
-  const cd = currentDay(m);
+/* The day one of these falls due, as a midnight. A pause or added time moves it. */
+function dueOn(m,it){
+  const real = usesRealDays(m,it);
+  return addDays(today0(), real ? it.day - realDay(m) : effectiveDay(it,m) - currentDay(m));
+}
+/* THE check-in this person is waiting for: the oldest one nobody has marked, once its day has
+   come. One per person, and it stays until it's marked Done or Couldn't reach them, or until
+   somebody records what they decided. Home, Today's moves, the Check-ins board and every count
+   ask here, so they can't disagree. `withHeld` keeps one that was ticked a moment ago. */
+function checkinDue(m, withHeld){
+  if(!m || !hasStarted(m) || m.outcome || status(m)==='paused') return null;
+  const n = ciNext(m);
+  if(!n.item || n.due > today0() || (n.held ? !withHeld : n.done)) return null;
+  return { item:n.item, due:n.due, late:n.lateBy };
+}
+/* Still to do, or (on the screens that draw rows) just ticked and held for a few seconds. */
+const stillOpen = (m,key,withHeld)=> isHeld(m.id,key) ? !!withHeld : !isHandled(m,key);
+function dueToday(m, withHeld){
+  if(isInactive(m) || status(m)==='paused') return [];
   const out = [];
-  JOURNEY.forEach(it=>{
-    // conditional items only appear once their condition is met
-    if(it.conditional && !m[it.conditional]) return;
-
-    if(it.phase==='intro'){
-      // intro is due until done, and only matters before/at the start
-      if(!isHandled(m,it.id) && status(m)!=='done') out.push(it);
-      return;
-    }
-    // There is no 'member' phase here any more. It existed for the month-1 and month-2
-    // follow-ups, which fired after the 6 weeks were over and so needed their own rule to
-    // survive status==='done'. Both have moved to the retention tracker's member journey,
-    // which runs off `joined` rather than day 0, so the branch went with them.
-    // standard touchpoints: due from their effective day, and stay due for a
-    // grace window if missed. After that they drop off Today (recorded as
-    // missed on the member card) so old postcards don't pile up on later days.
-    const ed = effectiveDay(it,m);
-    const GRACE = 7; // days a missed touchpoint keeps showing before it expires
-    if(usesRealDays(m,it)){                     // free weeks: the morning-after text goes off their real first session
-      const rd = realDay(m);
-      if(rd >= it.day && rd <= it.day + GRACE && !isHandled(m,it.id) && status(m)==='live') out.push(it);
-      return;
-    }
-    if(cd >= ed && cd <= ed + GRACE && !isHandled(m,it.id) && status(m)==='live') out.push(it);
+  JOURNEY.forEach(it=>{                       // the intro: due until it's done, before the clock starts
+    if(it.phase==='intro' && status(m)!=='done' && stillOpen(m,it.id,withHeld)) out.push(it);
   });
-  // free weeks: a personal check-in every seven days until their six weeks begin
-  if(inFreeWeeks(m) && status(m)==='live'){
-    const rd = realDay(m), GRACE = 7;
-    freeWeekCheckIns(m).forEach(it=>{
-      if(rd >= it.day && rd <= it.day + GRACE && !isHandled(m,it.id)) out.push(it);
-    });
-  }
+  const c = checkinDue(m, withHeld);
+  if(c) out.push(c.item);
   return out;
 }
 
@@ -4948,6 +4941,46 @@ function startOverdue(m){
   return !!m && !!m.booked && today0() > m.booked;
 }
 
+/* ---------------- The jobs, once ----------------
+   Everything that needs doing today on each side, with the day it was due and how late it is.
+   Today's moves, Home and every badge read these two lists, so a number on one screen is the same
+   number on the next. `withHeld` also keeps rows ticked a few seconds ago, for the screens that
+   draw them; the counts never ask for those. */
+function onbJobs(withHeld){
+  const out = [], add = (kind,m,key,what,due,more)=>{ if(withHeld || !isHeld(m.id,key)) out.push(Object.assign({ tk:'onboarding', kind, m, key, what, due, late:lateBy(due) }, more)); };
+  const or = (m,key,yes)=> yes || isHeld(m.id,key);
+  members.forEach(m=>{
+    dueToday(m,withHeld).forEach(item=>{
+      const intro = item.phase==='intro';
+      add(intro?'intro':'touch', m, dayKeyFor(m,item), tpTitle(item), intro ? null : dueOn(m,item), { item });
+    });
+    if(or(m,'followup',followUpDue(m))) add('followup', m, 'followup', 'Follow up', m.followUpOn);
+    if(or(m,'paymove',needsPaymentMove(m))) add('paymove', m, 'paymove', 'Move their membership payment', null);
+    if(or(m,'startclock',awaitingStart(m))) add('start', m, 'startclock', 'Confirm their first session', m.booked||null);
+  });
+  // a challenger who has already become a member has their birthday on the member list instead
+  const superseded = birthdaySupersededChallengers();
+  members.forEach(m=>{ if(!superseded.has(m) && or(m,'birthday',birthdayDue(m))) add('birthday', m, 'birthday', 'Birthday', addDays(today0(), birthdayDaysAway(m))); });
+  return out;
+}
+function retJobs(withHeld){
+  const out = [], add = (kind,m,id,key,what,due,more)=>{ if(withHeld || !isHeld(id,key)) out.push(Object.assign({ tk:'retention', kind, m, id, key, what, due, late:lateBy(due) }, more)); };
+  retention.forEach(m=>{
+    memberDueToday(m,withHeld).forEach(item=>add('touch', m, m.id, item.id, item.title, addDays(m.joined,item.day), { item }));
+    const run = attendanceAlert(m); if(run) add('alert', m, m.id, run.key, 'Attendance dropping', null, { run });
+    if(birthdayDue(m) || isHeld(m.id,'birthday')) add('birthday', m, m.id, 'birthday', 'Birthday', addDays(today0(), birthdayDaysAway(m)));
+  });
+  // the At Risk ten from TeamUp, minus anyone who already has a journey job today
+  const risk = taRisk(), busy = new Set(out.filter(j=>j.kind==='touch').map(j=>{ const t = tuFor(j.m); return t && t.id; }).filter(Boolean));
+  if(risk) risk.top.filter(r=>!busy.has(r.t.id)).forEach(r=>add('risk', r.t, 'risk', r.t.id, 'Check in: no sessions booked', null, { r }));
+  wcLooseCards().forEach(c=>add('welcome', c, 'wc', c.contactId, 'Welcome card', new Date(c.createdAt).setHours(0,0,0,0), { c }));
+  acLooseCards().forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and fizz', parseDate(c.date), { c }));
+  const cu = cuTodayRows();
+  cu.today.forEach(b=>add('catchup', b, 'cu', b.id, 'Catch-up today at '+cuHour(b.time), today0(), { b }));
+  cu.fresh.forEach(b=>add('booking', b, 'cu', b.id, 'New catch-up booking', null, { b }));
+  return out;
+}
+
 /* ---------------- TODAY view ---------------- */
 function renderToday(){
   const banner = document.getElementById('todayBanner');
@@ -4956,63 +4989,19 @@ function renderToday(){
   // stated once rather than twice by two rules that disagreed.
   banner.innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>.`;
 
-  // gather all due items across members
-  let rows = [];
-  members.forEach(m=>{
-    dueToday(m).forEach(item=>{
-      const key = dayKeyFor(m,item);
-      const real = usesRealDays(m,item);            // free weeks: counted from their real first session
-      const cd = real ? realDay(m) : currentDay(m);
-      const ed = real ? item.day : effectiveDay(item,m);
-      // overdue = a dated touchpoint whose day has already passed
-      const overdue = item.phase==='journey' && item.day>=0 && cd > ed;
-      rows.push({m,item,key,overdue});
-    });
-  });
-
-  // Inside a column, chronological by journey day: the day-1 text above the day-7 pair.
-  // Channel used to lead this sort, because the columns WERE the channels — with week columns
-  // it would only shuffle the cards inside a week in an order no coach could name. Ties keep
-  // the order JOURNEY declares them in, the sort being stable.
+  // every job on this screen, from the one list the badges and Home read too
+  const jobs = onbJobs(true), of = kind => jobs.filter(j=>j.kind===kind);
+  const rows = jobs.filter(j=>j.kind==='intro' || j.kind==='touch').map(j=>({ m:j.m, item:j.item, key:j.key, overdue:j.late>0 }));
   rows.sort((a,b)=> a.item.day-b.item.day);
-
-  // Follow-ups deliberately PIERCE the inactive filter. dueToday() drops anyone who has
-  // left — which is right for journey touchpoints — but the whole point of a follow-up is
-  // to reconnect with someone after they've gone, so they're gathered separately here.
-  const fuRows = members.filter(followUpDue).sort((a,b)=> (a.followUpOn||0)-(b.followUpOn||0));
-
-  // Waiting on a first session. Gathered separately for the same reason follow-ups are: this
-  // is a STATE, not a dated touchpoint, so dueToday() has nothing to say about it. Soonest
-  // booked date first; anyone without a date yet sorts to the back.
+  const fuRows = of('followup').map(j=>j.m).sort((a,b)=> (a.followUpOn||0)-(b.followUpOn||0));
+  // soonest booked first; no date yet goes to the back
   const FAR = 8.64e15;
-  const startRows = members.filter(awaitingStart)
-    .sort((a,b)=> (a.booked||FAR) - (b.booked||FAR));
-
-  // Paid for a membership through the link part way through their challenge: their next
-  // payment needs moving in GHL so it lands a month after their challenge ends. A state, not a
-  // dated touchpoint, so gathered here like the two above. It stands until a coach says it's done.
-  const payRows = members.filter(needsPaymentMove);
-
-  // Birthdays inside the next week. Gathered here for the same reason as the two above: this
-  // is a DATE in the calendar, not a day in anybody's 42, so dueToday() has nothing to say
-  // about it. Soonest first, and today's before tomorrow's.
-  // Birthdays inside the next week — and a challenger who has ALREADY converted does not
-  // raise one here. Their member record raises it on the retention Today's moves instead, and
-  // the card, the bar and the balloons happen once. Two tasks on two screens for one birthday
-  // is worse than none: marking one done leaves the other standing, because they are separate
-  // records, so each coach can reasonably assume the other has it. Same rule as the merged
-  // tab, same function — current status wins.
-  const superseded = birthdaySupersededChallengers();
-  const bdayRows = members.filter(m=> !superseded.has(m) && birthdayDue(m))
-    .sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b) || a.name.localeCompare(b.name));
-  // …and the demo props, when somebody has asked to see them. Never counted, never sorted in
-  // among the real ones: they go under their own line at the end of the group.
+  const startRows = of('start').map(j=>j.m).sort((a,b)=> (a.booked||FAR) - (b.booked||FAR));
+  const payRows = of('paymove').map(j=>j.m);
+  const bdayRows = of('birthday').map(j=>j.m).sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b) || a.name.localeCompare(b.name));
+  // the demo props, when somebody has asked to see them: never counted, always under their own line
   const egRows = birthdayExampleTasks('onboarding');
-
-  // The tab badge is REAL work and nothing else, so the examples are missing from it on
-  // purpose — a prop must never make a coach think they have something to do.
-  document.getElementById('todayCount').textContent =
-    rows.length + fuRows.length + startRows.length + payRows.length + bdayRows.length;
+  document.getElementById('todayCount').textContent = onbJobs().length;
 
   // The empty state is a different question — it is "is there anything on this screen", not
   // "is there anything to do". A clear day is exactly when the examples get demonstrated, so
@@ -5091,7 +5080,7 @@ function renderToday(){
     fuRows.forEach(m=>{
       const overdue = today0() > m.followUpOn;
       const personal = m.personal ? `<div style="margin-top:8px">Remember: <b>${esc(m.personal)}</b></div>` : '';
-      html += `<div class="action followup" id="act-${m.id}-followup">
+      html += `<div class="action followup${heldCls(m.id,'followup')}" id="act-${m.id}-followup">
         <span class="ch followup">Follow-up</span>
         <div class="body" onclick="toggleExpand('${m.id}','followup')">
           <div class="who">
@@ -5106,10 +5095,8 @@ function renderToday(){
           </div>
         </div>
         <span class="chev" onclick="toggleExpand('${m.id}','followup')">▶</span>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();followUpDone('${m.id}')">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();followUpSnooze('${m.id}')">Snooze 30 days</button>
-        </div>
+        ${markBtns(m.id, 'followup', `<button class="btn sm primary mark" onclick="event.stopPropagation();followUpDone('${m.id}')">Done</button>
+          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();followUpSnooze('${m.id}')">Snooze 30 days</button>`)}
       </div>`;
     });
   }
@@ -5125,7 +5112,7 @@ function renderToday(){
     html += `<div class="group-label">Move a membership payment<span class="gcount">${payRows.length}</span></div>`;
     payRows.forEach(m=>{
       const end = challengeEnd(m);
-      html += `<div class="action awaiting" id="act-${m.id}-paymove">
+      html += `<div class="action awaiting${heldCls(m.id,'paymove')}" id="act-${m.id}-paymove">
         <span class="ch awaiting">Payment</span>
         <div class="body">
           <div class="who">
@@ -5133,9 +5120,9 @@ function renderToday(){
             <span class="ttl">Paid through the memberships link. In GHL, move their next payment to ${end?fmt(monthAfter(end)):'a month after their challenge ends'}</span>
           </div>
         </div>
-        <div class="await-actions">
+        ${isHeld(m.id,'paymove') ? markBtns(m.id,'paymove','') : `<div class="await-actions">
           <button class="btn sm start-btn" onclick="paymentMoved('${m.id}')">Done, payment moved</button>
-        </div>
+        </div>`}
       </div>`;
     });
   }
@@ -5145,7 +5132,7 @@ function renderToday(){
     startRows.forEach(m=>{
       const late = startOverdue(m);
       const dateVal = m.booked ? toDateInput(m.booked) : '';
-      html += `<div class="action awaiting" id="act-${m.id}-startclock">
+      html += `<div class="action awaiting${heldCls(m.id,'startclock')}" id="act-${m.id}-startclock">
         <span class="ch awaiting">To start</span>
         <div class="body">
           <div class="who">
@@ -5155,11 +5142,11 @@ function renderToday(){
             ${late?'<span class="overdue">Session date passed</span>':''}
           </div>
         </div>
-        <div class="await-actions">
+        ${isHeld(m.id,'startclock') ? markBtns(m.id,'startclock','') : `<div class="await-actions">
           <input type="date" class="await-date" value="${dateVal}" aria-label="First session date for ${esc(m.name)}"
             onchange="setBookedDate('${m.id}', this.value)">
-          <button class="btn sm start-btn" onclick="markFirstSession('${m.id}',true)">✓ First session attended — start clock</button>
-        </div>
+          <button class="btn sm start-btn" onclick="startClock('${m.id}')">✓ First session attended — start clock</button>
+        </div>`}
       </div>`;
     });
   }
@@ -5243,7 +5230,7 @@ function todayCardHtml(r){
   // separate, the day in a pill beside the title and Overdue up here, which meant reading two
   // places to answer one question. Together they are a status line, and the red is the only red
   // on the card. The corner holds the chevron too.
-  return `<div class="action ${chClass}${cbOpen.has(m.id+'-'+item.id)?' open':''}" id="act-${m.id}-${item.id}">
+  return `<div class="action ${chClass}${heldCls(m.id,key)}${cbOpen.has(m.id+'-'+item.id)?' open':''}" id="act-${m.id}-${item.id}">
         <div class="card-top">
           <span class="card-status">
             <span class="status-day">${dayLabel}</span>
@@ -5259,10 +5246,8 @@ function todayCardHtml(r){
           </div>
           ${detail}
         </div>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();toggleDone('${m.id}','${key}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();markMissed('${m.id}','${key}')">Missed</button>
-        </div>
+        ${markBtns(m.id, key, `<button class="btn sm primary mark" onclick="event.stopPropagation();toggleDone('${m.id}','${key}',true)">Done</button>
+          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();markMissed('${m.id}','${key}')">Missed</button>`)}
       </div>`;
 }
 
@@ -5338,7 +5323,8 @@ function retDoneTodayHtml(){
      - ticking a card does NOT move it. It stays where it is, marked done, for the rest of
        the week, so the board shows who has been checked in this week as well as who hasn't;
      - on Monday the calendar moves everyone along to the check-in due in the new week;
-     - anyone whose check-in was not ticked by Sunday stays where they are, in red, with how
+     - a check-in goes red the day after it was due (22 Dec 2026; it used to wait for the
+       Sunday). Anyone not ticked stays where they are with how
        many days late it is, until it is ticked — and then they go straight to where they
        should be.
 
@@ -5370,31 +5356,27 @@ function ciMonday(){ const t = today0(); return addDays(t, -((new Date(t).getDay
 /* Where a person's card goes, and what it says.
      item  the check-in the card is about
      done  it has been handled (ticked, or "couldn't reach them")
-     late  days since it fell due — only counted once the week it fell in has ended
+     late  days since it fell due (lateBy, the same rule as everywhere)
      due   the day it falls (or fell) due
    The day each check-in falls is worked out from the person's own journey day, so a pause or
    added time moves it exactly as it moves everything else on the tracker. */
 function ciNext(m){
-  const free = inFreeWeeks(m);
-  const cd = free ? realDay(m) : currentDay(m);
-  const seq = ciSequence(m);
-  const dueOf = it => addDays(today0(), (free ? it.day : effectiveDay(it,m)) - cd);
+  const free = inFreeWeeks(m), seq = ciSequence(m), day = free ? realDay(m) : currentDay(m);
   const mon = ciMonday(), sun = addDays(mon, 6);
-  // 1) a check-in from an EARLIER week that never got ticked keeps them there, late
-  const stuck = seq.find(it=> !isHandled(m,it.id) && dueOf(it) < mon);
-  // 2) otherwise the check-in that falls this week (the last one due by Sunday)
-  //    — or a later one, if that has already been ticked: a card never goes backwards
-  //    (ticks left over from an earlier challenge don't count for that — see ciStaleTicks)
-  const old = new Set(ciStaleTicks(m).map(it=>it.id));
-  const fallen = seq.filter(it=> dueOf(it) <= sun || (isHandled(m,it.id) && !old.has(it.id)));
-  const cur = stuck || fallen[fallen.length-1] || null;
   const colOf = it => free ? 'free' : 'w'+(CI_SEQ.indexOf(it.id)+1);
-  if(!cur) return {col: free ? 'free' : 'w1', item:null, done:false, late:null, due:null, day:cd};
-  const due = dueOf(cur), done = isHandled(m,cur.id);
+  // 1) one ticked a moment ago stays put; 2) then the oldest one not ticked, if its day falls by Sunday
+  const justNow = seq.find(it=> isHeld(m.id,it.id));
+  const stuck = justNow || seq.find(it=> !isHandled(m,it.id) && dueOn(m,it) <= sun);
+  // 3) otherwise the last one that has fallen, or a later one already ticked: a card never goes
+  //    backwards (ticks left over from an earlier challenge don't count for that, see ciStaleTicks)
+  const old = new Set(ciStaleTicks(m).map(it=>it.id));
+  const fallen = seq.filter(it=> dueOn(m,it) <= sun || (isHandled(m,it.id) && !old.has(it.id)));
+  const cur = stuck || fallen[fallen.length-1] || null;
+  if(!cur) return {col: free ? 'free' : 'w1', item:null, done:false, late:null, lateBy:0, due:null, day};
+  const due = dueOn(m,cur), done = isHandled(m,cur.id), behind = lateBy(due);
   // the last check-in, done, and its week now over: nothing left
-  if(!free && done && cur.id===CI_SEQ[CI_SEQ.length-1] && due < mon) return {col:'done', item:null, done:true, late:null, due, day:cd};
-  return {col: colOf(cur), item:cur, done, due, day:cd,
-    late: (!done && due < mon) ? Math.round((today0()-due)/MS_DAY) : 0};
+  if(!free && done && !justNow && cur.id===CI_SEQ[CI_SEQ.length-1] && due < mon) return {col:'done', item:null, done:true, late:null, lateBy:0, due, day};
+  return {col: colOf(cur), item:cur, done, due, day, held:!!justNow, lateBy:behind, late: done ? 0 : behind};
 }
 /* Ticks that are older than the person's start date. It happens when somebody comes back for a
    second challenge and their record is given a new start without the old ticks being cleared:
@@ -5418,7 +5400,8 @@ function ciStaleTicks(m){
   });
 }
 function ciPeople(){
-  return members.filter(m=> hasStarted(m) && !isInactive(m) && (status(m)==='live' || status(m)==='paused'))
+  // on the clock, or paused, and nothing decided yet. Past the last day only while a check-in is still open.
+  return members.filter(m=> hasStarted(m) && !m.outcome && (status(m)!=='done' || checkinDue(m,true)))
     .map(m=>Object.assign({m, paused: status(m)==='paused', stale: ciStaleTicks(m).length>0}, ciNext(m)));
 }
 const ciDay = ts => new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
@@ -5446,20 +5429,22 @@ function renderCheckins(){
   if(!el) return;
   const people = ciPeople();
   const open = people.filter(p=>p.item && !p.done && !p.paused);
-  const late = open.filter(p=>p.late>0).length, todo = open.length-late;
+  const now = people.map(p=>checkinDue(p.m)).filter(Boolean);
+  const late = now.filter(c=>c.late>0).length, today = now.length-late, soon = open.length-now.length;
   const badge = document.getElementById('ciCount');
-  if(badge) badge.textContent = open.length;
+  if(badge) badge.textContent = now.length;                   // due today or late, as on Today's moves
   const cols = CI_COLS.filter(c=> c.key!=='free' || people.some(p=>p.col==='free'));
   const summary = !people.length ? 'Nobody is on the clock yet.'
     : !open.length ? '<span class="ci-pill done">Everyone checked in this week</span>'
-    : [late ? `<span class="ci-pill late">${late} late</span>` : '', todo ? `<span class="ci-pill today">${todo} to do this week</span>` : ''].join('');
+    : [late ? `<span class="ci-pill late">${late} late</span>` : '', today ? `<span class="ci-pill today">${today} due today</span>` : '', soon ? `<span class="ci-pill">${soon} later this week</span>` : ''].join('');
   // still to do first (late at the top), then the ones already done this week, then paused
-  const rank = p => p.paused ? 3 : (p.done || !p.item) ? 2 : p.late>0 ? 0 : 1;
+  // (one ticked a moment ago keeps its place, so the next card doesn't slide under the finger)
+  const rank = p => p.paused ? 3 : ((p.done && !p.held) || !p.item) ? 2 : p.lateBy>0 ? 0 : 1;
   el.innerHTML = `<div class="ci-head"><h2>Check-ins</h2><p class="ci-sum">${summary}</p>
-      <p class="ci-how">Each column is the check-in <b>due this week</b>. Tick it when it’s done; everyone moves along on Monday. Anyone not ticked stays put and goes red.</p></div>`
+      <p class="ci-how">Each column is the check-in <b>due this week</b>. Tick it when it’s done; everyone moves along on Monday. Not ticked by the day after it’s due? It goes red and stays put.</p></div>`
     + `<div class="ci-board" style="grid-template-columns:repeat(${cols.length},minmax(124px,1fr))">`
     + cols.map(c=>{
-        const mine = people.filter(p=>p.col===c.key).sort((a,b)=> rank(a)-rank(b) || (b.late||0)-(a.late||0) || (a.due||0)-(b.due||0) || a.m.name.localeCompare(b.m.name));
+        const mine = people.filter(p=>p.col===c.key).sort((a,b)=> rank(a)-rank(b) || (b.held||!b.done?b.lateBy:0)-(a.held||!a.done?a.lateBy:0) || (a.due||0)-(b.due||0) || a.m.name.localeCompare(b.m.name));
         return `<section class="ci-col${c.key==='done'?' ci-done':''}" data-col="${c.key}">
           <header class="ci-colhead" title="${c.tip}"><span class="ci-coltitle">${c.title}</span><span class="ci-n">${mine.length}</span></header>`
           + (mine.length ? mine.map(ciCardHtml).join('') : `<div class="ci-empty">Nobody this week</div>`)
@@ -5509,7 +5494,8 @@ function ciBack(id){
   const handled = ciSequence(m).filter(it=>isHandled(m,it.id));
   const last = (n.item && n.done) ? n.item : handled[handled.length-1];
   if(!last) return;
-  const before = tpSnapshot(m);
+  const before = tpSnapshot(m,last.id), k = heldKey(id,last.id);
+  if(held.has(k)) letGo(k, true);
   m.completed = (m.completed||[]).filter(k=>k!==last.id);
   m.missed = (m.missed||[]).filter(k=>k!==last.id);
   if(m.doneMeta) delete m.doneMeta[last.id];
@@ -5517,7 +5503,7 @@ function ciBack(id){
   save(); renderAll();
   showToast('Unticked: '+firstNameOf(m)+', '+tpTitle(last), ()=>{
     const x = members.find(y=>y.id===id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
+    tpRestore(x, last.id, before);
     save(); renderAll();
   }, true);
 }
@@ -5533,7 +5519,7 @@ function renderCiDrawer(){
   const box = document.getElementById('ciDrawer');
   if(!box || !ciTarget) return;
   const m = members.find(x=>x.id===ciTarget);
-  if(!m || !hasStarted(m) || isInactive(m)){ ciClose(); return; }
+  if(!m || !hasStarted(m) || m.outcome){ ciClose(); return; }
   const stale = ciStaleTicks(m);
   const p = Object.assign({m, paused: status(m)==='paused', stale: stale.length>0}, ciNext(m));
   const it = p.item, st = ciState(p), tot = totalDays(m), cd = currentDay(m);
@@ -5588,10 +5574,11 @@ function findPeople(q){
   const out = [];
   members.filter(m=>hit(m.name)).forEach(m=>{
     const st = status(m);
-    const where = st==='notstarted' ? 'Not started yet'
+    const where = m.outcome ? (m.outcome==='stayed' ? 'Stayed on' : m.dnf ? 'Didn’t finish' : 'Left')
+      : st==='notstarted' ? 'Not started yet'
       : st==='paused' ? 'Paused'
       : st==='live' ? (inFreeWeeks(m) ? 'Free weeks' : 'Day '+currentDay(m)+' of '+totalDays(m))
-      : m.outcome==='stayed' ? 'Stayed on' : m.outcome==='left' ? (m.dnf ? 'Didn’t finish' : 'Left') : 'Finished the 6 weeks';
+      : 'Finished the 6 weeks';
     // people on the clock first, then members, then those who have finished or left
     out.push({kind:'challenger', id:m.id, name:m.name, sub:where+(m.coach?' · Coach '+m.coach:''), tag:'6-week challenge',
       rank: st==='done' || m.outcome ? 2 : 0});
@@ -5715,13 +5702,13 @@ function buildChecklist(m,item){
 
 /* booked-date + start-the-clock block, shown inside the intro card */
 function buildStartBlock(m){
-  const dateVal = m.booked ? new Date(m.booked).toISOString().slice(0,10) : '';
+  const dateVal = m.booked ? toDateInput(m.booked) : '';
   if(hasStarted(m)){
     return `<div class="startblock started">
       <div class="sb-row">
         <span class="sb-tick">✓</span>
         <span class="sb-txt">${(m.sixStart && m.sixStart > m.day0) ? `First session was <b>${fmt(m.day0)}</b> · six weeks ${today0() < m.sixStart ? 'start' : 'started'} <b>${fmt(m.sixStart)}</b>` : `Clock started — Day 0 was <b>${fmt(m.day0)}</b>`}</span>
-        <button class="btn sm ghost" onclick="event.stopPropagation();markFirstSession('${m.id}',false)">Undo</button>
+        <button class="btn sm ghost" onclick="event.stopPropagation();resetStart('${m.id}')">Undo</button>
       </div>
     </div>`;
   }
@@ -5940,40 +5927,141 @@ function cycleTouchpoint(m,key){
   else markTouchpointDone(m,key,true);
 }
 
-function toggleDone(id,key,val){
-  const m = members.find(x=>x.id===id); if(!m) return;
-  const before = tpSnapshot(m);
-  markTouchpointDone(m,key,val);
-  save(); renderAll();
-  if(val) tpToast(m,key,'Done',before);
+/* ---------------- "Done.", and a way back ----------------
+   A ticked row used to leave the moment it was pressed, so the next person slid up under the
+   finger and a double tap ticked them off too. Now the row stays where it is for a few seconds,
+   saying what was marked, with its own Undo; a bar at the bottom offers the same Undo. Then it goes.
+
+   Most ticks are saved straight away and Undo puts back only what that tick changed. The ones that
+   set something off outside the tracker (an intro's emails and guides, the GHL task behind a card)
+   carry a `job` instead: nothing at all is saved until the Undo time is up, so taking it back means
+   it never happened. The job is kept on the device until it has gone through, so shutting the
+   laptop inside those seconds doesn't lose it. */
+const UNDO_MS = 10000, TAP_GAP_MS = 600, HELD_CACHE = 'bsj_held';
+const held = new Map();                       // 'person|thing' -> { key, word, undo, job, timer }
+const heldKey = (id,key)=> id+'|'+key;
+const isHeld = (id,key)=> held.has(heldKey(id,key));
+let lastTick = 0;
+/* A second tap this soon after a tick is the same tap. */
+function tapTooSoon(isTick){
+  const now = Date.now();
+  if(now-lastTick < TAP_GAP_MS) return true;
+  if(isTick) lastTick = now;
+  return false;
 }
-function markMissed(id,key){
+const TICKS = '.mark,.missed-btn,.held-undo,.start-btn,.ci-tick,.ci-acts button,.decision button,.cell,.toast button,.bday-act',
+      OPENS = '.ci-card,.action,.nm-link';
+if(typeof document.addEventListener==='function') document.addEventListener('click', e=>{
+  const t = e.target; if(!t || !t.closest) return;
+  const tick = t.closest(TICKS);
+  if((tick || t.closest(OPENS)) && tapTooSoon(!!tick)){ e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+function readHeldJobs(){ try{ const l = JSON.parse(localStorage.getItem(HELD_CACHE)); return Array.isArray(l) ? l : []; }catch(e){ return []; } }
+function writeHeldJobs(l){ try{ if(l.length) localStorage.setItem(HELD_CACHE, JSON.stringify(l)); else localStorage.removeItem(HELD_CACHE); }catch(e){} }
+const dropHeldJob = jid=> writeHeldJobs(readHeldJobs().filter(j=>j.jid!==jid));
+
+/* Hold a row. `undo` for a tick already saved; `job` for one that waits. */
+function hold(id, key, o){
+  const k = heldKey(id,key); if(held.has(k)) letGo(k, true);
+  const h = Object.assign({ key:k }, o);
+  if(h.job){ h.job = Object.assign({ jid:newClientId('j'), who:taWho(), at:new Date().toISOString() }, h.job); writeHeldJobs(readHeldJobs().concat(h.job)); }
+  held.set(k, h);
+  h.timer = setTimeout(()=>letGo(k), UNDO_MS);
+  renderAll();
+  showToast(h.text, ()=>undoHeld(k), h.word!=='Done' && h.word!=='Sent' && h.word!=='Checked in');
+}
+/* Time's up: the row goes, and anything that was waiting happens now. */
+function letGo(k, quiet){
+  const h = held.get(k); if(!h) return;
+  held.delete(k); clearTimeout(h.timer);
+  if(h.job) runHeldJob(h.job);
+  if(!quiet){ lastTick = Date.now(); renderAll(); }      // rows have just moved: ignore a tap already on its way
+}
+function undoHeld(k){
+  const h = held.get(k); if(!h) return;
+  held.delete(k); clearTimeout(h.timer);
+  if(h.job) dropHeldJob(h.job.jid); else h.undo();
+  hideToast(); renderAll();
+}
+/* What each waiting tick does once its time is up. Safe to run twice. */
+async function runHeldJob(j){
+  try{
+    if(j.do==='tick'){
+      const list = j.list==='retention' ? retention : members, m = list.find(x=>x.id===j.id);
+      if(m && !isDone(m,j.key)){
+        markTouchpointDone(m, j.key, true);
+        if(j.who) (m.doneBy = m.doneBy||{})[j.key] = j.who;
+        m.doneMeta[j.key] = new Date(j.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+        if(j.list==='retention') saveRetention(); else save();
+      }
+    }else if(j.do==='card'){
+      const v = await editRow(j.row, { cards:{} }, v=>{ v.cards = v.cards||{}; const c = v.cards[j.id]; if(c && !c.sent) c.sent = { by:j.who, at:j.at }; });
+      if(j.row===WC_ROW_KEY) wcCards = v.cards; else acCards = v.cards;
+    }else if(j.do==='checkedin'){
+      const all = await editRow('member-notes', {}, v=>{ const l = Array.isArray(v[j.id]) ? v[j.id] : []; if(!l.some(n=>n.id===j.jid)) v[j.id] = l.concat({ id:j.jid, type:'attendance', text:j.text, by:j.who, at:j.at }); });
+      taNotes = all;
+    }
+    dropHeldJob(j.jid); renderAll();
+  }catch(e){ showToast('Not saved yet. It’ll try again when you’re back online.', null, true); }
+}
+/* Anything left waiting when the page was shut, or when there was no signal. */
+let heldRun = null;
+function runLeftoverJobs(){
+  if(!sb || offlineBoot || heldRun) return heldRun;
+  const live = new Set([...held.values()].filter(h=>h.job).map(h=>h.job.jid));
+  heldRun = (async()=>{ for(const j of readHeldJobs().filter(j=>!live.has(j.jid))) await runHeldJob(j); })().finally(()=>{ heldRun = null; });
+  return heldRun;
+}
+/* Leaving the page or locking the phone counts as time's up. */
+function letWaitingGo(){ const l = [...held.values()].filter(h=>h.job); l.forEach(h=>letGo(h.key, true)); if(l.length) hideToast(); }
+if(typeof document.addEventListener==='function') document.addEventListener('visibilitychange', ()=>{ if(document.hidden) letWaitingGo(); });
+
+/* The buttons on a row: its own, or what was just marked and the way back. */
+function markBtns(id, key, html){
+  const h = held.get(heldKey(id,key));
+  return `<div class="mark-btns">${h ? `<span class="held-word">${h.word}</span><button type="button" class="btn sm held-undo" onclick="event.stopPropagation();undoHeld('${esc(h.key)}')">Undo</button>` : html}</div>`;
+}
+const heldCls = (id,key)=> isHeld(id,key) ? ' held' : '';
+
+/* One tick on one person, and how to put back that tick and nothing else. */
+function tpSnapshot(m,key){
+  return { done:isDone(m,key), missed:isMissed(m,key), meta:(m.doneMeta||{})[key], by:(m.doneBy||{})[key] };
+}
+function tpRestore(m,key,was){
+  const put = (l,on)=>{ l = (l||[]).filter(k=>k!==key); return on ? l.concat(key) : l; };
+  m.completed = put(m.completed, was.done); m.missed = put(m.missed, was.missed);
+  m.doneMeta = m.doneMeta||{}; if(was.meta===undefined) delete m.doneMeta[key]; else m.doneMeta[key] = was.meta;
+  if(was.by!==undefined) (m.doneBy = m.doneBy||{})[key] = was.by; else if(m.doneBy) delete m.doneBy[key];
+}
+const TP_LISTS = {
+  members:{ get:()=>members, save:()=>save(), waits:['intro'], title:key=>{ const it = JOURNEY.find(j=>j.id===key); return it ? tpTitle(it) : 'check-in'; } },
+  retention:{ get:()=>retention, save:()=>saveRetention(), waits:['welcome_card','anniversary'], title:key=>{ const it = MEMBER_JOURNEY.find(j=>j.id===key); return it ? it.title : 'check-in'; } }
+};
+/* Every Done, Couldn't reach them and table tap goes through here. */
+function tickWith(which, id, key, word, change){
+  const L = TP_LISTS[which], m = L.get().find(x=>x.id===id); if(!m) return;
+  const text = word+': '+firstNameOf(m)+', '+L.title(key);
+  if(word==='Done' && L.waits.includes(key) && !isDone(m,key)) return hold(id, key, { word, text, job:{ do:'tick', list:which, id, key } });
+  const was = tpSnapshot(m,key);
+  change(m);
+  L.save();
+  hold(id, key, { word, text, undo:()=>{ const x = L.get().find(y=>y.id===id); if(x){ tpRestore(x,key,was); L.save(); } } });
+}
+function toggleDone(id,key,val){
+  if(val) return tickWith('members', id, key, 'Done', m=>markTouchpointDone(m,key,true));
   const m = members.find(x=>x.id===id); if(!m) return;
-  const before = tpSnapshot(m);
-  markTouchpointMissed(m,key);
-  save(); renderAll();
-  tpToast(m,key,'Missed',before);
+  markTouchpointDone(m,key,false); save(); renderAll();
+}
+function markMissed(id,key){ tickWith('members', id, key, 'Missed', m=>markTouchpointMissed(m,key)); }
+/* The next state a table cell goes to: empty, done, missed, empty. */
+function cellTap(which, id, key){
+  const m = TP_LISTS[which].get().find(x=>x.id===id); if(!m) return;
+  const h = held.get(heldKey(id,key)); if(h && h.job) return undoHeld(h.key);     // still waiting: tapping again takes it back
+  tickWith(which, id, key, isDone(m,key) ? 'Missed' : isMissed(m,key) ? 'Cleared' : 'Done', x=>cycleTouchpoint(x,key));
 }
 
-/* ---------------- "Done." — and a way back ----------------
-   A row leaves the screen the moment it is ticked, which is right, but it also means a slip of
-   the hand used to vanish with it. A small bar now says what was just marked and offers Undo
-   for a few seconds. Undo puts the three things a tick touches (completed, missed, doneMeta)
-   back exactly as they were. The intro is the one exception: its Done starts that person's
-   emails, which cannot be called back, so it is confirmed but not offered an Undo. */
 let toastTimer = null, toastUndo = null;
-function tpSnapshot(m){
-  return { completed:(m.completed||[]).slice(), missed:(m.missed||[]).slice(), doneMeta:Object.assign({}, m.doneMeta||{}), doneBy:Object.assign({}, m.doneBy||{}) };
-}
-function tpToast(m,key,word,before){
-  const it = JOURNEY.find(j=>j.id===key);
-  const undo = key==='intro' ? null : ()=>{
-    const x = members.find(y=>y.id===m.id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
-    save(); renderAll();
-  };
-  showToast(word+': '+firstNameOf(m)+', '+(it ? tpTitle(it) : 'check-in'), undo, word==='Missed');
-}
 function showToast(text, undo, quiet){
   const el = document.getElementById('toast');
   if(!el || !el.classList) return;
@@ -5983,7 +6071,7 @@ function showToast(text, undo, quiet){
   el.classList.remove('hide');
   if(typeof setTimeout==='function'){
     if(toastTimer && typeof clearTimeout==='function') clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 7000);
+    toastTimer = setTimeout(hideToast, UNDO_MS);
   }
 }
 function hideToast(){
@@ -6157,7 +6245,7 @@ function memberCardHtml(m){
       ? `<div class="mstart-note six-note">${free?'On their free weeks. ':''}Six weeks start ${fmt(m.sixStart)}</div>` : '';
     const tag = s==='notstarted' ? `<span class="tag notstarted">Not started</span>`
               : s==='live'?(free?`<span class="tag live">Free weeks</span>`:`<span class="tag live tag-day">Day ${cd} of ${tot}</span>`)
-              : s==='paused'?`<span class="tag paused">Paused</span>`
+              : s==='paused'?(m.outcome==='left'?'':`<span class="tag paused">Paused</span>`)
               : `<span class="tag done">Finished 6 weeks</span>`;
     const outcomeTag = m.outcome==='stayed' ? `<span class="tag member">Stayed ✓</span>`
                      : m.outcome==='left' ? `<span class="tag left">${m.dnf?'Didn’t finish':'Left'}</span>`
@@ -6229,12 +6317,12 @@ function memberCardHtml(m){
       ${payBox}
       ${decisionBlock}
       <div class="controls">
-        ${s==='paused'
+        ${s==='paused' && !isInactive(m)
           ? `<button class="btn sm primary" onclick="resume('${m.id}')">▶ Resume journey</button>`
           : (s==='live' && !isInactive(m)) ? `<button class="btn sm" onclick="pause('${m.id}')">⏸ Pause</button>
                           <button class="btn sm" onclick="openExt('${m.id}')">+ Add time</button>`
           : ''}
-        ${started && !isInactive(m) ? `<button class="btn sm ghost" onclick="markFirstSession('${m.id}',false)">Reset start</button>`:''}
+        ${started && !isInactive(m) ? `<button class="btn sm ghost" onclick="resetStart('${m.id}')">Reset start</button>`:''}
         <button class="btn sm ghost" onclick="openEdit('${m.id}')">Edit</button>
         <button class="btn sm ghost danger" onclick="removeMember('${m.id}')">Remove</button>
       </div>
@@ -6324,16 +6412,13 @@ function cellStatus(m,it){
   // not applicable: conditional item where the condition isn't met
   if(it.conditional && !m[it.conditional]) return 'na';
   if(isMissed(m,it.id)) return 'missed';
-  if(isDone(m,it.id)) return 'done';
+  if(isDone(m,it.id) || isHeld(m.id,it.id) && held.get(heldKey(m.id,it.id)).job) return 'done';
   // before the clock starts: intro is due, everything else just waits
   if(!hasStarted(m)) return it.phase==='intro' ? 'due' : 'future';
   if(status(m)==='paused') return 'future';
-  const cd = currentDay(m);
-  if(it.phase==='intro') return cd>3 ? 'overdue' : 'due';
-  const ed = effectiveDay(it,m);
-  if(cd < ed) return 'future';
-  if(cd <= ed + 7) return 'due';     // within grace window
-  return 'overdue';                   // missed
+  if(it.phase==='intro') return currentDay(m)>3 ? 'overdue' : 'due';
+  const due = dueOn(m,it);
+  return due > today0() ? 'future' : lateBy(due) ? 'overdue' : 'due';
 }
 
 /* The whole roster, not filteredMembers(). This table is the Whole journey half of TODAY'S
@@ -6383,53 +6468,66 @@ function renderMemberTable(){
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
       <span><i class="missed"></i> Missed ✕</span>
-      <span><i class="due"></i> Due now</span>
-      <span><i class="overdue"></i> Overdue (still time)</span>
+      <span><i class="due"></i> Due today</span>
+      <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
       <span>· Tap a cell to cycle done → missed → clear</span>
     </div>`;
 }
-function tableCellTap(mid,iid){
-  const m=members.find(x=>x.id===mid); if(!m) return;
-  cycleTouchpoint(m,iid);
-  save(); renderAll();
-}
+function tableCellTap(mid,iid){ cellTap('members', mid, iid); }
 
 /* Stopped coming before the six weeks were up. A plain 'left', so everything that already leaves
    leavers alone (check-ins, the chat, the automatic messages) does the same here, and it counts
    as someone who didn't stay. `dnf` only remembers that they never finished. */
-function didntFinish(id){
+const OUTCOME_FIELDS = ['outcome','signedUp','followUpOn','followUpStatus','dnf','paymentMoved'];
+/* Record what somebody decided, say so, and offer the way back. "Stayed on" makes them a member on
+   the other tracker; undoing it takes that record away again, but only if nobody has added
+   anything to it since. */
+function decide(id, outcome, say, more){
   const m=members.find(x=>x.id===id); if(!m) return;
-  const was={ outcome:m.outcome||null, followUpOn:m.followUpOn||null, followUpStatus:m.followUpStatus||null };
-  setOutcome(id,'left');
-  m.dnf={ at:toDateInput(today0()), day:currentDay(m) };
+  const was = OUTCOME_FIELDS.map(f=>[f, f in m, m[f]]), had = memberFromChallenger(id);
+  applyOutcome(m, outcome); if(more) more(m);
+  const now = memberFromChallenger(id), made = !had && now, gone = had && !now ? had : null;
   save(); renderAll();
-  showToast(firstNameOf(m)+' marked as didn’t finish', ()=>{
+  const kept = !outcome && had && now ? '. Their member record stays, as it’s been used' : '';
+  showToast(say+': '+firstNameOf(m)+kept, ()=>{
     const x=members.find(y=>y.id===id); if(!x) return;
-    setOutcome(id, was.outcome); x.followUpOn=was.followUpOn; x.followUpStatus=was.followUpStatus;
+    was.forEach(([f,there,v])=>{ if(there) x[f]=v; else delete x[f]; });
+    if(made) dropUnusedMember(x);
+    if(gone && !memberFromChallenger(id)){ retention.push(gone); saveRetention(); }
     save(); renderAll();
-  }, true);
+  }, outcome!=='stayed');
 }
 function setOutcome(id,outcome){
-  const m=members.find(x=>x.id===id); if(!m) return;
+  decide(id, outcome, outcome==='stayed' ? 'Stayed on' : outcome==='left' ? 'Left' : 'Decision undone');
+}
+function didntFinish(id){
+  decide(id, 'left', 'Didn’t finish', m=>{ m.dnf={ at:toDateInput(today0()), day:currentDay(m) }; });
+}
+function applyOutcome(m,outcome){
   // outcome: 'stayed' | 'left' | null (undecided)
+  const before = m.outcome;
   m.outcome = outcome; delete m.dnf;
-  // signedUp no longer unlocks anything on this tracker — the touchpoints it used to gate
-  // (the welcome card, then the month-1 and month-2 follow-ups) all live on the retention
-  // side now. It is kept because it still records the decision on the challenger themselves,
-  // and the whole-journey table reads it for the "· Member" marker beside their name.
-  if(outcome==='stayed'){
-    m.signedUp = true;
-    handOffToRetention(m);        // …and they become a member on the other tracker
-  }else if(outcome==='left'){
-    m.signedUp = false;
-  }else{ // undecided / undo
-    m.signedUp = false;
-  }
-  // A scheduled follow-up only makes sense for someone who has left. Changing the decision
-  // to "stayed", or undoing it entirely, takes the reminder off Today with it.
+  // signedUp is only a record of the decision: the whole-journey table reads it for "· Member"
+  m.signedUp = outcome==='stayed';
+  if(outcome==='stayed') handOffToRetention(m);          // they become a member on the other tracker
+  else if(before==='stayed') dropUnusedMember(m);
+  // A scheduled follow-up only makes sense for someone who has left
   if(outcome!=='left'){ m.followUpOn=null; m.followUpStatus=null; }
-  save(); renderAll();
+}
+/* Is this member record still exactly what "Stayed on" made, with nothing added since? */
+function memberUnused(r, m){
+  const blank = v => v==null || v===false || v==='' || Array.isArray(v) && !v.length || isObj(v) && !Object.keys(v).length;
+  const copied = ['name','email','coach','personal','notes','dob'];
+  return copied.every(k=> blank(r[k]) && blank(m[k]) || r[k]===m[k])
+    && r.joined===(r.madeWith||challengeEnd(m))
+    && Object.keys(r).every(k=> copied.includes(k) || ['id','joined','madeWith','fromChallenger'].includes(k) || blank(r[k]));
+}
+function dropUnusedMember(m){
+  const r = memberFromChallenger(m.id);
+  if(!r || !memberUnused(r,m)) return false;
+  retention = retention.filter(x=>x!==r); saveRetention();
+  return true;
 }
 function isInactive(m){ return m.outcome==='left'; }
 /* ---- Has this person gone? ----
@@ -6456,9 +6554,9 @@ function hasLeft(m){
    The link is the member's fromChallenger. It is what makes this idempotent, and idempotency
    is the whole safety story here: setOutcome runs on every tap of "Stayed on", including
    taps that undo and redo the decision, so the ONLY thing standing between a converted
-   challenger and a duplicate member is this lookup. Undoing the decision deliberately leaves
-   the member behind — they joined the gym; an outcome toggle on the other tracker is not a
-   reason to delete them — and the link stops a second copy appearing if it is set again.
+   challenger and a duplicate member is this lookup. Undoing the decision
+   takes the member away again if the record is untouched (22 Dec 2026); once anything has been
+   added to it, it stays, and the link stops a second copy appearing if it is set again.
 
    Notes are copied at this moment and not kept in step afterwards; two-way sync is a later
    stage. */
@@ -6494,6 +6592,7 @@ function handOffToRetention(m){
     birthdayIgnored: false,
     birthdayActionedYear: null
   };
+  member.madeWith = member.joined;            // so an undo can tell whether anybody has changed it since
   retention.push(member);
   saveRetention();                            // its own list, its own row, its own sync
   return member;
@@ -6514,7 +6613,7 @@ function openFollowUp(id){
   document.getElementById('fuWho').textContent=m.name;
   // default 30 days out, but it's only a default — pick any date
   document.getElementById('fu-date').value = toDateInput(m.followUpOn || addDays(today0(),FOLLOW_UP_DAYS));
-  document.getElementById('fuBg').classList.add('show');
+  formShow('fuBg');
 }
 function closeFollowUp(){ document.getElementById('fuBg').classList.remove('show'); fuTarget=null; }
 function confirmFollowUp(){
@@ -6522,24 +6621,25 @@ function confirmFollowUp(){
   if(!m){ closeFollowUp(); return; }
   const v=document.getElementById('fu-date').value;
   const when = v ? parseDate(v) : addDays(today0(),FOLLOW_UP_DAYS);
-  // Exactly what the Left button does — same outcome, same signedUp handling — so they
-  // count identically in the conversion bar. No new outcome type.
-  m.outcome='left';
-  m.signedUp=false;
-  m.followUpOn=when;
-  m.followUpStatus='pending';
-  closeFollowUp(); save(); renderAll();
+  // Exactly what the Left button does, so they count identically in the conversion bar
+  const id=m.id; closeFollowUp();
+  decide(id, 'left', 'Left, follow up '+fmt(when), x=>{ x.followUpOn=when; x.followUpStatus='pending'; });
+}
+/* A change to a few boxes on one challenger, held on Today's moves with its own Undo. */
+function tickFields(id, key, word, text, fields, change){
+  const m=members.find(x=>x.id===id); if(!m) return;
+  const was = copy(Object.fromEntries(fields.map(f=>[f, m[f]===undefined ? null : m[f]])));
+  change(m); save();
+  hold(id, key, { word, text:text+': '+firstNameOf(m), undo:()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); } } });
 }
 function followUpDone(id){
-  const m=members.find(x=>x.id===id); if(!m) return;
-  m.followUpStatus='done';           // off Today for good; the date stays as a record
-  save(); renderAll();
+  tickFields(id, 'followup', 'Done', 'Followed up', ['followUpStatus'], m=>{ m.followUpStatus='done'; });   // the date stays as a record
 }
 function followUpSnooze(id){
-  const m=members.find(x=>x.id===id); if(!m) return;
-  m.followUpOn=addDays(today0(),FOLLOW_UP_DAYS);  // 30 days from TODAY, not from the old date
-  m.followUpStatus='pending';
-  save(); renderAll();
+  tickFields(id, 'followup', 'Snoozed', 'Back in 30 days', ['followUpOn','followUpStatus'], m=>{
+    m.followUpOn=addDays(today0(),FOLLOW_UP_DAYS);  // 30 days from TODAY, not from the old date
+    m.followUpStatus='pending';
+  });
 }
 
 /* ---------------- Notes: one set per client, kept in GHL ----------------
@@ -6750,6 +6850,20 @@ function markFirstSession(id, done){
   }
   save(); renderAll();
 }
+const START_FIELDS = ['firstSessionDone','day0','pausedAt','pausedDays','extraDays'];
+/* Reset start wipes their start date, any pause and any added days, so it asks first by name. */
+function resetStart(id){
+  const m=members.find(x=>x.id===id); if(!m) return;
+  const extra = [m.pausedAt||m.pausedDays ? 'their paused days' : '', m.extraDays ? 'the '+m.extraDays+' days you added' : ''].filter(Boolean).join(' and ');
+  if(!confirm(`Reset ${m.name}'s start?\n\nThey started on ${fmt(m.day0)}. This clears that date${extra?', '+extra:''} and puts them back to not started.`)) return;
+  const was = Object.fromEntries(START_FIELDS.map(f=>[f, m[f]===undefined ? null : m[f]]));
+  markFirstSession(id,false);
+  showToast('Start reset: '+firstNameOf(m), ()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); renderAll(); } }, true);
+}
+/* The tick on Today's moves that starts their clock. */
+function startClock(id){
+  tickFields(id, 'startclock', 'Clock started', 'Clock started', START_FIELDS, m=>{ m.firstSessionDone = true; m.day0 = m.booked || today0(); });
+}
 function setFirstSessionDate(id, dateStr){
   const m=members.find(x=>x.id===id); if(!m||!m.firstSessionDone) return;
   m.day0 = parseDate(dateStr);   // dateStr is a YYYY-MM-DD string from a date input
@@ -6762,7 +6876,7 @@ function finishDate(m){
   let base = today0();
   if(m.pausedAt) base = m.pausedAt; // while paused the finish floats; show projected from now anyway
   const from = inFreeWeeks(m) ? m.sixStart : today0();   // on their free weeks: six weeks from the day they begin
-  return from + remainingDays*MS_DAY;
+  return addDays(from, remainingDays);
 }
 
 /* ---------------- Membership start ----------------
@@ -6787,9 +6901,8 @@ function paidThroughLink(m){ return !!(challengeFlags[m.id] && challengeFlags[m.
 function needsPaymentMove(m){ return paidThroughLink(m) && !m.paymentMoved && m.outcome!=='left'; }
 function paymentMoved(id){
   const m=members.find(x=>x.id===id); if(!m) return;
-  m.paymentMoved = true;
-  if(!m.outcome){ setOutcome(id,'stayed'); return; }   // they joined, so they stayed on
-  save(); renderAll();
+  if(!m.outcome){ decide(id, 'stayed', 'Payment moved, stayed on', x=>{ x.paymentMoved = true; }); return; }   // they joined, so they stayed on
+  tickFields(id, 'paymove', 'Done', 'Payment moved', ['paymentMoved'], x=>{ x.paymentMoved = true; });
 }
 
 function pause(id){
@@ -6807,7 +6920,7 @@ function resume(id){
 
 /* extend modal */
 let extTarget=null;
-function openExt(id){ extTarget=id; document.getElementById('ext-days').value=7; document.getElementById('ext-reason').value=''; document.getElementById('extBg').classList.add('show'); }
+function openExt(id){ extTarget=id; document.getElementById('ext-days').value=7; document.getElementById('ext-reason').value=''; formShow('extBg'); }
 function closeExt(){ document.getElementById('extBg').classList.remove('show'); }
 function confirmExt(){
   const m=members.find(x=>x.id===extTarget); if(!m) return;
@@ -6830,7 +6943,7 @@ function openAdd(){
   document.getElementById('f-sixstart').value='';
   document.getElementById('f-mstart').value='';
   document.getElementById('f-mstart-field').style.display='none';   // nothing to override until they've started
-  document.getElementById('modalBg').classList.add('show');
+  formShow('modalBg');
 }
 function openEdit(id){
   const m=members.find(x=>x.id===id); if(!m) return;
@@ -6845,8 +6958,27 @@ function openEdit(id){
   document.getElementById('f-sixstart').value=m.sixStart?toDateInput(m.sixStart):'';
   document.getElementById('f-mstart').value=m.memberStart?toDateInput(m.memberStart):'';
   document.getElementById('f-mstart-field').style.display='';
-  document.getElementById('modalBg').classList.add('show');
+  formShow('modalBg');
 }
+/* Add/Edit forms: Escape and a tap outside close them, but ask first if something was changed. */
+const FORMS = { modalBg:()=>closeModal(), retModalBg:()=>closeRetModal(), extBg:()=>closeExt(), fuBg:()=>closeFollowUp() };
+const formWas = {};
+function formNow(id){
+  const bg = document.getElementById(id); if(!bg || !bg.querySelectorAll) return '';
+  return JSON.stringify([...bg.querySelectorAll('input,select,textarea')].map(f=> f.type==='checkbox' ? f.checked : f.value));
+}
+function formShow(id){ document.getElementById(id).classList.add('show'); formWas[id] = formNow(id); }
+function formLeave(id){
+  if(formNow(id)!==formWas[id] && !confirm('You’ve changed something. Close without saving it?')) return false;
+  FORMS[id](); return true;
+}
+if(typeof document.addEventListener==='function') document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  const top = [...document.querySelectorAll('.modal-bg.show')].pop();
+  if(!top || !FORMS[top.id]) return;
+  e.preventDefault(); e.stopImmediatePropagation();       // only the form closes, not the panel under it
+  formLeave(top.id);
+}, true);
 function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
 function saveMember(){
   const name=document.getElementById('f-name').value.trim();
@@ -7136,6 +7268,14 @@ function toggleBirthdayActioned(id, which){
   const nb = nextBirthday(m); if(!nb) return;          // no dob, nothing to action
   m.birthdayActionedYear = birthdayActioned(m) ? null : nb.year;
   birthdaySave(which); renderAll();
+}
+
+/* Done on Today's moves: the same thing, held with its own Undo like every other row. */
+function birthdayTick(id, which){
+  const m = birthdayRoster(which).find(x=>x.id===id), nb = m && nextBirthday(m); if(!nb) return;
+  const was = m.birthdayActionedYear;
+  m.birthdayActionedYear = nb.year; birthdaySave(which);
+  hold(id, 'birthday', { word:'Done', text:'Done: '+firstNameOf(m)+', birthday', undo:()=>{ const x = birthdayRoster(which).find(y=>y.id===id); if(x){ x.birthdayActionedYear = was; birthdaySave(which); } } });
 }
 
 /* The two actions on a card. Small, quiet and at the far end: they are the least important
@@ -7616,7 +7756,7 @@ function memberStarted(m){ return !!(m && m.joined); }
    quietly slide the anniversary a day early. */
 function memberDay(m){
   if(!memberStarted(m)) return 0;
-  return Math.max(0, Math.round((today0() - m.joined)/MS_DAY));
+  return Math.max(0, dayGap(m.joined, today0()));
 }
 function memberEffectiveGraceEnd(it){ return it.grace==null ? Infinity : it.day + it.grace; }
 
@@ -7635,53 +7775,31 @@ function memberEffectiveGraceEnd(it){ return it.grace==null ? Infinity : it.day 
    whole-journey grid with everything they were sent while they were with us, and still on the
    Birthdays tab under Left, where sending a card is a decision somebody makes rather than a
    task somebody is handed. */
-function memberDueToday(m){
+function memberDueToday(m, withHeld){
   if(!memberStarted(m)) return [];
   if(hasLeft(m)) return [];
   const cd = memberDay(m);
   return MEMBER_JOURNEY.filter(it=>
-    !isHandled(m,it.id) && cd >= it.day && cd <= memberEffectiveGraceEnd(it));
+    stillOpen(m,it.id,withHeld) && cd >= it.day && cd <= memberEffectiveGraceEnd(it));
 }
 /* …and the member journey's cellStatus(), for the whole-journey grid. */
 function memberCellStatus(m,it){
   if(isMissed(m,it.id)) return 'missed';
-  if(isDone(m,it.id)) return 'done';
+  if(isDone(m,it.id) || isHeld(m.id,it.id) && held.get(heldKey(m.id,it.id)).job) return 'done';
   if(!memberStarted(m)) return 'future';
-  const cd = memberDay(m);
-  if(cd < it.day) return 'future';
-  return cd <= memberEffectiveGraceEnd(it) ? 'due' : 'overdue';
+  const due = addDays(m.joined, it.day);
+  return due > today0() ? 'future' : lateBy(due) ? 'overdue' : 'due';
 }
 
 /* Done / Missed, the same two buttons as Today's moves on the onboarding side — the record
    mutation is shared, only the list and the save path are the member list's own. */
 function retToggleDone(id,key,val){
+  if(val) return tickWith('retention', id, key, 'Done', m=>markTouchpointDone(m,key,true));
   const m = retention.find(x=>x.id===id); if(!m) return;
-  const before = tpSnapshot(m);
-  markTouchpointDone(m,key,val);
-  saveRetention(); renderAll();
-  if(val) retToast(m,key,'Done',before);
+  markTouchpointDone(m,key,false); saveRetention(); renderAll();
 }
-function retMarkMissed(id,key){
-  const m = retention.find(x=>x.id===id); if(!m) return;
-  const before = tpSnapshot(m);
-  markTouchpointMissed(m,key);
-  saveRetention(); renderAll();
-  retToast(m,key,'Missed',before);
-}
-/* the same confirm-and-undo bar as the 42 days, for a member's touchpoints */
-function retToast(m,key,word,before){
-  const it = MEMBER_JOURNEY.find(j=>j.id===key);
-  showToast(word+': '+firstNameOf(m)+', '+(it ? it.title : 'check-in'), ()=>{
-    const x = retention.find(y=>y.id===m.id); if(!x) return;
-    x.completed = before.completed; x.missed = before.missed; x.doneMeta = before.doneMeta; if(before.doneBy) x.doneBy = before.doneBy;
-    saveRetention(); renderAll();
-  }, word==='Missed');
-}
-function retTableCellTap(mid,iid){
-  const m=retention.find(x=>x.id===mid); if(!m) return;
-  cycleTouchpoint(m,iid);
-  saveRetention(); renderAll();
-}
+function retMarkMissed(id,key){ tickWith('retention', id, key, 'Missed', m=>markTouchpointMissed(m,key)); }
+function retTableCellTap(mid,iid){ cellTap('retention', mid, iid); }
 
 /* ================= ATTENDANCE & ENGAGEMENT =================
    A GoTeamUp attendance export is the whole gym's bookings, one row per booking. Every week
@@ -8090,45 +8208,23 @@ function renderRetentionToday(){
   banner.innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>. `+
     `<span class="bn-rest"><strong>${live}</strong> member${live===1?'':'s'} with us right now.</span>`;
 
-  let rows = [];
-  retention.forEach(m=>{
-    memberDueToday(m).forEach(item=>{
-      rows.push({m, item, overdue: memberDay(m) > item.day});
-    });
-  });
+  const jobs = retJobs(true), of = kind => jobs.filter(j=>j.kind===kind);
+  const rows = of('touch').map(j=>({ m:j.m, item:j.item, overdue:j.late>0 }));
   const order = {physical:0, inperson:1, digital:2};
   rows.sort((a,b)=> order[a.item.ch]-order[b.item.ch] || a.item.day-b.item.day);
-
-  // Attendance alerts are gathered separately from the journey — they are not scheduled,
-  // they are noticed. They lead the list because they are the only thing here with a person
-  // quietly heading for the door behind it.
-  const alerts = [];
-  retention.forEach(m=>{
-    const run = attendanceAlert(m);
-    if(run) alerts.push({m, run});
-  });
-  alerts.sort((a,b)=> String(a.m.name||'').localeCompare(String(b.m.name||'')));
-  // …and the At Risk ten from TeamUp, minus anyone who already has a journey task today
-  const riskNow = taRisk();
-  const busyToday = new Set(rows.map(r=>{ const t = tuFor(r.m); return t && t.id; }).filter(Boolean));
-  const riskRows = riskNow ? riskNow.top.filter(r=>!busyToday.has(r.t.id)) : [];
-
-  // Birthdays inside the next week — the same window, the same rule and the same card the
-  // onboarding tracker uses, pointed at the member list. Gathered separately for the same
-  // reason as the alerts: this is a date in the calendar, not a day in anybody's journey.
-  const bdayRows = retention.filter(birthdayDue)
-    .sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b)
+  // Attendance alerts and the At Risk ten lead: a person quietly heading for the door is behind each one
+  const alerts = of('alert').sort((a,b)=> String(a.m.name||'').localeCompare(String(b.m.name||'')));
+  const riskRows = of('risk').map(j=>j.r);
+  const bdayRows = of('birthday').map(j=>j.m).sort((a,b)=> birthdayDaysAway(a)-birthdayDaysAway(b)
                 || String(a.name||'').localeCompare(String(b.name||'')));
 
   // …and the demo props that belong to THIS tracker, when somebody has asked to see them
   const egRows = birthdayExampleTasks('retention');
 
-  // the badge is real work and nothing else — a prop must never make a coach think they have
-  // something to do — while the empty state below is "is there anything on this screen"
+  // the badge is real work and nothing else: a prop must never make a coach think they have something to do
   const tally = document.getElementById('retTodayCount');
-  const wcLoose = wcLooseCards(), acLoose = acLooseCards();
-  const cuNow = cuTodayRows(), cuN = cuNow.today.length + cuNow.fresh.length;
-  if(tally) tally.textContent = rows.length + alerts.length + riskRows.length + bdayRows.length + wcLoose.length + acLoose.length + cuN;
+  const wcLoose = of('welcome').map(j=>j.c), acLoose = of('anniversary').map(j=>j.c), cuN = of('catchup').length + of('booking').length;
+  if(tally) tally.textContent = retJobs().length;
 
   if(!rows.length && !alerts.length && !riskRows.length && !bdayRows.length && !egRows.length && !wcLoose.length && !acLoose.length && !cuN){
     list.innerHTML = `<div class="empty"><div class="big">All caught up.</div>
@@ -8140,17 +8236,15 @@ function renderRetentionToday(){
   if(riskRows.length){
     alertHtml += `<div class="group-label">Check in: no sessions booked<span class="gcount">${riskRows.length}</span></div>`;
     riskRows.forEach(r=>{
-      alertHtml += `<div class="action attention">
+      alertHtml += `<div class="action attention${heldCls('risk',r.t.id)}" id="act-risk-${esc(r.t.id)}">
         <span class="ch attention">Check in</span>
         <div class="body" onclick="openTaProfile('${esc(r.t.id)}')">
           <div class="who"><span class="nm">${esc(r.t.name)}</span>${taNoteBtn(r.t)}
             <span class="ttl">No sessions booked this week · ${taSessions(r.last4)} in the last 4 weeks${r.lastSpan?' ('+r.lastSpan+')':''}, down from ${r.prev4} in the 4 weeks before${r.prevSpan?' ('+r.prevSpan+')':''}</span>
             <span class="day">${r.i.daysSince===null?'no sessions yet':'Last session '+(r.i.daysSince===0?'today':r.i.daysSince===1?'yesterday':r.i.daysSince+' days ago')}</span></div>
         </div>
-        <div class="mark-btns">
-          <button class="btn sm" onclick="event.stopPropagation();taCopyMsg('${esc(r.t.id)}',this)">Copy message</button>
-          <button class="btn sm primary mark" onclick="event.stopPropagation();taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button>
-        </div>
+        ${markBtns('risk', r.t.id, `<button class="btn sm" onclick="event.stopPropagation();taCopyMsg('${esc(r.t.id)}',this)">Copy message</button>
+          <button class="btn sm primary mark" onclick="event.stopPropagation();taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button>`)}
       </div>`;
     });
   }
@@ -8158,7 +8252,7 @@ function renderRetentionToday(){
     alertHtml += `<div class="group-label">Attendance to chase<span class="gcount">${alerts.length}</span></div>`;
     alerts.forEach(({m,run})=>{
       const trend = run.counts.join(' → ');
-      alertHtml += `<div class="action attention" id="act-${m.id}-${run.key}">
+      alertHtml += `<div class="action attention${heldCls(m.id,run.key)}" id="act-${m.id}-${run.key}">
         <span class="ch attention">Watch</span>
         <div class="body" onclick="toggleExpand('${m.id}','${run.key}')">
           <div class="who">
@@ -8175,10 +8269,8 @@ function renderRetentionToday(){
           </div>
         </div>
         <span class="chev" onclick="toggleExpand('${m.id}','${run.key}')">▶</span>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${run.key}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${run.key}')">Missed</button>
-        </div>
+        ${markBtns(m.id, run.key, `<button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${run.key}',true)">Done</button>
+          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${run.key}')">Missed</button>`)}
       </div>`;
     });
   }
@@ -8216,8 +8308,8 @@ function renderRetentionToday(){
     if(!g.length && !loose.length && !aLoose.length) return;
     html += `<div class="group-label">${label}<span class="gcount">${g.length + loose.length + aLoose.length}</span></div>`;
     aLoose.forEach(c=>{
-      const days = Math.round((Date.parse(c.date+'T12:00:00') - today0())/MS_DAY);
-      html += `<div class="action physical" id="act-ac-${esc(c.contactId)}">
+      const days = daysUntil(c.date);
+      html += `<div class="action physical${heldCls('ac',c.contactId)}" id="act-ac-${esc(c.contactId)}">
         <span class="ch physical">${CH_LABEL.physical}</span>
         <div class="body" onclick="toggleExpand('ac','${esc(c.contactId)}')">
           <div class="who"><span class="nm">${esc(c.name)}</span>
@@ -8227,14 +8319,12 @@ function renderRetentionToday(){
           <div class="detail">A year with us. A full year is a genuine achievement, so mark it properly.${acDetailHtml(c)}</div>
         </div>
         <span class="chev" onclick="toggleExpand('ac','${esc(c.contactId)}')">▶</span>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();acMarkSent('${esc(c.contactId)}')">Card and fizz sent</button>
-        </div>
+        ${markBtns('ac', c.contactId, `<button class="btn sm primary mark" onclick="event.stopPropagation();acMarkSent('${esc(c.contactId)}')">Card and fizz sent</button>`)}
       </div>`;
     });
     loose.forEach(c=>{
       const key = 'wc-'+c.contactId;
-      html += `<div class="action physical" id="act-${esc(key)}">
+      html += `<div class="action physical${heldCls('wc',c.contactId)}" id="act-${esc(key)}">
         <span class="ch physical">${CH_LABEL.physical}</span>
         <div class="body" onclick="toggleExpand('wc','${esc(c.contactId)}')">
           <div class="who"><span class="nm">${esc(c.name)}</span>
@@ -8243,14 +8333,12 @@ function renderRetentionToday(){
           <div class="detail">They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.${wcDetailHtml(c)}</div>
         </div>
         <span class="chev" onclick="toggleExpand('wc','${esc(c.contactId)}')">▶</span>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();wcMarkSent('${esc(c.contactId)}')">Card sent</button>
-        </div>
+        ${markBtns('wc', c.contactId, `<button class="btn sm primary mark" onclick="event.stopPropagation();wcMarkSent('${esc(c.contactId)}')">Card sent</button>`)}
       </div>`;
     });
     g.forEach(({m,item,overdue})=>{
       const chClass = item.ch==='inperson'?'inperson':item.ch;
-      html += `<div class="action ${chClass}" id="act-${m.id}-${item.id}">
+      html += `<div class="action ${chClass}${heldCls(m.id,item.id)}" id="act-${m.id}-${item.id}">
         <span class="ch ${chClass}">${CH_LABEL[item.ch]}</span>
         <div class="body" onclick="toggleExpand('${m.id}','${item.id}')">
           <div class="who">
@@ -8262,10 +8350,8 @@ function renderRetentionToday(){
           <div class="detail">${esc(stripTags(item.what))}${item.id==='welcome_card'?wcDetailHtml(wcCardFor(m)):''}${item.id==='anniversary'?acDetailHtml(acCardFor(m)):''}</div>
         </div>
         <span class="chev" onclick="toggleExpand('${m.id}','${item.id}')">▶</span>
-        <div class="mark-btns">
-          <button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${item.id}',true)">Done</button>
-          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${item.id}')">Missed</button>
-        </div>
+        ${markBtns(m.id, item.id, `<button class="btn sm primary mark" onclick="event.stopPropagation();retToggleDone('${m.id}','${item.id}',true)">Done</button>
+          <button class="btn sm ghost missed-btn" onclick="event.stopPropagation();retMarkMissed('${m.id}','${item.id}')">Missed</button>`)}
       </div>`;
     });
   });
@@ -8304,8 +8390,8 @@ function renderRetentionTable(){
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
       <span><i class="missed"></i> Missed ✕</span>
-      <span><i class="due"></i> Due now</span>
-      <span><i class="overdue"></i> Overdue</span>
+      <span><i class="due"></i> Due today</span>
+      <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
       <span>· Tap a cell to cycle done → missed → clear</span>
     </div>`;
@@ -8469,8 +8555,8 @@ function taInfo(t){
   const first = weeks.slice(0, TA_FIRST_WEEKS), firstDone = first.filter(w=>w!==now);
   const inFirst = !!t.since && weeks.length <= TA_FIRST_WEEKS;
   const lastDay = tuAtt && tuAtt.last && tuAtt.last[t.tid];
-  const daysSince = lastDay ? Math.floor((today0() - Date.parse(lastDay+'T00:00:00'))/86400000) : null;
-  const sinceDays = t.since ? Math.floor((today0() - Date.parse(t.since+'T00:00:00'))/86400000) : null;
+  const daysSince = lastDay ? dayGap(parseDate(lastDay), today0()) : null;
+  const sinceDays = t.since ? dayGap(parseDate(t.since), today0()) : null;
   const recent4 = done.slice(-4).map(n);
   const aim = TA_ENOUGH;
   const avgFirst = avgOf(firstDone.map(n));
@@ -8658,7 +8744,7 @@ const TA_RISK_TOP = 10, TA_NEW_DAYS = 30, TA_CHECKIN_QUIET_DAYS = 7;
 function taUpcoming(t){ const u = tuAtt && tuAtt.upcoming && tuAtt.upcoming[t.tid]; return Array.isArray(u) ? u : []; }
 function taCheckedInDays(t){
   const n = taNotesFor(t.id).filter(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'')).map(x=>Date.parse(x.at)).sort((a,b)=>b-a)[0];
-  return n ? Math.floor((Date.now()-n)/86400000) : null;
+  return n ? dayGap(new Date(n).setHours(0,0,0,0), today0()) : null;
 }
 /* Open gym bookings in the last 2 weeks. Nobody's there to tick them off, so they aren't sessions,
    but someone still booking it is a lot less of a worry: a friendly check in, not the ten. */
@@ -8676,7 +8762,7 @@ function taRisk(){
     if(taUpcoming(t).length) return;
     const done = i.done, n = w => tuCount(t.tid, w);
     const last4 = done.slice(-4).reduce((a,w)=>a+n(w),0), prev4 = done.slice(-8,-4).reduce((a,w)=>a+n(w),0);
-    const joinedDays = t.since ? Math.floor((today0()-Date.parse(t.since+'T00:00:00'))/86400000) : 9999;
+    const joinedDays = t.since ? dayGap(parseDate(t.since), today0()) : 9999;
     const r = { t, i, last4, prev4, drop: prev4 - last4, joinedDays, openGym: taOpenGym(t), checked: taCheckedInDays(t),
       lastSpan: taSpan(done.slice(-4)), prevSpan: taSpan(done.slice(-8,-4)) };
     if(joinedDays <= TA_NEW_DAYS) out.fresh.push(r); else out.rest.push(r);
@@ -8704,15 +8790,11 @@ async function taCopyMsg(id, btn){
   try{ await navigator.clipboard.writeText(txt); if(btn){ btn.textContent='Copied ✓'; setTimeout(()=>{btn.textContent='Copy message';},1600); } }
   catch(e){ prompt('Copy this message:', txt); }
 }
-async function taMarkCheckedIn(id){
+function taMarkCheckedIn(id){
   const who = taWho();
   if(!who) return;
-  const note = { id:'n'+Date.now().toString(36), type:'attendance', text: taOpenGym(tuMembers().find(x=>x.id===id)||{}) ? 'Checked in: using open gym' : 'Checked in: no sessions booked', by: who, at: new Date().toISOString() };
-  try{
-    const all = await editRow('member-notes', {}, v=>{ v[id] = (Array.isArray(v[id]) ? v[id] : []).concat(note); });
-    taNotes = all;
-  }catch(e){ alert('Couldn\'t save: '+e.message); return; }
-  renderAll();
+  const t = tuMembers().find(x=>x.id===id)||{};
+  hold('risk', id, { word:'Checked in', text:'Checked in: '+firstNameOf(t), job:{ do:'checkedin', id, text: taOpenGym(t) ? 'Checked in: using open gym' : 'Checked in: no sessions booked' } });
 }
 const taSessions = n => n===1 ? '1 session' : n+' sessions';
 /* "28 Sep – 25 Oct" for a run of finished ISO weeks (Monday of the first to Sunday of the last). */
@@ -8979,7 +9061,7 @@ function openRetAdd(){
   document.getElementById('rf-dob').value='';
   document.getElementById('rf-sessions').value='';
   document.getElementById('rf-joined').value=toDateInput(today0());   // today, for somebody joining now
-  document.getElementById('retModalBg').classList.add('show');
+  formShow('retModalBg');
 }
 function openRetEdit(id){
   const m=retention.find(x=>x.id===id); if(!m) return;
@@ -8993,7 +9075,7 @@ function openRetEdit(id){
   // null reads as an empty box, which is exactly what it means: nobody has said yet
   document.getElementById('rf-sessions').value = m.challengeSessions==null ? '' : m.challengeSessions;
   document.getElementById('rf-joined').value = m.joined ? toDateInput(m.joined) : '';
-  document.getElementById('retModalBg').classList.add('show');
+  formShow('retModalBg');
 }
 function closeRetModal(){ document.getElementById('retModalBg').classList.remove('show'); }
 /* What goes into storage from the sessions box: a whole number of sessions, or null.
@@ -9554,21 +9636,7 @@ function renderAll(){
    "late" is the Today screens' own (a dated touchpoint whose day has passed), so this list can
    only ever name rows that are flagged Overdue when you walk through the door. */
 function homeUrgent(){
-  const out = [];
-  members.forEach(m=>{
-    dueToday(m).forEach(item=>{
-      const real = usesRealDays(m,item);
-      const cd = real ? realDay(m) : currentDay(m), ed = real ? item.day : effectiveDay(item,m);
-      if(item.phase==='journey' && item.day>=0 && cd > ed) out.push({tk:'onboarding', m, what:tpTitle(item), late:cd-ed});
-    });
-  });
-  retention.forEach(m=>{
-    memberDueToday(m).forEach(item=>{
-      const late = memberDay(m) - item.day;
-      if(late > 0) out.push({tk:'retention', m, what:item.title, late});
-    });
-  });
-  return out.sort((a,b)=> b.late-a.late);
+  return onbJobs().concat(retJobs()).filter(j=>j.late>0).sort((a,b)=> b.late-a.late);
 }
 function homeUrgentHtml(){
   const rows = homeUrgent();
@@ -9811,11 +9879,11 @@ if(typeof window!=='undefined' && typeof window.addEventListener==='function'){
 }
 
 /* close modals on backdrop */
-document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
-document.getElementById('extBg').addEventListener('click',e=>{if(e.target.id==='extBg')closeExt();});
-document.getElementById('fuBg').addEventListener('click',e=>{if(e.target.id==='fuBg')closeFollowUp();});
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')formLeave('modalBg');});
+document.getElementById('extBg').addEventListener('click',e=>{if(e.target.id==='extBg')formLeave('extBg');});
+document.getElementById('fuBg').addEventListener('click',e=>{if(e.target.id==='fuBg')formLeave('fuBg');});
 document.getElementById('importBg').addEventListener('click',e=>{if(e.target.id==='importBg')closeImport();});
-document.getElementById('retModalBg').addEventListener('click',e=>{if(e.target.id==='retModalBg')closeRetModal();});
+document.getElementById('retModalBg').addEventListener('click',e=>{if(e.target.id==='retModalBg')formLeave('retModalBg');});
 // backdrop-close asks first if a note is half written
 document.getElementById('notesBg').addEventListener('click',e=>{if(e.target.id==='notesBg')closeNotes();});
 

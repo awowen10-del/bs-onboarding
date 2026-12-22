@@ -81,7 +81,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
     member("yr", "Yasmin Year", 365),
     member("quiet", "Quinn Quiet", 100),        // nothing due, but the card was sent
   ] });
-  app.ctx.retToggleDone("quiet", "welcome_card", true);
+  app.ctx.retToggleDone("quiet", "welcome_card", true); app.releaseNow();
 
   // the work is everything above the "Done today" strip (v400), which is where a touchpoint
   // ticked a moment ago now shows
@@ -120,7 +120,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
   const app = boot({ retention: [member("m", "Mo Month", 30)] });
   assert.deepStrictEqual(dueIds(app, app.findMember("m")), ["welcome_card", "day30"]);
 
-  app.ctx.retToggleDone("m", "day30", true);
+  app.ctx.retToggleDone("m", "day30", true); app.releaseNow();
   const m = app.findMember("m");
   assert.ok(m.completed.includes("day30"), "marked done");
   assert.ok(m.doneMeta.day30, "…and stamped with when");
@@ -151,15 +151,15 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
 
 /* ---------- 5: the whole-journey grid ---------- */
 {
-  const app = boot({ retention: [member("m", "Mo Month", 61)] });
+  const app = boot({ retention: [member("m", "Mo Month", 60)] });
   app.ctx.setRetTodayView("table");
   const h = app.html("retTodayTable");
 
   assert.ok(h.includes("Mo Month"), "the member is a row");
   ["Card", "Day 30", "Day 60", "1 year"].forEach((c) =>
     assert.ok(h.includes(">" + c + "<"), "column " + c));
-  assert.ok(/class="cell due"/.test(h), "day60 is due");
-  assert.ok(/class="cell overdue"/.test(h), "day30 has been missed");
+  assert.ok(/class="cell due"/.test(h), "day60 is due today");
+  assert.ok(/class="cell overdue"/.test(h), "day30 is late");
   assert.ok(/class="cell future"/.test(h), "the anniversary is a long way off");
   assert.ok(/retTableCellTap\((&#39;|')m\1,(&#39;|')day60\2\)/.test(h), "cells are tappable");
 
@@ -184,7 +184,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
 /* ---------- 6: nothing due reads as caught up, not as broken ---------- */
 {
   const app = boot({ retention: [member("q", "Quinn Quiet", 100)] });
-  app.ctx.retToggleDone("q", "welcome_card", true);
+  app.ctx.retToggleDone("q", "welcome_card", true); app.releaseNow();
   assert.ok(app.html("retTodayList").includes("All caught up"), "the empty state");
   assert.strictEqual(app.el("retTodayCount").textContent, "0");
 

@@ -37,7 +37,7 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
 
   // it carries the action itself — the whole point is not having to go to the Challengers tab
   assert.ok(/First session attended — start clock/.test(today), "the start control is on the task");
-  assert.ok(/markFirstSession\('c1',true\)/.test(today), "…wired to the real start handler");
+  assert.ok(/startClock\('c1'\)/.test(today), "…wired to the real start handler");
   assert.ok(/setBookedDate\('c1'/.test(today), "…and the booked-date field comes with it");
   assert.ok(today.includes("Booked " ), "the booked date shows on the row");
   // inline on the row, not folded away: nothing should stand between the coach and the one
@@ -83,7 +83,7 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
   const app = boot({ members: [introDone({ booked })] });
   assert.ok(hasStartTask(app), "waiting to start");
 
-  app.ctx.markFirstSession("c1", true);      // exactly what the task's button calls
+  app.ctx.startClock("c1"); app.releaseNow();   // exactly what the task's button calls
 
   const m = app.find("c1");
   assert.strictEqual(m.firstSessionDone, true, "the clock is running");

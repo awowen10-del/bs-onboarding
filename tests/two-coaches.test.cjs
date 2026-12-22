@@ -35,7 +35,7 @@ const row = (db, k = "roster") => db.table.get(k), one = (db, id) => row(db).fin
   assert.ok(row(db).every((m) => m.completed.includes("d1_text") && m.completed.includes("wk2")), "all 24 ticks survive");
   assert.deepEqual(row(db).map((m) => m.doneBy.d1_text), [...Array(12)].map((_, i) => ["Dan", "Gaz", "Grace", "Ash"][i % 4]));
   // 5. "Checked in" on two members at once
-  await Promise.all(four.map((a, i) => a.ctx.taMarkCheckedIn("m" + (i % 2)))); assert.equal(row(db, "member-notes").m0.length + row(db, "member-notes").m1.length, 4);
+  four.forEach((a, i) => a.ctx.taMarkCheckedIn("m" + (i % 2))); await Promise.all(four.map((a) => a.release())); await w(1500); assert.equal(row(db, "member-notes").m0.length + row(db, "member-notes").m1.length, 4);
   // 6. no internet: kept, shown as not saved, and added on top of what others did meanwhile
   db = {}; dan = await start("dan", db); const off = {}; gaz = await start("gaz", db, off);
   gaz.auth.offline = true; const gz = gaz; gz.ctx.toggleDone("p2", "d1_text", true); await w(600);

@@ -116,9 +116,9 @@ const challenger = (id, name, day, extra) => Object.assign({
   // three weeks in, the first two done: the third
   app = boot({ members: [challenger("a", "Annie", 21, { sixStart: daysFromToday(20), completed: ["intro", "d1_text", "fw1", "fw2"] })] });
   assert.deepEqual(ids(app, "a"), ["fw3"]);
-  // a week missed drops off after seven days, like any touchpoint
+  // a week missed stays, oldest first, until somebody marks it
   app = boot({ members: [challenger("a", "Annie", 16, { sixStart: daysFromToday(20), completed: ["intro", "d1_text"] })] });
-  assert.deepEqual(ids(app, "a"), ["fw2"]);
+  assert.deepEqual(ids(app, "a"), ["fw1"]);
   // no check-in is planned on or after the day the six weeks begin
   app = boot({ members: [challenger("a", "Annie", 14, { sixStart: daysFromToday(0), completed: ["intro", "d1_text", "fw1"] })] });
   assert.deepEqual(ids(app, "a"), [], "day 0 of the six weeks: no free weeks check-in");

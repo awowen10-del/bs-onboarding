@@ -30,7 +30,9 @@ const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const live = (id, name, day) => ({
   id, name, coach: "Grace",
   day0: daysFromToday(-day), booked: daysFromToday(-day), firstSessionDone: true,
-  completed: ["intro"], doneMeta: {}, checks: {}, missed: [],
+  // up to date but for the latest one: a person only ever has one check-in waiting
+  completed: ["intro", ...[["d1_text", 1], ["wk2", 7], ["wk3", 14], ["wk4", 21], ["wk5", 28], ["wk6", 35]].filter(([, d]) => day >= d).map(([k]) => k).slice(0, -1)],
+  doneMeta: {}, checks: {}, missed: [],
   outcome: null, signedUp: false, extraDays: 0, pausedDays: 0, pausedAt: null,
 });
 // somebody whose intro has not been run yet — the one card the intro lane holds
@@ -118,13 +120,13 @@ const countBadge = (html) => {
    element id. */
 {
   const app = boot({ members: [
-    live("a", "Sam Live", 8), live("b", "Dee Deep", 15), live("c", "Ell Late", 22),
+    live("z", "Zed Early", 3), live("a", "Sam Live", 8), live("b", "Dee Deep", 15), live("c", "Ell Late", 22),
   ] });
 
   assert.strictEqual(openWeek(app), 1, "week 1 is open");
   assert.strictEqual((folder(app).match(/class="week-panel"/g) || []).length, 1,
     "exactly one panel is rendered");
-  assert.deepStrictEqual(cardIds(panel(app)), ["act-a-d1_text"],
+  assert.deepStrictEqual(cardIds(panel(app)), ["act-z-d1_text"],
     "…holding week 1's card, which is the day-1 text");
   for (const hidden of ["act-b-wk3", "act-c-wk4"]) {
     assert.ok(!board(app).includes(hidden),
@@ -135,7 +137,7 @@ const countBadge = (html) => {
   assert.strictEqual(app.ctx.setOpenWeek(2), 2, "the tab reports the week it opened");
   assert.strictEqual(openWeek(app), 2);
   assert.deepStrictEqual(cardIds(panel(app)), ["act-a-wk2"], "week 2's card, and only its");
-  assert.ok(!board(app).includes("act-a-d1_text"), "…week 1's has gone from the page");
+  assert.ok(!board(app).includes("act-z-d1_text"), "…week 1's has gone from the page");
   assert.strictEqual((folder(app).match(/class="week-panel"/g) || []).length, 1,
     "still exactly one panel — the folder does not accumulate");
   assert.strictEqual(tab(app, 2).open, true, "the tab that was pressed is the one lit");
@@ -163,12 +165,12 @@ const countBadge = (html) => {
    opening each week and reading it. */
 {
   const app = boot({ members: [
-    live("a", "Sam Live", 8), live("b", "Dee Deep", 15), live("c", "Ell Late", 22),
+    live("z", "Zed Early", 3), live("a", "Sam Live", 8), live("b", "Dee Deep", 15), live("c", "Ell Late", 22),
     live("d", "Fay Far", 29), live("e", "Gus Gone", 36),
   ] });
   const inWeek = (w) => { app.ctx.setOpenWeek(w); return cardIds(panel(app)); };
 
-  assert.deepStrictEqual(inWeek(1), ["act-a-d1_text"], "day 1 → week 1, with day 0 in front of it");
+  assert.deepStrictEqual(inWeek(1), ["act-z-d1_text"], "day 1 → week 1, with day 0 in front of it");
   assert.deepStrictEqual(inWeek(2), ["act-a-wk2"], "day 7 → week 2, which is the week it opens");
   assert.deepStrictEqual(inWeek(3), ["act-b-wk3"], "day 14 → week 3");
   assert.deepStrictEqual(inWeek(4), ["act-c-wk4"], "day 21 → week 4");
@@ -208,7 +210,7 @@ const countBadge = (html) => {
   // Nothing else is due anywhere.
   const caughtUp = (id, name, day) =>
     Object.assign(live(id, name, day), { completed: ["intro", "d1_text", "wk2"] });
-  const app = boot({ members: [live("a", "Sam Live", 8), caughtUp("b", "Dee Deep", 14)] });
+  const app = boot({ members: [live("z", "Zed Early", 3), live("a", "Sam Live", 8), caughtUp("b", "Dee Deep", 14)] });
 
   assert.strictEqual(tab(app, 1).count, 1, "week 1 is carrying the day-1 text");
   assert.strictEqual(tab(app, 1).late, true, "…which is past its day, so it is red");
@@ -233,6 +235,7 @@ const countBadge = (html) => {
   assert.strictEqual(tab(fresh, 3).count, 1, "sanity: one in week 3");
   assert.strictEqual(tab(fresh, 3).late, false, "…and nothing late in it");
   fresh.ctx.toggleDone("b", "wk3", true);
+  fresh.releaseNow();
   assert.strictEqual(tab(fresh, 3).count, null, "done: the count goes");
 
   // and a tab says its state in words too, for anyone who cannot see the red
@@ -250,15 +253,15 @@ const countBadge = (html) => {
   assert.strictEqual(openWeek(app), 4, "it opens on week 4, the earliest week with anything in it");
 
   // finish week 4 and, untouched, it follows the work forward
-  app.ctx.toggleDone("c", "wk4", true);
+  app.ctx.toggleDone("c", "wk4", true); app.releaseNow();
   assert.strictEqual(openWeek(app), 6, "…and moves to week 6 when week 4 empties");
 
   // but a coach's own choice is pinned, including onto a week they then empty
-  const pinned = boot({ members: [live("a", "Sam Live", 8), live("e", "Gus Gone", 36)] });
+  const pinned = boot({ members: [live("a", "Sam Live", 3), live("e", "Gus Gone", 36)] });
   assert.strictEqual(openWeek(pinned), 1, "opens on week 1");
   pinned.ctx.setOpenWeek(6);
   assert.strictEqual(openWeek(pinned), 6, "…moves where it is told");
-  pinned.ctx.toggleDone("e", "wk6", true);
+  pinned.ctx.toggleDone("e", "wk6", true); pinned.releaseNow();
   assert.strictEqual(openWeek(pinned), 6,
     "…and stays there on the week just emptied, rather than jumping to the next job");
   assert.ok(/board-empty/.test(panel(pinned)), "…which is showing its empty state");
@@ -270,7 +273,7 @@ const countBadge = (html) => {
     "…with no counts on the row");
 
   // and a week that does not exist is refused rather than opening a panel that is not there
-  const app2 = boot({ members: [live("a", "Sam Live", 8)] });
+  const app2 = boot({ members: [live("a", "Sam Live", 3)] });
   app2.ctx.setOpenWeek(9);
   assert.strictEqual(openWeek(app2), 1, "week 9 does not exist, so nothing moved");
   app2.ctx.setOpenWeek(0);
@@ -401,7 +404,7 @@ const countBadge = (html) => {
    Spotting the late one is the reason to look at this screen at all, and with five weeks
    hidden it has to be sayable from outside the week it is in. */
 {
-  const app = boot({ members: [live("a", "Sam Live", 8), live("c", "Katie Leicester", 1)] });
+  const app = boot({ members: [live("a", "Sam Live", 3), live("c", "Katie Leicester", 1)] });
   const slice = (id) =>
     new RegExp('<div class="action [a-z]+" id="' + id + '"[\\s\\S]*?(?=<div class="action|$)')
       .exec(panel(app))[0];
@@ -409,7 +412,7 @@ const countBadge = (html) => {
   const late = slice("act-a-d1_text");
   assert.ok(/<span class="overdue-flag">Overdue<\/span>/.test(late),
     "a touchpoint whose day has passed is flagged on its card");
-  assert.ok(/<span class="card-status">\s*<span class="status-day">Day 8<\/span>\s*<span class="status-sep"[^>]*><\/span><span class="overdue-flag">Overdue<\/span>\s*<\/span>/.test(late),
+  assert.ok(/<span class="card-status">\s*<span class="status-day">Day 3<\/span>\s*<span class="status-sep"[^>]*><\/span><span class="overdue-flag">Overdue<\/span>\s*<\/span>/.test(late),
     "the late card's status line reads day, then a divider, then Overdue — one line, one order");
   assert.ok(late.indexOf("card-status") < late.indexOf('class="who"'),
     "…in the top rail, above the name, rather than beside the title");
@@ -433,13 +436,13 @@ const countBadge = (html) => {
 
 /* ---------- 10: marking a card still works, and only moves that card ---------- */
 {
-  const app = boot({ members: [live("a", "Sam Live", 8), live("b", "Dee Deep", 15)] });
+  const app = boot({ members: [live("a", "Sam Live", 8), live("b", "Dee Deep", 15), live("z", "Zed Early", 3)] });
   app.ctx.setOpenWeek(2);        // a coach working through week 2, where the day-7 check-in is
   assert.strictEqual(tab(app, 2).count, 1, "Sam's check-in is the one card in week 2");
-  assert.strictEqual(tab(app, 1).count, 1, "…his day-1 text is the one in week 1");
+  assert.strictEqual(tab(app, 1).count, 1, "…Zed's day-1 text is the one in week 1");
   assert.strictEqual(tab(app, 3).count, 1, "…and Dee's check-in the one in week 3");
 
-  app.ctx.toggleDone("a", "wk2", true);
+  app.ctx.toggleDone("a", "wk2", true); app.releaseNow();
   assert.ok(!panel(app).includes("act-a-wk2"), "the card leaves the panel when done");
   assert.strictEqual(tab(app, 2).count, null, "…and its week stops carrying a count");
   assert.strictEqual(tab(app, 1).count, 1, "…while the other weeks are untouched");
@@ -448,8 +451,8 @@ const countBadge = (html) => {
     "and it is 'wk2' that was ticked — the id is what Done writes, whatever the card is called");
 
   app.ctx.setOpenWeek(1);
-  assert.ok(panel(app).includes("act-a-d1_text"), "his day-1 text is still there to be marked");
-  app.ctx.markMissed("a", "d1_text");
+  assert.ok(panel(app).includes("act-z-d1_text"), "Zed's day-1 text is still there to be marked");
+  app.ctx.markMissed("z", "d1_text"); app.releaseNow();
   assert.deepStrictEqual(cardIds(panel(app)), [], "Missed clears its card too");
   assert.strictEqual(tab(app, 1).count, null, "…and the week stops carrying a count");
   assert.strictEqual(openWeek(app), 1, "…and the folder does not move out from under the coach");
@@ -572,7 +575,7 @@ const countBadge = (html) => {
     "the open week touches localStorage nowhere");
   assert.ok(!/key=eq\.[^']*week/i.test(HTML), "…and no realtime subscription carries it");
 
-  const again = boot({ members: [live("a", "Sam Live", 8)] });
+  const again = boot({ members: [live("a", "Sam Live", 3)] });
   assert.strictEqual(openWeek(again), 1, "a fresh load starts from the default, whatever the last did");
 }
 
@@ -589,19 +592,22 @@ const countBadge = (html) => {
     "…and none wired up in script either");
 
   // the board: the column is the check-in that falls due this week, and a tick does not move it
-  const app = boot({ members: [live("a", "Sam Live", 16)] });       // day 16: week 3
+  const wd = (new Date().getDay() + 6) % 7;                          // 0 = Monday
+  const app = boot({ members: [{ ...live("a", "Sam Live", 14 + wd), completed: ["intro"] }] });   // week 3 opened this Monday
   const sam = () => app.find("a");
   const col = () => app.ctx.ciNext(sam());
   // d1 (day 1) and wk2 (day 7) fell in earlier weeks and are not ticked, so Sam is held at the
   // first of them, late
   assert.strictEqual(col().col, "w1", "an unticked check-in from an earlier week holds them there");
   assert.ok(col().late > 0, "…and it says late");
-  // tick both, and Sam goes to the column of the check-in due this week — wk3 (day 14) or wk4
-  // (day 21), whichever falls by this Sunday
-  app.ctx.toggleDone("a", "d1_text", true); app.ctx.toggleDone("a", "wk2", true);
+  // tick both, and Sam goes to the column of the check-in due this week: wk3, which was Monday's
+  app.ctx.toggleDone("a", "d1_text", true);
+  assert.strictEqual(col().col, "w1", "a tick made a moment ago stays where it is");
+  app.releaseNow(); app.ctx.toggleDone("a", "wk2", true); app.releaseNow();
   const here = col();
-  assert.ok(["w3", "w4"].includes(here.col), "caught up: under the check-in due this week (" + here.col + ")");
-  assert.ok(!here.done && here.late === 0, "…still to do, not late");
+  assert.strictEqual(here.col, "w3", "caught up: under the check-in due this week");
+  assert.ok(!here.done, "…still to do");
+  assert.strictEqual(here.late, wd, "…and late from the day after it was due, not from the next Monday");
   app.ctx.ciDone("a");
   assert.strictEqual(col().col, here.col, "ticking does NOT move the card");
   assert.ok(col().done, "…it is marked done where it stands");

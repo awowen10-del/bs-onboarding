@@ -94,16 +94,17 @@ function tableHtml(app) {
    touchpoints come up, on the same day, flagged the same way. */
 {
   // the journey's own arithmetic, restated here independently of the app: a touchpoint is due
-  // from its day and stays due for a seven-day grace window
+  // from its day until it's marked, one per person, oldest first (22 Dec 2026: it used to vanish
+  // after seven days). Here the ones before the latest are ticked, so it's always the latest.
   const expected = (day) => [
     ["d1_text", 1], ["wk2", 7], ["wk3", 14],
     ["wk4", 21], ["wk5", 28], ["wk6", 35],
-  ].filter(([, d]) => day >= d && day <= d + 7).map(([id]) => id);
+  ].filter(([, d]) => day >= d).map(([id]) => id);
 
   for (let day = 1; day <= 45; day++) {
-    const app = boot({ members: [live("a", "Sam Live", day)] });
+    const want = expected(day), app = boot({ members: [{ ...live("a", "Sam Live", day), completed: ["intro", ...want.slice(0, -1)] }] });
     const due = app.ctx.dueToday(app.find("a")).map((it) => it.id).slice().sort().join(",");
-    assert.strictEqual(due, expected(day).sort().join(","),
+    assert.strictEqual(due, want.slice(-1).join(","),
       "day " + day + ": the same touchpoints are due as ever");
   }
 }
@@ -164,8 +165,9 @@ function tableHtml(app) {
    Today's card, the whole-journey table and the Playbook are three views of one journey, and
    the whole point of the rename is that a coach hears one name for one thing. */
 {
-  const app = boot({ members: [live("a", "Sam Live", 8), live("b", "Dee Deep", 15),
-    live("c", "Ell Late", 22), live("d", "Fay Far", 29), live("e", "Gus Gone", 36)] });
+  const upTo = (m, ...done) => ({ ...m, completed: ["intro", "d1_text", ...done] });
+  const app = boot({ members: [upTo(live("a", "Sam Live", 8)), upTo(live("b", "Dee Deep", 15), "wk2"),
+    upTo(live("c", "Ell Late", 22), "wk2", "wk3"), upTo(live("d", "Fay Far", 29), "wk2", "wk3", "wk4"), upTo(live("e", "Gus Gone", 36), "wk2", "wk3", "wk4", "wk5")] });
 
   // one week is on screen at a time, so each is opened and read in turn
   for (const [w, name] of [[2, "Week 2 check-in"], [3, "Week 3 check-in"], [4, "Week 4 check-in"],
@@ -182,7 +184,7 @@ function tableHtml(app) {
   assert.deepStrictEqual(heads,
     ["Challenger", "Day", "Intro", "Text", "Wk2", "Wk3", "Wk4", "Wk5", "Wk6"],
     "the table's week columns are Wk2 to Wk6, in journey order — and there is no Postcard");
-  assert.ok(tableHtml(app).includes("Sam Live · Week 2 check-in · due"),
+  assert.ok(tableHtml(app).includes("Sam Live · Week 2 check-in · overdue"),
     "…and a cell names its touchpoint the same way the card does");
 
   const pb = app.html("playbookList");
@@ -224,7 +226,7 @@ function tableHtml(app) {
    Overrides are keyed by id too, so they survived the rename by not noticing it. The one
    thing worth pinning is that the DEFAULT they fall back to is the new title, not the old. */
 {
-  const app = boot({ members: [live("a", "Sam Live", 8)] });
+  const app = boot({ members: [{ ...live("a", "Sam Live", 8), completed: ["intro", "d1_text"] }] });
   const wk2 = app.ctx.__t.JOURNEY.find((it) => it.id === "wk2");
   assert.strictEqual(app.ctx.tpTitle(wk2), "Week 2 check-in", "the default is the new name");
 

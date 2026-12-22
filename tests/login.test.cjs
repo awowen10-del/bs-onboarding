@@ -25,7 +25,7 @@ const row = (name, active = true) => ({ name, role: "coach", active });
   // what he does has his name on it
   app.ctx.toggleDone("sam", "d1_text", true); assert.equal(app.find("sam").doneBy.d1_text, "Dan");
   app.ctx.toggleDone("sam", "d1_text", false); assert.ok(!app.find("sam").doneBy.d1_text);
-  await app.ctx.taMarkCheckedIn("g1");
+  app.ctx.taMarkCheckedIn("g1"); await app.release();
   assert.equal(app.cloud.lastWriteTo("member-notes").value.g1[0].by, "Dan");
   // a device already signed in goes straight in; one whose coach has since been switched off does not
   const s = { access_token: "t", user: { email: "dan@x" } };

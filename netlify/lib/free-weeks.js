@@ -1,7 +1,8 @@
 /**
  * free-weeks.js — who trains free until a set day (Black Friday), and from when.
  *
- * NEXT YEAR: change all three dates below, before the first person can pay.
+ * NEXT YEAR: change all three dates below, before the first person can pay, and the same two
+ * (ASK_FROM, ASK_SIX) next to needsStartAnswer in index.html.
  * Dates are that day's midnight in Warrington, like every date on the tracker.
  */
 function ukMidnight(y, mo, d) {
@@ -28,4 +29,17 @@ function missingSixStart(m, tags, now) {
   if (made === null || made < BF_FROM || made >= BF_TO || now >= BF_SIX_START) return null;
   return (tags || []).map((t) => String(t).trim().toLowerCase()).includes(BF_TAG) ? BF_SIX_START : null;
 }
-module.exports = { ukMidnight, BF_TAG, BF_FROM, BF_TO, BF_SIX_START, missingSixStart };
+
+/* Joined in the run-up to January and nobody has said when their six weeks start: the tracker asks
+   the coach, and their challenge emails and weekly guides wait for the answer. For anyone the
+   payment didn't settle, like free weeks agreed on the phone. Either answer sets sixStartSet.
+   Not asked: a first session before the offer opened, or on or after the January start day.
+   Keep in step with needsStartAnswer() in index.html. */
+function needsStartAnswer(m, now) {
+  if (!m || m.sixStart || m.sixStartSet || m.outcome) return false;
+  const x = /^(?:op|m)(\d{13})/.exec(String(m.id || ''));
+  if (!x || Number(x[1]) < BF_FROM || Number(x[1]) >= BF_SIX_START) return false;
+  const begin = m.day0 || m.booked;
+  return begin ? begin >= BF_FROM && begin < BF_SIX_START : now < BF_SIX_START;
+}
+module.exports = { ukMidnight, BF_TAG, BF_FROM, BF_TO, BF_SIX_START, missingSixStart, needsStartAnswer };

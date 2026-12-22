@@ -69,7 +69,7 @@
 
 const MS_DAY = 86400000;
 const { editRow } = require('../lib/rows');
-const { missingSixStart } = require('../lib/free-weeks');
+const { missingSixStart, needsStartAnswer } = require('../lib/free-weeks');
 const BF_FIRST_LATEST = 14;   // days after the first session: later than this, a "well done on your first session" email is wrong
 const EMAIL_DAYS = [0, 2, 7, 14, 21, 28, 35, 37, 39, 41];
 const BF_FIRST = 'bf first session', BF_SOON = 'bf six weeks soon';
@@ -200,7 +200,9 @@ function plan(m, tags, t0, fromMs) {
     if (!has(BF_FIRST) && m.firstSessionDone && m.day0 && Math.round((t0 - m.day0) / MS_DAY) <= BF_FIRST_LATEST) add.push(BF_FIRST);
     if (!has(BF_SOON) && t0 >= m.sixStart - 6 * MS_DAY && t0 < m.sixStart) add.push(BF_SOON);
   }
-  {
+  /* Nobody has said if their six weeks start now or in January: no challenge email until they do. */
+  const ask = needsStartAnswer(m, t0);
+  if (!ask) {
     const sent = tags.map((t) => /^6wc day (\d+)$/.exec(t)).filter(Boolean).map((x) => Number(x[1]));
     const last = sent.length ? Math.max(...sent) : -1;
     const days = (joined ? EMAIL_DAYS.filter((d) => !SIGN_UP_DAYS.includes(d)) : EMAIL_DAYS).filter((d) => !(free && d === 0));
@@ -211,7 +213,7 @@ function plan(m, tags, t0, fromMs) {
     }
   }
   const running = !!m.firstSessionDone && !!m.day0;
-  const ended = running && day >= totalDays(m);
+  const ended = running && !ask && day >= totalDays(m);
   if (ended && !has('6wc finished')) add.push('6wc finished');
   /* Membership starts the day the challenge ends, or on the date a coach typed on the tracker. */
   const startDue = m.memberStart ? t0 >= m.memberStart - MS_DAY / 2 : ended;
@@ -220,8 +222,8 @@ function plan(m, tags, t0, fromMs) {
      next payment. Whether or not a coach has also tapped Stayed on. Someone a coach signs up has
      their first payment on the end date, so they never show here. */
   const paidMidChallenge = paid && !ended;
-  if (running && !joined && day >= totalDays(m) + LAPSE_AFTER && !has('6wc lapsed')) { add.push('6wc lapsed'); if (!has('email list')) add.push('email list'); lapse = true; }
-  return { day, add, remove, lapse, paidMidChallenge, guides: GUIDES.filter((g) => !has(g.tag)), weekly: weeklyDue(m, m.noAlcohol ? [...tags, NO_ALCOHOL] : tags, t0, day) };
+  if (running && !ask && !joined && day >= totalDays(m) + LAPSE_AFTER && !has('6wc lapsed')) { add.push('6wc lapsed'); if (!has('email list')) add.push('email list'); lapse = true; }
+  return { day, ask, add, remove, lapse, paidMidChallenge, guides: GUIDES.filter((g) => !has(g.tag)), weekly: ask ? [] : weeklyDue(m, m.noAlcohol ? [...tags, NO_ALCOHOL] : tags, t0, day) };
 }
 
 async function json(url, opts) {
@@ -662,7 +664,7 @@ async function run({ dryRun }) {
   const live = process.env.CHALLENGE_LIVE === '1' && !dryRun;
   const fromMs = process.env.CHALLENGE_FROM ? Date.parse(process.env.CHALLENGE_FROM + 'T00:00:00Z') : null;
   const t0 = today0();
-  const report = { live, checked: 0, actions: [], errors: [], flagged: [], held: [], freeWeeks: [] };
+  const report = { live, checked: 0, actions: [], errors: [], flagged: [], held: [], freeWeeks: [], waitingStart: [] };
   const flags = await readFlags();
   let flagsChanged = false;
   for (let m of await roster()) {
@@ -676,6 +678,7 @@ async function run({ dryRun }) {
       m = await fillSixStart(m, c.tags, live);
       if (m.sixStart && !had) report.freeWeeks.push(m.name);
       const p = plan(m, (c.tags || []).map(norm), t0, fromMs);
+      if (p.ask) report.waitingStart.push(m.name);
       if (p.paidMidChallenge && !(flags[m.id] && flags[m.id].paid)) {
         flags[m.id] = { paid: true, seen: new Date(t0).toISOString().slice(0, 10) };
         flagsChanged = true;

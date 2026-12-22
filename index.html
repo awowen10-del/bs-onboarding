@@ -4581,6 +4581,27 @@ function hasStarted(m){ return !!m.firstSessionDone && !!m.day0; }
    Keep in step with currentDay() in netlify/functions/challenge-tick.js. */
 function clockStart(m){ return (m.sixStart && m.sixStart > m.day0) ? m.sixStart : m.day0; }
 function inFreeWeeks(m){ return hasStarted(m) && !!m.sixStart && m.sixStart > m.day0 && today0() < m.sixStart; }
+/* Joined in the run-up to January and nobody has said when their six weeks start. Home and their
+   card ask, and the morning job holds their challenge emails until somebody answers.
+   NEXT YEAR: change both dates. Keep in step with netlify/lib/free-weeks.js. */
+const ASK_FROM = parseDate('2026-11-15'), ASK_SIX = parseDate('2027-01-04');
+function needsStartAnswer(m){
+  if(!m || m.sixStart || m.sixStartSet || m.outcome) return false;
+  const x = /^(?:op|m)(\d{13})/.exec(String(m.id||''));
+  if(!x || +x[1] < ASK_FROM || +x[1] >= ASK_SIX) return false;
+  const begin = m.day0 || m.booked;
+  return begin ? begin >= ASK_FROM && begin < ASK_SIX : today0() < ASK_SIX;
+}
+function answerStart(id, january){
+  const m = members.find(x=>x.id===id); if(!m || !needsStartAnswer(m)) return;
+  m.sixStart = january ? ASK_SIX : null; m.sixStartSet = true;
+  save(); renderAll();
+}
+function startAskHtml(m){
+  return !needsStartAnswer(m) ? '' : `<div class="paybox"><b>When do their six weeks start?</b> Pick ${fmt(ASK_SIX)} if they’re training free until then. Their challenge emails wait until you answer.
+    <button class="btn sm primary" onclick="answerStart('${m.id}',true)">${fmt(ASK_SIX)}, free until then</button>
+    <button class="btn sm" onclick="answerStart('${m.id}',false)">From their first session</button></div>`;
+}
 /* Only the part of a pause that falls inside the six weeks holds the clock back. */
 function pausedSpan(m, from){ return Math.max(0, dayGap(Math.max(from, clockStart(m)), today0())); }
 function currentDay(m){
@@ -6107,7 +6128,7 @@ function memberCardHtml(m){
           </div>
           <div class="day-no"><div class="n">—</div><div class="l">not started</div></div>
         </div>
-        ${sixNote}
+        ${sixNote}${startAskHtml(m)}
         <div class="start-box">
           <div class="start-txt">Their 6 weeks begin when you run the intro and start the clock. ${introPending?'The intro is still to run.':'Intro done — their start-the-clock task is waiting on Today\u2019s moves.'}</div>
           <button class="btn sm start-btn" onclick="goToIntro('${m.id}')">${introPending?'Go to the intro on Today\u2019s moves →':'Go to their start-the-clock task →'}</button>
@@ -6153,6 +6174,7 @@ function memberCardHtml(m){
       ${ext}
       <div class="sub" style="margin-top:8px">${doneCount} of ${applicable.length} touchpoints done</div>
       </div>
+      ${startAskHtml(m)}
       ${payBox}
       ${decisionBlock}
       <div class="controls">
@@ -9448,7 +9470,7 @@ function homeJobs(){
 }
 /* From week 5 on, nobody has said what they decided yet. */
 function decisionsDue(){ return members.filter(chatDue).sort((a,b)=> (a.day0||0)-(b.day0||0)); }
-const HOME_ROWS = { mine:8, team:5, chat:5 };
+const HOME_ROWS = { start:8, mine:8, team:5, chat:5 };
 const homeAll = new Set();
 function homeMore(k){ homeAll.add(k); renderHome(); }
 function homeGroup(k, label, rows, html){
@@ -9463,10 +9485,15 @@ function decisionRow(m){
       <span class="urgent-who"><b>${esc(ciName(m.name))}</b><span class="ttl">${over>=0 ? (over ? 'Finished '+daysWord(over)+' ago' : 'Finishes today')+'. What did they decide?' : 'Day '+cd+' of '+tot+'. Time for the membership chat'}</span></span>
       <span class="job-who${isMine(m.coach)?' me':''}">${esc(m.coach||ANYONE)}</span></button>`;
 }
+function startAskRow(m){
+  return `<button type="button" class="urgent-row" onclick="openPerson('${m.id}')">
+      <span class="urgent-who"><b>${esc(ciName(m.name))}</b><span class="ttl">Do their six weeks start now or on ${fmt(ASK_SIX)}?</span></span>
+      <span class="job-who${isMine(m.coach)?' me':''}">${esc(m.coach||ANYONE)}</span></button>`;
+}
 function homeUrgentHtml(){
   const jobs = homeJobs(), row = j=>jobRow(j,true), who = j=>jobSpec(j).who;
   const mine = me ? jobs.filter(j=>isMine(who(j))) : [], team = jobs.filter(j=>!mine.includes(j));
-  return homeGroup('mine','Yours',mine,row) + homeGroup('team', mine.length?'Rest of the team':'For the team',team,row) + homeGroup('chat','Decisions needed',decisionsDue(),decisionRow);
+  return homeGroup('start','Start date needed',members.filter(needsStartAnswer),startAskRow) + homeGroup('mine','Yours',mine,row) + homeGroup('team', mine.length?'Rest of the team':'For the team',team,row) + homeGroup('chat','Decisions needed',decisionsDue(),decisionRow);
 }
 function homeLeadShow(){ const lead = document.getElementById('homeLead'); if(lead) lead.innerHTML = homeLead(); }
 /* "Dan, 4 to do today, 2 late": your own jobs, and your own checklists. */

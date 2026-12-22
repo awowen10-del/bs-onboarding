@@ -49,7 +49,7 @@ function member(id, name, extra) {
   assert.strictEqual(app.el("homeScreen").classList.contains("hide"), false, "the home screen is what you see");
   assert.strictEqual(app.el("nav-onboarding").classList.contains("hide"), true, "…with neither tab bar");
   assert.strictEqual(app.el("nav-retention").classList.contains("hide"), true);
-  ["today", "members", "birthdays", "playbook", "ret-today", "ret-members", "ret-birthdays"].forEach((v) =>
+  ["today", "members", "birthdays", "playbook", "ret-today", "ret-members", "sops"].forEach((v) =>
     assert.strictEqual(app.el("view-" + v).classList.contains("active"), false,
       "no view is showing behind the home screen: " + v));
   assert.strictEqual(app.el("homeBtn").classList.contains("hide"), true, "nothing to go back to yet");
@@ -57,35 +57,9 @@ function member(id, name, extra) {
   assert.strictEqual(app.el("brandHome").classList.contains("is-link"), false, "the brand is not a link at home");
   assert.strictEqual(app.el("brandHome").getAttribute("role"), null, "…and carries no button semantics");
 
-  // the two cards, with the titles and subtitles they were asked for
   assert.ok(/<section class="home" id="homeScreen">/.test(HTML), "there is a home screen");
-  assert.ok(/enterTracker\('onboarding'\)/.test(HTML) && /enterTracker\('retention'\)/.test(HTML),
-    "…with a card for each tracker");
-  const home = HTML.slice(HTML.indexOf('id="homeScreen"'), HTML.indexOf("<!-- ===== TODAY"));
-  assert.ok(home.indexOf("Onboarding") < home.indexOf("Retention"), "Onboarding is offered first");
-  assert.ok(/Onboarding<[\s\S]*?The First 42 Days/.test(home), "Onboarding — The First 42 Days");
-  assert.ok(/Retention<[\s\S]*?Every day after/.test(home), "Retention — Every day after");
+  assert.ok(!/home-card/.test(HTML), "no doors on it: the menu does that on every screen size");
   assert.ok(!/class="view[^"]*active/.test(HTML), "and no view is marked active in the markup either");
-
-  // the whole card is the target, not just the "Enter" line
-  const buttons = home.match(/<button[^>]*class="home-card[^"]*"[^>]*>/g) || [];
-  assert.strictEqual(buttons.length, 2, "each card is one button");
-  buttons.forEach((b) => assert.ok(/onclick="enterTracker\('(onboarding|retention)'\)"/.test(b),
-    "…that enters its tracker: " + b));
-  assert.ok(/class="home-card hc-onboarding"/.test(home) && /class="home-card hc-retention"/.test(home),
-    "…and carries its own accent class");
-
-  // an icon drawn in the page — no library, no network
-  assert.strictEqual((home.match(/<svg /g) || []).length, 2, "an inline icon on each card");
-  assert.ok(!/<img|src=/.test(home), "…nothing fetched from anywhere");
-  assert.strictEqual((home.match(/stroke="currentColor"/g) || []).length, 2,
-    "…drawn in currentColor, so each icon takes its card's accent");
-
-  // the two accents are existing theme tokens, not new colours
-  const css = HTML.slice(HTML.indexOf("/* ---------- Home screen"), HTML.indexOf("/* ---------- Tabs"));
-  assert.ok(/--accent:var\(--orange\)/.test(css), "Onboarding rides the brand accent");
-  assert.ok(/--accent:var\(--green\)/.test(css), "Retention rides the green one");
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), "the home screen introduces no hard-coded colour");
 }
 
 /* ---------- 2: entering a tracker, and getting back out ---------- */
@@ -111,7 +85,7 @@ function member(id, name, extra) {
   assert.strictEqual(app.el("homeScreen").classList.contains("hide"), false, "home again");
   assert.strictEqual(app.el("view-today").classList.contains("active"), false, "…with the tracker put away");
   assert.strictEqual(app.el("brandTitle").textContent, "Bodysculpt Warrington");
-  assert.strictEqual(app.el("brandSub").textContent, "Choose a tracker");
+  assert.strictEqual(app.el("brandSub").textContent, "Home");
   assert.strictEqual(app.el("homeBtn").classList.contains("hide"), true);
 
   app.ctx.enterTracker("retention");
@@ -180,8 +154,8 @@ function member(id, name, extra) {
     "the view is put away while you are at home");
 
   app.ctx.enterTracker("retention");
-  app.ctx.setTab("retention", "ret-birthdays");
-  assert.strictEqual(app.el("view-ret-birthdays").classList.contains("active"), true);
+  app.ctx.setTab("retention", "ret-members");
+  assert.strictEqual(app.el("view-ret-members").classList.contains("active"), true);
   assert.strictEqual(app.el("view-playbook").classList.contains("active"), false,
     "the onboarding view is not left on screen underneath");
 
@@ -189,21 +163,21 @@ function member(id, name, extra) {
   app.ctx.enterTracker("onboarding");
   assert.strictEqual(app.el("view-playbook").classList.contains("active"), true,
     "coming back puts you on the tab you left");
-  assert.strictEqual(app.el("view-ret-birthdays").classList.contains("active"), false);
+  assert.strictEqual(app.el("view-ret-members").classList.contains("active"), false);
 
   app.ctx.goHome();
   app.ctx.enterTracker("retention");
-  assert.strictEqual(app.el("view-ret-birthdays").classList.contains("active"), true,
+  assert.strictEqual(app.el("view-ret-members").classList.contains("active"), true,
     "…and the retention side remembers its own tab too");
 
   // a tab that doesn't belong to a tracker can't strand you on a blank page
   assert.strictEqual(app.ctx.setTab("retention", "playbook"), "ret-today");
   assert.strictEqual(app.ctx.setTab("onboarding", "ret-members"), "today");
   // …and going home leaves both remembered tabs alone
-  app.ctx.setTab("onboarding", "birthdays");
+  app.ctx.setTab("onboarding", "members");
   app.ctx.goHome();
   app.ctx.enterTracker("onboarding");
-  assert.strictEqual(app.el("view-birthdays").classList.contains("active"), true);
+  assert.strictEqual(app.el("view-members").classList.contains("active"), true);
 }
 
 /* ---------- 5: two lists, two rows, two caches — nothing bleeds across ---------- */
@@ -310,7 +284,7 @@ function member(id, name, extra) {
   assert.strictEqual(app.retention().length, 0, "no member list is an empty member list, not an error");
   assert.ok(app.html("retMemberList").includes("No members yet"), "the Members tab says so");
   // the Birthdays tab is merged, so with one challenger and no members it shows the challenger
-  assert.ok(app.html("retBirthdayList").includes("Chris Challenger"),
+  assert.ok(app.html("birthdayList").includes("Chris Challenger"),
     "the merged Birthdays tab shows them from the retention side too");
   // …and the onboarding side is entirely normal
   assert.ok(app.html("memberList").includes("Chris Challenger"));
@@ -404,15 +378,13 @@ function member(id, name, extra) {
       member("r3", "Ned NoDob"),
     ],
   });
-  const ret = app.html("retBirthdayList");
-  const onb = app.html("birthdayList");
+  const ret = app.html("birthdayList");
 
   // The Birthdays tab is MERGED: everybody, from either tracker, on one screen. What used to
   // be "a challenger never leaks onto the member birthdays" is now the opposite claim — both
   // are there, and the tag beside the name is what tells them apart. See birthday-merged.
   assert.ok(ret.includes("Mo Member") && ret.includes("Zoe Later"), "members appear on the tab");
   assert.ok(ret.includes("Chris Challenger"), "…alongside the challengers");
-  assert.strictEqual(ret, onb, "and it is the same screen from either tracker");
 
   // same grouping rules as the onboarding tab: month groups, day order, ordinals, this month
   assert.ok(ret.indexOf("Mo Member") < ret.indexOf("Zoe Later"), "1st before 20th");
@@ -427,7 +399,7 @@ function member(id, name, extra) {
   assert.ok(!/on the journey|finished the 6 weeks|not started yet/.test(moRow),
     "…and never borrows the journey's wording");
   assert.ok(/bday-type member">Full member</.test(moRow), "…and they are tagged as a member");
-  assert.ok(/on the journey/.test(onb), "while the onboarding tab still reports the journey");
+  assert.ok(/on the journey/.test(ret), "while a challenger still reports the journey");
 
   // whoever we still cannot plan for is counted, in the right noun
   assert.ok(/1 person has no date of birth yet/.test(ret));
@@ -490,12 +462,12 @@ function member(id, name, extra) {
 /* ---------- 13: the onboarding tracker is completely undisturbed ---------- */
 {
   // every tab and section it had is still there, with the same ids the app has always used
-  ["today", "members", "birthdays", "playbook"].forEach((v) => {
+  ["today", "members", "checkins", "playbook"].forEach((v) => {
     assert.ok(HTML.includes('data-view="' + v + '"'), "the " + v + " tab is still there");
     assert.ok(HTML.includes('id="view-' + v + '"'), "…with its section");
   });
   assert.ok(/onclick="openImport\(\)"/.test(HTML), "the onboarding CSV import button is unchanged");
-  assert.ok(/id="view-ret-members"/.test(HTML) && /id="view-ret-birthdays"/.test(HTML),
+  assert.ok(/id="view-ret-members"/.test(HTML),
     "and the retention sections exist alongside them");
   assert.ok(/data-tracker="onboarding"[\s\S]*data-tracker="retention"/.test(HTML),
     "the switch offers both, Onboarding first");

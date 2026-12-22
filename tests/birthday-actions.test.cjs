@@ -291,7 +291,7 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
     retention: [{ id: "r1", name: "Mo Member", coach: "Dan", dob: turning(50),
       email: "", personal: "", notes: "", joined: daysFromToday(-90) }],
   });
-  const ret = app.html("retBirthdayList");
+  const ret = app.html("birthdayList");
   assert.ok(ret.includes("Mo Member"), "the member is on their own tab");
   assert.ok(/bday-acts/.test(ret), "with the same Ignore and Actioned buttons a challenger has");
   assert.ok(/🎉 Turning 50/.test(ret), "…and the same milestone badge");
@@ -323,7 +323,6 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   // the Birthdays tab is merged, so all three props appear on it from either side. On the two
   // Today's moves they split the way real people do — see birthday-examples for that.
   assert.ok(/Example/.test(demo.html("birthdayList")), "sanity: the toggle did reveal them");
-  assert.ok(/Example/.test(demo.html("retBirthdayList")), "…on the same merged tab from either side");
   assert.ok(!/Jo Example|Pat Example/.test(demo.html("retTodayList")),
     "the CHALLENGER props never reach the member Today's moves");
   assert.ok(!/Example/.test(demo.html("retMemberList")), "…and no prop reaches the member list");

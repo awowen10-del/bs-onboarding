@@ -177,31 +177,29 @@ const lit = (isoDob) => boot({ members: [live("a", "A", 8, { dob: isoDob })] })
   ] });
   assert.ok(many.el("bdayDot").classList.contains("on"), "two in the window light it");
   assert.strictEqual(many.el("bdayDot").textContent, "", "…and put no digits in it");
-  assert.ok(nav("onboarding").match(/<span class="tab-dot"[^>]*><\/span>/),
+  assert.ok(nav("shifts").match(/<span class="tab-dot"[^>]*><\/span>/),
     "the dot is an empty span — a marker, with nothing to fill with a number");
 }
 
-/* ---------- 7: both dots point at the same merged tab, so both read everybody ----------
-   The Birthdays tab is one merged screen shown from either tracker. A dot that lit only for
-   its own list would be pointing at a tab that has the other list on it too. */
+/* ---------- 7: one Birthdays, under Team, for challengers and members ----------
+   Its dot also shows on Team itself, so it is seen while Team is closed. */
 {
   const app = boot({
     members: [live("a", "Sam Live", 8, { dob: dob(CUR_M, CUR_D) })],
     retention: [],
   });
   assert.ok(app.el("bdayDot").classList.contains("on"), "the challenger's birthday lights the dot");
-  assert.ok(app.el("retBdayDot").classList.contains("on"),
-    "…on both, because both open the same tab and that tab has them on it");
-  assert.ok(/id="retBdayDot"/.test(nav("retention")), "the retention dot is on its Birthdays tab");
+  assert.ok(app.el("dockDot-shifts").classList.contains("on"),
+    "…and on Team, so it shows when the section is closed");
 
   const both = boot({
     members: [live("a", "Sam Live", 8, { dob: dob(NEXT_M, 1) })],
     retention: [{ id: "r1", name: "Mo Member", coach: "Dan", dob: dob(CUR_M, CUR_D),
       joined: daysFromToday(-90) }],
   });
-  assert.ok(both.el("retBdayDot").classList.contains("on"), "a member's birthday lights the dot");
+  assert.ok(both.el("dockDot-shifts").classList.contains("on"), "a member's birthday lights the dot");
   assert.ok(both.el("bdayDot").classList.contains("on"),
-    "…on both, for the same reason: the tab they point at is the same merged tab");
+    "…on Birthdays and on Team alike");
 }
 
 /* ---------- 8: a dob it cannot read is no dot, never a lit one ---------- */
@@ -280,10 +278,10 @@ const lit = (isoDob) => boot({ members: [live("a", "A", 8, { dob: isoDob })] })
   const ob = nav("onboarding");
   assert.ok(/id="todayCount"/.test(tab(ob, "today")), "Today's moves keeps its count badge");
   assert.ok(/tab-star/.test(tab(ob, "playbook")), "The Playbook keeps its star");
-  assert.ok(/id="bdayDot"/.test(tab(ob, "birthdays")), "Birthdays keeps its dot");
+  assert.ok(/id="bdayDot"/.test(tab(nav("shifts"), "birthdays")) && !/birthdays/.test(ob + nav("retention")), "Birthdays keeps its dot, and there is only one of it");
   // five since v410: the weekly check-ins were given a screen of their own, with its own count
   assert.ok(/id="ciCount"/.test(tab(ob, "checkins")), "Check-ins has its count badge");
-  assert.strictEqual((ob.match(/<button/g) || []).length, 5, "and there are five of them");
+  assert.strictEqual((ob.match(/<button/g) || []).length, 4, "and there are four of them");
 }
 
 console.log("header.test.cjs: OK");

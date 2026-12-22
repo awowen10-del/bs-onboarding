@@ -57,8 +57,8 @@ const SAM = () => challenger("sam", "Sam Doyle", {
   // they are on both retention surfaces
   assert.ok(app.html("retMemberList").includes("Sam Doyle"), "on the Members tab");
   assert.ok(app.html("retMemberList").includes("Member since"), "…with the day they joined");
-  assert.ok(app.html("retBirthdayList").includes("Sam Doyle"), "and on the Birthdays tab");
-  assert.ok(app.html("retBirthdayList").includes(">23rd<"), "…on the right day");
+  assert.ok(app.html("birthdayList").includes("Sam Doyle"), "and on the Birthdays tab");
+  assert.ok(app.html("birthdayList").includes(">23rd<"), "…on the right day");
   assert.strictEqual(app.el("retCount").textContent, "1", "and counted on the tab");
 }
 
@@ -234,7 +234,7 @@ const SAM = () => challenger("sam", "Sam Doyle", {
                    "fromChallenger", "left"]) {
     assert.notStrictEqual(m[k], undefined, k + " is never undefined on a handed-over member");
   }
-  assert.ok(bare.html("retBirthdayList").includes("No birthdays on file yet"),
+  assert.ok(bare.html("birthdayList").includes("No birthdays on file yet"),
     "no dob means no birthday, not a broken tab");
 
   // migration leaves a handed-over member exactly as it found them

@@ -436,7 +436,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
   assert.ok(/data-view="ret-attendance"/.test(HTML), "there is an Attendance tab");
   assert.ok(/id="view-ret-attendance"/.test(HTML), "…and a section for it");
   assert.ok(/id="att-file"[^>]*accept="\.csv/.test(HTML), "…with a CSV picker");
-  ["ret-today", "ret-members", "ret-birthdays"].forEach((v) =>
+  ["ret-today", "ret-members"].forEach((v) =>
     assert.ok(HTML.includes('data-view="' + v + '"'), "the " + v + " tab is still there"));
 
   const app = boot({

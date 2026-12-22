@@ -199,8 +199,7 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
   const stripped = [
     ["Onboarding Today", "view-today"],
     ["Retention Today", "view-ret-today"],
-    ["Onboarding Birthdays", "view-birthdays"],
-    ["Retention Birthdays", "view-ret-birthdays"],
+    ["Birthdays", "view-birthdays"],
     ["Challengers", "view-members"],
   ];
   for (const [label, id] of stripped) {

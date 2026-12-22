@@ -197,7 +197,7 @@ const gym = () => boot({
   const leftOnly = boot({ members: [challenger("l", "Lee Left", dobToday, { outcome: "left" })] });
   assert.strictEqual(leftOnly.el("bdayDot").classList.contains("on"), false,
     "a birthday belonging only to somebody who has left does not light the tab");
-  assert.strictEqual(leftOnly.el("retBdayDot").classList.contains("on"), false,
+  assert.strictEqual(leftOnly.el("dockDot-shifts").classList.contains("on"), false,
     "…on either tracker's tab");
   assert.strictEqual(filter(leftOnly, "left").badge, 1,
     "…it asks for attention on the Left filter instead, which is where it lives");
@@ -324,8 +324,6 @@ const gym = () => boot({
     "…and no realtime subscription carries it");
 
   // both trackers' Birthdays tabs are the same screen, so they show the same list
-  assert.strictEqual(app.html("birthdayList"), app.html("retBirthdayList"),
-    "one merged tab, painted into both hosts — including its filter row");
 }
 
 console.log("birthday-filter.test.cjs: OK");

@@ -64,12 +64,10 @@ const onbGroup = (app) => {
   });
   assert.ok(tab(app).includes("Chris Challenger"), "the challenger is on it");
   assert.ok(tab(app).includes("Mo Member"), "…and the member");
-  assert.strictEqual(app.html("birthdayList"), app.html("retBirthdayList"),
-    "and it is byte-for-byte the same screen from either tracker");
 
   // one list with nothing in it is not a special case
   const noMembers = boot({ members: [challenger("c", "Chris Challenger", at(3, 30))] });
-  assert.ok(noMembers.html("retBirthdayList").includes("Chris Challenger"),
+  assert.ok(noMembers.html("birthdayList").includes("Chris Challenger"),
     "with no members, the member door still shows the challengers");
   const noChallengers = boot({ retention: [member("r", "Mo Member", at(4, 31))] });
   assert.ok(noChallengers.html("birthdayList").includes("Mo Member"),
@@ -182,13 +180,13 @@ const onbGroup = (app) => {
     "…and both are hidden by default");
   assert.strictEqual(app.el("bdayDot").classList.contains("on"), false,
     "with everybody ignored, no dot");
-  assert.strictEqual(app.el("retBdayDot").classList.contains("on"), false, "…on either tab");
+  assert.strictEqual(app.el("dockDot-shifts").classList.contains("on"), false, "…on either tab");
 
   // a member's birthday lights both dots, because both point at the same merged tab
   const mo = boot({ retention: [member("r", "Mo Member", at(2, 31))] });
   assert.strictEqual(mo.el("bdayDot").classList.contains("on"), true,
     "a member's birthday lights the onboarding dot — the tab it points at has them on it");
-  assert.strictEqual(mo.el("retBdayDot").classList.contains("on"), true, "…and the retention one");
+  assert.strictEqual(mo.el("dockDot-shifts").classList.contains("on"), true, "…and the retention one");
 
   // the missing-dob line is people, from both lists, and knows its irregular plural
   const missing = boot({

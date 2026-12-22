@@ -143,75 +143,8 @@
     white-space:nowrap;line-height:1.3}
   .mast-meta strong{display:block;font-size:24px;font-family:var(--display);color:var(--orange-soft);font-weight:800}
 
-  /* ---------- Home screen (pick a tracker) ----------
-     The app's front door. Two cards, deliberately large and quiet: this is a fork in the
-     road, not a toolbar, so it borrows the raised-card treatment of .day-banner/.conv-main
-     rather than the segmented-control look of the tab bars below it. */
+  /* ---------- Home screen ---------- */
   .home{padding:6px 0 4px}
-  .home-lead{font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-dim);
-    font-weight:800;margin-bottom:16px}
-  /* minmax(0,1fr), never a bare 1fr: a 1fr track's automatic minimum is its content's
-     MIN-CONTENT width, so a card whose icon + padding + longest word came to more than half
-     the screen would push the track — and the whole page — wider than the viewport. That is
-     what ran the cards off the right edge on a phone and dragged the masthead chip with it.
-     minmax(0,…) drops that floor, so the tracks can only ever be as wide as the screen. */
-  .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-
-  /* Each card carries its OWN accent as three local variables, so every accented part below
-     — rule, icon, hover border, "Enter" — is written once and follows whichever card it is
-     on. The values are the theme's existing tokens: the brand accent for Onboarding, green
-     for Retention. Green has no -soft partner in the palette, so it doubles as its own. */
-  .home-card{--accent:var(--orange); --accent-soft:var(--orange-soft); --accent-rgb:var(--orange-rgb)}
-  .home-card.hc-retention{--accent:var(--green); --accent-soft:var(--green); --accent-rgb:var(--green-rgb)}
-
-  .home-card{appearance:none;cursor:pointer;font-family:inherit;text-align:left;
-    display:flex;flex-direction:column;align-items:flex-start;min-height:212px;
-    min-width:0;max-width:100%;
-    /* the card's own tone, with a breath of its accent pooling in the top-left corner */
-    background:radial-gradient(115% 95% at 0% 0%, rgba(var(--accent-rgb),.10), transparent 62%),
-               linear-gradient(135deg,var(--card),var(--card-2));
-    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
-    padding:24px 26px;position:relative;overflow:hidden;
-    transition:transform .14s ease,border-color .16s ease,box-shadow .16s ease}
-  .home-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
-    background:linear-gradient(rgba(var(--accent-rgb),1),rgba(var(--accent-rgb),.5))}
-
-  /* the icon sits in a tinted badge at the top; margin-bottom:auto drops the words to the
-     foot of the card, so both cards' titles line up however tall they end up */
-  .home-card .hicon{width:50px;height:50px;border-radius:15px;margin-bottom:auto;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;color:var(--accent);
-    background:rgba(var(--accent-rgb),.13);border:1px solid rgba(var(--accent-rgb),.30);
-    transition:background .16s ease,color .16s ease,border-color .16s ease}
-  .home-card .hicon svg{width:28px;height:28px;display:block;pointer-events:none}
-  .home-card .htxt{display:flex;flex-direction:column;gap:3px;margin-top:22px;min-width:0}
-  /* the title is the widest unbreakable thing on the card, so it is explicitly allowed to
-     break rather than set a floor under the card's width */
-  .home-card .ht{font-size:27px;font-weight:800;letter-spacing:-.5px;color:var(--ink);
-    font-family:var(--display);line-height:1.1;overflow-wrap:break-word;min-width:0}
-  .home-card .hs{font-size:14px;color:var(--ink-dim);font-weight:600;overflow-wrap:break-word}
-  .home-card .hgo{margin-top:13px;font-size:11px;font-weight:800;letter-spacing:.06em;
-    text-transform:uppercase;color:var(--accent-soft);display:flex;align-items:center;gap:6px}
-  .home-card .harrow{transition:transform .16s ease}
-
-  /* hover lifts the card and lights the badge; press settles it back down */
-  .home-card:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.55);
-    box-shadow:0 16px 34px rgba(var(--shadow-rgb),.42)}
-  .home-card:hover .hicon{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-  .home-card:hover .harrow{transform:translateX(3px)}
-  .home-card:active{transform:translateY(-1px);box-shadow:var(--shadow)}
-  .home-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-
-  @media (max-width:640px){
-    .home-grid{grid-template-columns:minmax(0,1fr);gap:14px}
-    /* on a phone the card lies down: badge on the left, words beside it, no wasted height */
-    .home-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
-      column-gap:15px;min-height:0;padding:20px 22px}
-    .home-card .hicon{width:46px;height:46px;border-radius:14px;margin-bottom:0}
-    .home-card .hicon svg{width:24px;height:24px}
-    .home-card .htxt{margin-top:0}
-    .home-card .ht{font-size:23px}
-    .home-card .hgo{grid-column:2;margin-top:9px}
-  }
 
   /* ---------- Tabs (matches .viewtoggle) ----------
      FOUR THINGS IN A ROW, not four labels in one bar. They used to be a segmented control:
@@ -1557,8 +1490,6 @@
     .pbx-toc-it.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
       background:var(--spark)}
   }
-  /* The sidebar already goes to both trackers. Phones have no sidebar, so the cards stay there. */
-  @media (min-width:1024px){ .home-lead,.home-grid{display:none} }
   @media (min-width:1024px){ .toast{left:calc(50% + var(--side-w) / 2);max-width:calc(100vw - var(--side-w) - 32px)} }
 
   /* ---------- the house style on a phone ----------
@@ -1577,10 +1508,7 @@
     .findbtn svg{width:17px;height:17px}
     .home{padding-bottom:24px}
     .home-date{font-size:44px}
-    .home-lead{margin:10px 0 20px}
-    .home-card{padding:20px 20px 18px;border-radius:18px;min-height:0}
-    .home-card .ht{font-size:38px}
-    .home-card .hgo{grid-column:1 / -1;margin-top:16px;padding-top:14px}
+
     .urgent-row{flex-wrap:wrap;gap:8px 12px;padding:12px 14px}
     .urgent-who{flex:1 1 100%}
     .urgent-where{flex:0 0 auto;margin-left:auto}
@@ -1720,6 +1648,44 @@
   .win-tick{width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--on-green);display:inline-flex;
     align-items:center;justify-content:center;font-size:12px;font-weight:800}
   .nav-label,.brand .brand-fixed{display:none}
+  .nav-label .count,.dock .count{background:var(--spark);color:var(--side);font-size:12px;font-weight:800;border-radius:20px;
+    padding:1px 7px;min-width:20px;text-align:center}
+  .nav-label .tab-dot,.dock .tab-dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--spark)}
+  .nav-label .tab-dot.on,.dock .tab-dot.on{display:block}
+  .tab-soon{font-size:11px;font-weight:600;color:var(--side-dim);border:1px solid var(--side-line);border-radius:20px;
+    padding:1px 7px;margin-left:6px}
+  .soon{max-width:560px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:30px 28px}
+  .soon h2{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.05;text-transform:uppercase;margin-bottom:10px}
+  .soon p{font-size:16px;line-height:1.5;color:var(--ink-dim)} .soon b{color:var(--ink)}
+  .dock{display:none}
+  @media (max-width:1023px){
+    body{--dock:calc(62px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
+    .dock{position:fixed;left:0;right:0;bottom:0;z-index:44;height:var(--dock);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+      padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));
+      background:var(--side);border-top:1px solid var(--side-line)}
+    .dock button{appearance:none;border:0;background:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--side-dim);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;cursor:pointer;
+      position:relative;-webkit-tap-highlight-color:transparent}
+    .dock button[aria-current]{color:var(--side-ink)}
+    .dock button[aria-current]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;
+      border-radius:0 0 3px 3px;background:var(--spark)}
+    .dock button:active{opacity:.7}
+    .dock button:focus-visible{outline:2px solid var(--spark);outline-offset:-4px;border-radius:10px}
+    .dock-ic{position:relative;display:block;height:23px} .dock svg{width:23px;height:23px;display:block}
+    .dock .count{position:absolute;left:14px;top:-6px;font-size:11px;line-height:16px;padding:0 5px;min-width:17px}
+    .dock .tab-dot{position:absolute;right:-5px;top:-2px}
+    header.mast .homebtn,header.mast .findbtn{display:none}
+    .sh-foot{bottom:var(--dock);padding-bottom:12px}
+    body .toast{bottom:calc(var(--dock) + 12px)}
+    header.mast nav.tabs button{min-height:44px}
+  }
+  @media (max-width:639px){
+    nav.tabs .lg{display:none}
+    header.mast nav.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    header.mast #tabs-shifts{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
+    header.mast nav.tabs button{padding:9px 6px;font-size:13.5px;text-align:center}
+    header.mast nav.tabs .tab-soon{display:none}
+  }
   /* main carries .wrap, whose padding shorthand outranks a bare `main` rule — so the gap above
      the first thing on a screen has to be asked for at .wrap's weight or it is never applied */
   main.wrap{padding-top:22px}
@@ -1771,13 +1737,21 @@
     header.mast .homebtn .hb-arrow{display:none}
     header.mast .homebtn:hover{background:var(--side-2)}
     header.mast .homebtn.hide{background:var(--side-2);color:var(--side-ink);font-weight:650;cursor:default}
-    header.mast #nav-onboarding,header.mast #nav-onboarding.hide{order:3;display:block !important;margin-top:26px}
-    header.mast #nav-retention,header.mast #nav-retention.hide{order:4;display:block !important;margin-top:26px}
-    header.mast #nav-shifts,header.mast #nav-shifts.hide{order:5;display:block !important;margin-top:26px}
-    .nav-label{display:flex;align-items:baseline;gap:8px;padding:0 12px 9px;font-size:12px;
-      font-weight:600;color:var(--side-dim)}
-    .nav-label b{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.05em;
+    header.mast #nav-onboarding,header.mast #nav-onboarding.hide{order:3;display:block !important;margin-top:16px}
+    header.mast #nav-retention,header.mast #nav-retention.hide{order:4;display:block !important;margin-top:4px}
+    header.mast #nav-shifts,header.mast #nav-shifts.hide{order:5;display:block !important;margin-top:4px}
+    /* one section open at a time: the one you're in. The others are a name and what's waiting. */
+    .nav-label{appearance:none;border:0;background:none;display:flex;align-items:center;width:100%;min-height:42px;
+      padding:0 12px;border-radius:9px;cursor:pointer;font-family:inherit;text-align:left;color:var(--side-dim)}
+    .nav-label:hover{background:var(--side-2)}
+    .nav-label b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.05em;
       text-transform:uppercase;color:var(--side-ink)}
+    .nav-label .count,.nav-label .tab-dot.on{margin-left:auto}
+    .nav-label .count + .tab-dot.on{margin-left:9px}
+    .nav-label .count.hide + .tab-dot.on{margin-left:auto}
+    header.mast div:not(.hide) > .nav-label :is(.count,.tab-dot){display:none}
+    header.mast .hide > nav.tabs{display:none}
+    header.mast div:not(.hide) > nav.tabs{padding-bottom:14px}
     header.mast nav.tabs{flex-direction:column;flex-wrap:nowrap;gap:2px;margin-bottom:0}
     header.mast nav.tabs button,
     header.mast nav.tabs button.tab-lead[aria-selected="false"],
@@ -1795,7 +1769,7 @@
     header.mast div:not(.hide) > nav.tabs button[aria-selected="true"]::before,
     header.mast .homebtn.hide::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;
       border-radius:0 3px 3px 0;background:var(--spark)}
-    header.mast nav.tabs button .count,header.mast nav.tabs button .tab-dot.on{margin-left:auto}
+    header.mast nav.tabs button .count,header.mast nav.tabs button .tab-soon,header.mast nav.tabs button .tab-dot.on{margin-left:auto}
     header.mast nav.tabs button .count.tally,
     header.mast nav.tabs button[aria-selected="true"] .count.tally{border:0;color:var(--side-dim);padding:0;
       font-size:12.5px}
@@ -1869,7 +1843,7 @@
   .group-label,.board-col-title,.sec-head h2,.cb-step,.status-day,.overdue-flag,.overdue,.cg-label,.wm-h,
   .seed-line .seed-label,.startblock .sb-label,.nut-grid label,.conv-lbl,.att-howto-head,.bday-now,.bday-today,
   .bday-type,.bday-example-tag,.today-example-label,.cu-heads,.ta-sec h4,table.ta th,table.journey thead th,
-  .action .ch,.mcard .name .tag,.home-card .hgo,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,
+  .action .ch,.mcard .name .tag,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,
   .pbx-when,.pbx-tag,.pbx-edit-toggle,.pb-reset,.pbx-chapter-num,.pbx-eyebrow{text-transform:none;letter-spacing:0}
 
   /* ---------- section headings inside a screen ---------- */
@@ -2005,28 +1979,6 @@
   .home{padding:6px 0 40px}
   .home-date{font-family:var(--display);font-size:clamp(44px,6vw,76px);line-height:.98;text-transform:uppercase;
     letter-spacing:.012em;color:var(--ink)}
-  .home-lead{font-size:16px;font-weight:500;color:var(--ink-dim);margin:14px 0 30px;text-transform:none;letter-spacing:0}
-  .home-grid{gap:20px}
-  .home-card{min-height:268px;padding:26px 28px 24px;border-radius:20px;background:var(--card);box-shadow:none;
-    transition:transform .18s cubic-bezier(.2,.7,.2,1),border-color .16s ease,box-shadow .18s ease}
-  .home-card::before{display:none}
-  .home-card .hicon{width:46px;height:46px;border-radius:13px;background:rgba(var(--accent-rgb),.08);border:0}
-  .home-card .hicon svg{width:24px;height:24px}
-  .home-card .ht{font-family:var(--display);font-weight:400;font-size:clamp(40px,4.4vw,58px);line-height:1;
-    text-transform:uppercase;letter-spacing:.012em}
-  .home-card .hs{font-size:15px;font-weight:500;margin-top:6px}
-  .home-card .hgo{width:100%;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;
-    font-weight:500;color:var(--ink-dim);gap:8px 22px;flex-wrap:wrap}
-  .home-card .hgo b{font-weight:700;color:var(--ink)}
-  .home-card .hgo > span:first-child{display:flex;flex-wrap:wrap;gap:6px 22px}
-  .home-card .hgo .hn{display:inline-flex;align-items:baseline;gap:6px}
-  .home-card .hgo .hn.hot b{color:var(--spark-deep)}
-  .home-card .harrow{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--navy-2);color:var(--ink);
-    display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;align-self:center;
-    transition:transform .18s ease,background .16s ease,color .16s ease}
-  .home-card:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:var(--shadow)}
-  .home-card:hover .hicon{background:var(--accent);color:var(--on-accent)}
-  .home-card:hover .harrow{transform:translateX(3px);background:var(--spark);color:var(--side)}
 
   /* ---------- a person's card (Challengers, Members) ----------
      One person, one card, and the card is mostly their line: the 42 days drawn left to right
@@ -2500,11 +2452,6 @@
      match at once, and these rules are later in the sheet than the originals, so without the
      restatement the reset would swallow the press feedback too. */
   @media (hover:none){
-    .home-card:hover{transform:none;border-color:var(--line);box-shadow:var(--shadow)}
-    .home-card:hover .hicon{background:rgba(var(--accent-rgb),.13);
-      border-color:rgba(var(--accent-rgb),.30);color:var(--accent)}
-    .home-card:hover .harrow{transform:none}
-    .home-card:active{transform:translateY(-1px)}
     .cell:hover{transform:none}
     /* the row highlight and the frozen name column behind it, back to their base tones */
     table.journey tr:hover td{background:transparent}
@@ -2588,7 +2535,7 @@
       <div class="brand-fixed" aria-hidden="true">Bodysculpt<small>Warrington</small></div>
       <div class="btxt">
         <h1 id="brandTitle">Bodysculpt Warrington</h1>
-        <span class="sub" id="brandSub">Choose a tracker</span>
+        <span class="sub" id="brandSub">Home</span>
       </div>
     </div>
     <div class="mast-right">
@@ -2605,30 +2552,33 @@
     </div>
   </div>
   <div class="wrap hide" id="nav-onboarding">
-    <div class="nav-label" aria-hidden="true"><b>Onboarding</b>the first 42 days</div>
+    <button type="button" class="nav-label" id="navHead-onboarding" onclick="navGo('onboarding')"><b>Onboarding</b><span class="count hide" id="navN-onboarding"></span><span class="tab-dot" id="navDot-onboarding"></span></button>
     <nav class="tabs" id="tabs-onboarding" data-tracker="onboarding" role="tablist">
-      <button role="tab" aria-selected="true" class="tab-lead" data-tracker="onboarding" data-view="today">Today's moves <span class="count" id="todayCount">0</span></button>
+      <button role="tab" aria-selected="true" class="tab-lead" data-tracker="onboarding" data-view="today">Today<span class="lg">'s moves</span> <span class="count" id="todayCount">0</span></button>
       <button role="tab" aria-selected="false" data-tracker="onboarding" data-view="checkins">Check-ins <span class="count" id="ciCount">0</span></button>
       <button role="tab" aria-selected="false" data-tracker="onboarding" data-view="members">Challengers</button>
-      <button role="tab" aria-selected="false" data-tracker="onboarding" data-view="birthdays">Birthdays<span class="tab-dot" id="bdayDot" role="img" aria-label="A birthday is coming up"></span></button>
       <button role="tab" aria-selected="false" class="tab-core" data-tracker="onboarding" data-view="playbook"><span class="tab-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 2.6l2.95 5.98 6.6.96-4.77 4.65 1.12 6.57L12 17.66l-5.9 3.1 1.12-6.57L2.45 9.54l6.6-.96z"/></svg></span>The Playbook</button>
     </nav>
   </div>
   <div class="wrap hide" id="nav-retention">
-    <div class="nav-label" aria-hidden="true"><b>Retention</b>every day after</div>
+    <button type="button" class="nav-label" id="navHead-retention" onclick="navGo('retention')"><b>Retention</b><span class="count hide" id="navN-retention"></span><span class="tab-dot" id="navDot-retention"></span></button>
     <!-- More tabs land here as the retention tracker grows (attendance, check-ins, …) -->
     <nav class="tabs" id="tabs-retention" data-tracker="retention" role="tablist">
-      <button role="tab" aria-selected="true" class="tab-lead" data-tracker="retention" data-view="ret-today">Today's moves <span class="count" id="retTodayCount">0</span></button>
+      <button role="tab" aria-selected="true" class="tab-lead" data-tracker="retention" data-view="ret-today">Today<span class="lg">'s moves</span> <span class="count" id="retTodayCount">0</span></button>
       <button role="tab" aria-selected="false" data-tracker="retention" data-view="ret-members">Members <span class="count tally" id="retCount">0</span></button>
       <button role="tab" aria-selected="false" data-tracker="retention" data-view="ret-attendance">Attendance</button>
       <button role="tab" aria-selected="false" data-tracker="retention" data-view="ret-catchups">Catch-ups <span class="count tally" id="cuCount">0</span></button>
-      <button role="tab" aria-selected="false" data-tracker="retention" data-view="ret-birthdays">Birthdays<span class="tab-dot" id="retBdayDot" role="img" aria-label="A birthday is coming up"></span></button>
     </nav>
   </div>
   <div class="wrap hide" id="nav-shifts">
-    <div class="nav-label" aria-hidden="true"><b>Team</b>after every shift</div>
+    <button type="button" class="nav-label" id="navHead-shifts" onclick="navGo('shifts')"><b>Team</b><span class="count hide" id="navN-shifts"></span><span class="tab-dot" id="navDot-shifts"></span></button>
     <nav class="tabs" id="tabs-shifts" data-tracker="shifts" role="tablist">
       <button role="tab" aria-selected="true" class="tab-lead" data-tracker="shifts" data-view="shifts">Shift notes <span class="count hide" id="shiftCount">0</span></button>
+      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="birthdays">Birthdays<span class="tab-dot" id="bdayDot" role="img" aria-label="A birthday is coming up"></span></button>
+      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="rota">Staff rota <span class="tab-soon">Soon</span></button>
+      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="holidays">Holidays <span class="tab-soon">Soon</span></button>
+      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="events">Events <span class="tab-soon">Soon</span></button>
+      <button role="tab" aria-selected="false" data-tracker="shifts" data-view="sops">SOPs <span class="tab-soon">Soon</span></button>
     </nav>
   </div>
 </header>
@@ -2642,40 +2592,6 @@
   <section class="home" id="homeScreen">
     <div class="home-date" id="homeDate"></div>
     <div id="homeShift"></div>
-    <div class="home-lead">Which tracker?</div>
-    <div class="home-grid">
-      <!-- The whole card is the button. The icons are inline line-art in the same family as
-           the notes icon — 24-unit box, 2px round stroke, currentColor — so they inherit
-           each card's accent. A sprout for the beginning; a heart for what comes after. -->
-      <button type="button" class="home-card hc-onboarding" onclick="enterTracker('onboarding')">
-        <span class="hicon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <path d="M12 21v-8.2"/>
-            <path d="M12 12.8C12 9.3 9.1 6.4 5.6 6.4c0 3.5 2.9 6.4 6.4 6.4Z"/>
-            <path d="M12 12.8c0-4.1 3.3-7.4 7.4-7.4 0 4.1-3.3 7.4-7.4 7.4Z"/>
-          </svg>
-        </span>
-        <span class="htxt">
-          <span class="ht">Onboarding</span>
-          <span class="hs">The First 42 Days</span>
-        </span>
-        <span class="hgo"><span id="homeOnbStats"></span><span class="harrow" aria-hidden="true">→</span></span>
-      </button>
-      <button type="button" class="home-card hc-retention" onclick="enterTracker('retention')">
-        <span class="hicon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 1 0-7.4 7.4l1 1L12 21.4l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"/>
-          </svg>
-        </span>
-        <span class="htxt">
-          <span class="ht">Retention</span>
-          <span class="hs">Every day after</span>
-        </span>
-        <span class="hgo"><span id="homeRetStats"></span><span class="harrow" aria-hidden="true">→</span></span>
-      </button>
-    </div>
     <div id="homeUrgent"></div>
     <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
   </section>
@@ -2687,6 +2603,10 @@
        toggle underneath repeats it. The screen goes straight to the work. main's padding-top
        supplies the gap the removed block used to sit in. -->
   <section class="view" id="view-shifts" data-tracker="shifts"><div class="sh-wrap" id="shiftBody"></div></section>
+  <section class="view" id="view-rota" data-tracker="shifts"><div class="soon"><h2>Staff rota</h2><p><b>Coming soon.</b> Who’s coaching which session, week by week.</p></div></section>
+  <section class="view" id="view-holidays" data-tracker="shifts"><div class="soon"><h2>Holidays</h2><p><b>Coming soon.</b> Who’s off and when.</p></div></section>
+  <section class="view" id="view-events" data-tracker="shifts"><div class="soon"><h2>Events</h2><p><b>Coming soon.</b> What’s coming up at Bodysculpt.</p></div></section>
+  <section class="view" id="view-sops" data-tracker="shifts"><div class="soon"><h2>SOPs</h2><p><b>Coming soon.</b> How we do things here, all in one place.</p></div></section>
   <section class="view" id="view-today" data-tracker="onboarding">
     <div class="viewtoggle" id="todayViewToggle">
       <button class="vt active" data-tview="moves" onclick="setTodayView('moves')">Today's moves</button>
@@ -2741,7 +2661,7 @@
   <!-- ===== BIRTHDAYS =====
        No heading and no blurb, the same as both Today screens: the tab you just tapped names
        it, and the month headings below say the rest. main's padding-top is the gap. -->
-  <section class="view" id="view-birthdays" data-tracker="onboarding">
+  <section class="view" id="view-birthdays" data-tracker="shifts">
     <div id="birthdayList"></div>
   </section>
 
@@ -2870,13 +2790,19 @@
     <div id="cuCal"></div>
   </section>
 
-  <!-- ===== RETENTION · BIRTHDAYS =====
-       Stripped the same way as the onboarding one, so the two tabs stay identical. -->
-  <section class="view" id="view-ret-birthdays" data-tracker="retention">
-    <div id="retBirthdayList"></div>
-  </section>
 
 </main>
+
+<!-- ===== The phone's menu =====
+     Phones and upright iPads get the sections along the bottom, by the thumb. The side menu does
+     this job from 1024px up. -->
+<nav class="dock" aria-label="Main menu">
+  <button type="button" id="dock-home" onclick="navGo(null)"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.500 11 12 4l8.500 7"/><path d="M5.500 9.500V20h13V9.500"/><path d="M10 20v-5.500h4V20"/></svg><span class="count hide" id="dockN-home"></span><span class="tab-dot" id="dockDot-home"></span></span>Home</button>
+  <button type="button" id="dock-onboarding" onclick="navGo('onboarding')"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-8.2"/><path d="M12 12.8C12 9.3 9.1 6.4 5.6 6.4c0 3.5 2.9 6.4 6.4 6.4Z"/><path d="M12 12.8c0-4.1 3.3-7.4 7.4-7.4 0 4.1-3.3 7.4-7.4 7.4Z"/></svg><span class="count hide" id="dockN-onboarding"></span><span class="tab-dot" id="dockDot-onboarding"></span></span>Onboarding</button>
+  <button type="button" id="dock-retention" onclick="navGo('retention')"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 1 0-7.4 7.4l1 1L12 21.4l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"/></svg><span class="count hide" id="dockN-retention"></span><span class="tab-dot" id="dockDot-retention"></span></span>Retention</button>
+  <button type="button" id="dock-shifts" onclick="navGo('shifts')"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.900 1.900 6.500 5.500"/><path d="M16 4.800a3.500 3.500 0 0 1 0 6.400"/><path d="M18.200 15c1.900.8 3 2.500 3.300 5"/></svg><span class="count hide" id="dockN-shifts"></span><span class="tab-dot" id="dockDot-shifts"></span></span>Team</button>
+  <button type="button" id="dock-find" onclick="openFind()"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><span class="count hide" id="dockN-find"></span><span class="tab-dot" id="dockDot-find"></span></span>Find</button>
+</nav>
 
 <!-- ===== A member's attendance profile (TeamUp) ===== -->
 <div class="modal-bg" id="taProfileBg" onclick="if(event.target===this)closeTaProfile()">
@@ -7404,17 +7330,10 @@ function birthdaysMergedHtml(){
   });
 }
 
-/* Built once and painted into both trackers' tabs. Two hosts, one string: whichever tracker
-   you are inside, Birthdays is the same screen, and building it twice per render would be a
-   full pass over the whole gym for nothing. */
+/* One Birthdays screen, under Team: challengers and members together. */
 function renderBirthdays(){
-  const html = birthdaysMergedHtml();
-  const a=document.getElementById('birthdayList');    if(a) a.innerHTML = html;
-  const b=document.getElementById('retBirthdayList'); if(b) b.innerHTML = html;
+  const el=document.getElementById('birthdayList'); if(el) el.innerHTML = birthdaysMergedHtml();
 }
-/* Kept as a name because the retention tracker's tab is a real thing with a real id — but the
-   tab is merged, so painting it IS painting both. renderAll calls renderBirthdays only. */
-function renderRetentionBirthdays(){ return renderBirthdays(); }
 
 /* The tab itself, for any list of people who have a dob. */
 /* The optional hooks are all no-ops by default, which is how the retention tab gets the tab
@@ -9228,9 +9147,9 @@ function renderShiftHome(){
   const practice = me && me.role==='owner' && !tried ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
   el.innerHTML = practice + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('') + riskJobHtml();
   const n = document.getElementById('shiftCount');
-  if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); }
+  if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); navPaint(); }
 }
-function shiftNotes(){ sf=null; sh.mode='list'; showTracker('shifts'); shiftListLoad(); }
+function shiftNotes(){ sf=null; sh.mode='list'; activeTab.shifts='shifts'; showTracker('shifts'); shiftListLoad(); }
 async function shiftListLoad(){
   sh.state='loading'; renderShifts();
   try{ const r = await shiftCall({ action:'list' }); sh.shifts=r.shifts; sh.items=r.items; sh.state='ready'; sh.msg=''; }
@@ -9249,7 +9168,7 @@ function shDraftRead(id){
 function shDraftDrop(id){ try{ localStorage.removeItem(SH_DRAFT+id); }catch(e){} }
 async function shiftOpen(id){
   const cur = sf = { state:'loading', shift:{ id } };
-  sh.mode='form'; showTracker('shifts'); renderShifts(); window.scrollTo && window.scrollTo(0,0);
+  sh.mode='form'; activeTab.shifts='shifts'; showTracker('shifts'); renderShifts(); window.scrollTo && window.scrollTo(0,0);
   try{
     const r = await shiftCall({ action:'open', id });
     if(sf!==cur) return;
@@ -9438,9 +9357,7 @@ function renderAll(){
   if(retTodayView==='table') renderRetentionTable();
   document.getElementById('liveCount').textContent = onJourneyCount();
   // the tab markers are state, not decoration, so they are refreshed with everything else
-  // Both dots point at the same merged tab, so both read the same combined list. A member's
-  // birthday lighting the dot inside Onboarding is not a leak: the tab it points at has them
-  // on it. Ignored people are already excluded inside birthdaysSoon.
+  // One Birthdays screen, under Team, for challengers and members alike.
   /* The dot is the ROUTINE nudge, so it is asked of the active people only. Two reasons, and
      the second is the load-bearing one: a card for somebody who has left is a judgment call
      rather than work, and the tab it points at opens on Active — so a dot lit by somebody on
@@ -9448,11 +9365,11 @@ function renderAll(){
      badge is where that list asks for attention. */
   const bdaySoon = birthdaysSoon(birthdayEveryone().filter(m=>!hasLeft(m)));
   setTabDot('bdayDot', bdaySoon);
-  setTabDot('retBdayDot', bdaySoon);
-  renderHome();
+  setTabDot('navDot-shifts', bdaySoon); setTabDot('dockDot-shifts', bdaySoon);
+  renderHome(); navPaint();
 }
 
-/* Under the doors: whatever is already late, on either tracker, worst first. The rule for
+/* On the home screen: whatever is already late, on either tracker, worst first. The rule for
    "late" is the Today screens' own (a dated touchpoint whose day has passed), so this list can
    only ever name rows that are flagged Overdue when you walk through the door. */
 function homeUrgent(){
@@ -9488,23 +9405,12 @@ function homeGo(tk){
   showTracker(tk);
 }
 
-/* The home screen's two doors say what is behind them today. Nothing here is counted twice:
-   the moves are read back off the two tab badges the Today screens have just set, and the
-   headcounts are the same rules the rest of the app uses (onJourneyCount, memberStarted). */
 function renderHome(){
   const d = document.getElementById('homeDate');
   if(d) d.textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  const badge = id=>{ const el=document.getElementById(id); return el ? (parseInt(el.textContent,10)||0) : 0; };
-  const stat = (n,one,many,hot)=> `<span class="hn${hot&&n?' hot':''}"><b>${n}</b>${n===1?one:many}</span>`;
-  const onb = document.getElementById('homeOnbStats');
-  if(onb) onb.innerHTML = stat(badge('todayCount'),'move today','moves today',true)
-    + stat(onJourneyCount(),'on the journey','on the journey');
   renderShiftHome();
   const urgent = document.getElementById('homeUrgent');
   if(urgent) urgent.innerHTML = homeUrgentHtml();
-  const ret = document.getElementById('homeRetStats');
-  if(ret) ret.innerHTML = stat(badge('retTodayCount'),'move today','moves today',true)
-    + stat(retention.filter(memberStarted).length,'member','members');
 }
 
 /* The Birthdays dot, on both trackers. Present in the markup either way; .on is what makes
@@ -9523,14 +9429,14 @@ function setTabDot(id, on){
 
    `tracker` is null at home, and 'onboarding' | 'retention' once you are inside one. */
 const TRACKER_TABS = {
-  onboarding:['today','checkins','members','birthdays','playbook'],
-  retention:['ret-today','ret-members','ret-attendance','ret-catchups','ret-birthdays'],
-  shifts:['shifts']
+  onboarding:['today','checkins','members','playbook'],
+  retention:['ret-today','ret-members','ret-attendance','ret-catchups'],
+  shifts:['shifts','birthdays','rota','holidays','events','sops']     // Team
 };
 const TRACKER_LABEL = {
   onboarding:{ title:'Onboarding', sub:'The First 42 Days · Warrington' },
   retention: { title:'Retention',  sub:'Every day after · Warrington' },
-  shifts:    { title:'Shift notes', sub:'Every shift · Warrington' }
+  shifts:    { title:'Team', sub:'All of us · Warrington' }
 };
 let tracker = null;                                          // null = the home screen
 const activeTab = { onboarding:'today', retention:'ret-today', shifts:'shifts' };
@@ -9538,6 +9444,25 @@ const activeTab = { onboarding:'today', retention:'ret-today', shifts:'shifts' }
 /* Go into a tracker, and come back out. Which tab you were on inside each one survives the
    round trip — leaving Onboarding on the Playbook and coming back puts you on the Playbook —
    because that is per-visit convenience, not a remembered preference. */
+/* The menu: a section's name in the side menu, or its button along the bottom of a phone. It takes
+   you to wherever you last were in there. */
+function navGo(which){
+  if(!which) goHome();
+  else if(which==='shifts' && activeTab.shifts==='shifts') shiftNotes();
+  else showTracker(which);
+  if(window.scrollTo) window.scrollTo(0,0);
+}
+/* What's waiting in each section, on its name and on the phone bar: the same number its Today shows. */
+function navPaint(){
+  const src = { onboarding:'todayCount', retention:'retTodayCount', shifts:'shiftCount' };
+  Object.keys(src).forEach(k=>{
+    const n = parseInt((document.getElementById(src[k])||{}).textContent,10)||0;
+    ['navN-','dockN-'].forEach(p=>{ const el=document.getElementById(p+k); if(el){ el.textContent = n; el.classList.toggle('hide', !n); } });
+  });
+  [['home',null],['onboarding','onboarding'],['retention','retention'],['shifts','shifts']].forEach(([id,k])=>{
+    ['dock-','navHead-'].forEach(p=>{ const el=document.getElementById(p+id); if(el) tracker===k ? el.setAttribute('aria-current','true') : el.removeAttribute('aria-current'); });
+  });
+}
 function enterTracker(which){ return showTracker(which==='retention' ? 'retention' : 'onboarding'); }
 function goHome(){ shiftHomeLoad(); return showTracker(null); }
 
@@ -9553,7 +9478,7 @@ function showTracker(which){
   const meta=document.getElementById('mastMeta');
   if(meta) meta.classList.toggle('hide', tracker!=='onboarding');
   // the title says where you are, and both ways home appear only once there is a way back
-  const label = TRACKER_LABEL[tracker] || { title:'Bodysculpt Warrington', sub:'Choose a tracker' };
+  const label = TRACKER_LABEL[tracker] || { title:'Bodysculpt Warrington', sub:'Home' };
   const h1=document.getElementById('brandTitle');
   if(h1) h1.textContent = label.title;
   const sub=document.getElementById('brandSub');
@@ -9573,6 +9498,7 @@ function showTracker(which){
   }
   try{ document.title = tracker ? label.title+' — Bodysculpt' : 'Bodysculpt - Client Journey'; }catch(e){}
   setTab(tracker, activeTab[tracker]);
+  navPaint();
   return tracker;
 }
 
@@ -9611,7 +9537,8 @@ function setTab(which, view){
 document.querySelectorAll('nav.tabs button').forEach(b=>{
   b.addEventListener('click',()=>{
     const tk = b.dataset.tracker||'onboarding';
-    if(tk==='shifts'){ shiftNotes(); return; }
+    if(window.scrollTo) window.scrollTo(0,0);
+    if(b.dataset.view==='shifts'){ shiftNotes(); return; }
     // In the side menu both trackers' lists are on screen, so the tab you press may belong to
     // the tracker you are not in. Remember it as that tracker's tab and walk in.
     if(tk!==tracker){ activeTab[tk]=b.dataset.view; showTracker(tk); }
@@ -9663,7 +9590,7 @@ function placeStart(p){
   Object.keys(activeTab).forEach(k=>{ if(p.tabs && TRACKER_TABS[k].indexOf(p.tabs[k])!==-1) activeTab[k] = p.tabs[k]; });
   cbWeekView = p.cbWeekView==='current' ? 'current' : 'last'; openWeek = p.openWeek;
   PLACE_BOXES.forEach((id,i)=>{ const b=document.getElementById(id); if(b) b.value = (p.boxes||[])[i]||''; });
-  if(p.tracker!=='shifts'){ showTracker(p.tracker); return null; }
+  if(p.tracker!=='shifts' || activeTab.shifts!=='shifts'){ showTracker(p.tracker); return null; }
   if(p.form && p.form.done){ sf = { state:'practised', shift:{ id:'practice' }, done:p.form.done }; sh.mode='form'; showTracker('shifts'); renderShifts(); return null; }
   if(p.form && p.form.id) return shiftOpen(p.form.id);
   sf = null; sh.mode = 'list'; sh.openId = p.card||''; showTracker('shifts'); return shiftListLoad();

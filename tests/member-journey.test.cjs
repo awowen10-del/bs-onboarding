@@ -299,7 +299,7 @@ const dueIds = (app, m) => [...app.ctx.memberDueToday(m)].map((it) => it.id);
 
   assert.ok(/data-view="ret-today"/.test(HTML), "there is a Today's moves tab on the retention side");
   assert.ok(/id="view-ret-today"/.test(HTML), "…and a section for it");
-  ["ret-members", "ret-birthdays"].forEach((v) =>
+  ["ret-members", "birthdays"].forEach((v) =>
     assert.ok(HTML.includes('data-view="' + v + '"'), "the " + v + " tab is still there"));
 }
 

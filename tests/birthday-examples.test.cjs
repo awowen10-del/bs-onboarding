@@ -526,7 +526,7 @@ const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, ""
     dob: (new Date().getFullYear() - 33) + "-06-14", email: "", personal: "", notes: "",
     joined: daysFromToday(-90) }] });
 
-  for (const id of ["birthdayList", "retBirthdayList"]) {
+  for (const id of ["birthdayList"]) {
     const h = app.html(id);
     assert.ok(h.includes("Jo Example") && h.includes("Pat Example") && h.includes("Mel Example"),
       "all three props on #" + id);
@@ -542,8 +542,6 @@ const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, ""
     assert.ok(/bday-meta">on the journey · /.test(row("Jo Example")), "a challenger's line is a status");
     assert.ok(/bday-meta">Coach [^<]*· /.test(row("Mel Example")), "…and a member's is their coach");
   }
-  assert.strictEqual(app.html("birthdayList"), app.html("retBirthdayList"),
-    "and it is the same merged screen from either tracker");
 
   // the real member beside them is tagged the other way, which is the whole point of the tags
   const mo = app.html("birthdayList").split('<div class="bday-row').find((r) => r.includes("Mo Member")) || "";

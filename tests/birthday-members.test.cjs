@@ -40,7 +40,7 @@ const challenger = (id, name, dob, extra) => Object.assign({
 }, extra || {});
 
 // the member Birthdays tab
-const tabRows = (app) => app.html("retBirthdayList").split('<div class="bday-row').slice(1);
+const tabRows = (app) => app.html("birthdayList").split('<div class="bday-row').slice(1);
 const tabRow = (app, name) => tabRows(app).find((r) => r.includes(name)) || "";
 const classesOf = (row) => (/^([^>]*)>/.exec(row) || [, ""])[1].replace(/"/g, "").trim();
 // the member Today's moves
@@ -58,7 +58,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   const len = app.findMember("old");
   assert.strictEqual(len.birthdayIgnored, false, "nobody is ignored by default");
   assert.strictEqual(len.birthdayActionedYear, null, "and nothing is actioned by default");
-  assert.ok(!app.html("retBirthdayList").includes("undefined"), "a legacy member renders cleanly");
+  assert.ok(!app.html("birthdayList").includes("undefined"), "a legacy member renders cleanly");
 
   // and a member who came through the handoff starts clean too — an ignore or a tick made
   // about a CHALLENGER was about a six-week challenge, not about a membership
@@ -113,24 +113,24 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     member("i", "Ivy Ignore", at(4, 31)),
   ] });
   const monthCount = () =>
-    Number(/<span class="gcount">(\d+)<\/span>/.exec(app.html("retBirthdayList"))[1]);
+    Number(/<span class="gcount">(\d+)<\/span>/.exec(app.html("birthdayList"))[1]);
   assert.strictEqual(monthCount(), 2, "both are in the month group to begin with");
-  assert.strictEqual(app.el("retBdayDot").classList.contains("on"), true, "and the dot is lit");
+  assert.strictEqual(app.el("dockDot-shifts").classList.contains("on"), true, "and the dot is lit");
 
   app.ctx.setBirthdayIgnored("i", true, "retention");
   assert.strictEqual(app.findMember("i").birthdayIgnored, true, "the flag is on the member");
-  assert.ok(!app.html("retBirthdayList").includes("Ivy Ignore"), "she is off the tab");
+  assert.ok(!app.html("birthdayList").includes("Ivy Ignore"), "she is off the tab");
   assert.strictEqual(monthCount(), 1, "…and out of the month count, not greyed in place");
   assert.ok(!onRetToday(app, "Ivy Ignore"), "…and off Today's moves");
   assert.ok(onRetToday(app, "Kim Keep"), "…while nobody else moved");
 
   // the way back, counted and reversible
-  const note = /<div class="bday-ignored-note">([\s\S]*?)<\/div>/.exec(app.html("retBirthdayList"));
+  const note = /<div class="bday-ignored-note">([\s\S]*?)<\/div>/.exec(app.html("birthdayList"));
   assert.ok(note && /1 ignored/.test(note[1]), "an ignored line says how many");
   assert.ok(/toggleIgnoredBirthdays\(\)/.test(note[1]), "…and offers to show them");
 
   app.ctx.toggleIgnoredBirthdays();
-  assert.ok(app.html("retBirthdayList").includes("Ivy Ignore"), "showing brings her into view");
+  assert.ok(app.html("birthdayList").includes("Ivy Ignore"), "showing brings her into view");
   assert.ok(/Un-ignore/.test(tabRow(app, "Ivy Ignore")), "…with the undo on her row");
   app.ctx.setBirthdayIgnored("i", false, "retention");
   app.ctx.toggleIgnoredBirthdays();
@@ -139,7 +139,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   // ignoring everybody puts the dot out
   app.ctx.setBirthdayIgnored("k", true, "retention");
   app.ctx.setBirthdayIgnored("i", true, "retention");
-  assert.strictEqual(app.el("retBdayDot").classList.contains("on"), false,
+  assert.strictEqual(app.el("dockDot-shifts").classList.contains("on"), false,
     "an ignored member cannot nudge from a tab they are not on");
 }
 
@@ -153,19 +153,17 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     retention: [member("r", "Mo Member", at(3, 30), { birthdayIgnored: true })],
   });
   assert.ok(!app.html("birthdayList").includes("Chris Challenger"), "both start hidden");
-  assert.ok(!app.html("retBirthdayList").includes("Mo Member"));
+  assert.ok(!app.html("birthdayList").includes("Mo Member"));
   assert.ok(/2 ignored/.test(app.html("birthdayList")), "…and the line counts across both lists");
 
   app.ctx.toggleIgnoredBirthdays();
-  for (const id of ["birthdayList", "retBirthdayList"]) {
+  for (const id of ["birthdayList"]) {
     assert.ok(app.html(id).includes("Chris Challenger"), "#" + id + " reveals the challenger");
     assert.ok(app.html(id).includes("Mo Member"), "…and the member, together");
   }
-  assert.strictEqual(app.html("birthdayList"), app.html("retBirthdayList"),
-    "and the two doors show the same screen");
 
   app.ctx.toggleIgnoredBirthdays();
-  assert.ok(!app.html("retBirthdayList").includes("Mo Member"), "…and hiding puts both away");
+  assert.ok(!app.html("birthdayList").includes("Mo Member"), "…and hiding puts both away");
 }
 
 /* ---------- 6: Actioned on a member stores the year and expires by itself ---------- */
@@ -178,7 +176,7 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
     "the YEAR is stored, the same as it is for a challenger");
   assert.ok(/\bactioned\b/.test(classesOf(tabRow(app, "Ann Actioned"))), "the tab shows it handled");
   assert.ok(/✓ Actioned/.test(tabRow(app, "Ann Actioned")), "…with the tick");
-  assert.ok(app.html("retBirthdayList").includes("Ann Actioned"),
+  assert.ok(app.html("birthdayList").includes("Ann Actioned"),
     "…and still listed: handled is not hidden, which is the difference from Ignore");
 
   app.ctx.toggleBirthdayActioned("r", "retention");
@@ -290,9 +288,9 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   const app = boot({ retention: [member("r", "Mo Member", at(3, 30))] });
   app.ctx.toggleBirthdayExamples();
   assert.ok(app.html("birthdayList").includes("Jo Example"), "sanity: the toggle reveals them");
-  assert.ok(app.html("retBirthdayList").includes("Jo Example"), "…on the same merged tab either way");
+  assert.ok(app.html("birthdayList").includes("Jo Example"), "…on the same merged tab either way");
 
-  const jo = app.html("retBirthdayList").split('<div class="bday-row').find((r) => r.includes("Jo Example"));
+  const jo = app.html("birthdayList").split('<div class="bday-row').find((r) => r.includes("Jo Example"));
   assert.ok(/bday-type challenge">6-week challenge</.test(jo), "tagged as a challenger, not a member");
   assert.ok(/bday-example-tag">Example</.test(jo), "…and as an example");
 

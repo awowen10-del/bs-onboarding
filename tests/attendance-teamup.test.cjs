@@ -137,6 +137,12 @@ assert.ok(app.html("retMemberList").includes("Stays") && !app.html("retMemberLis
   // a check-in note keeps them off the ten for a week
   c.__t.taNotes = { a: [{ id: "n", type: "attendance", text: "Checked in: no sessions booked", by: "Dan", at: new Date().toISOString() }] };
   assert.deepEqual(c.taRisk().top.map((x) => x.t.name), ["Small Drop"]);
+  // the job on the home page: counts down, and is done at ten for the week
+  assert.equal(c.riskJobLeft(), 1);
+  { const keep = c.__t.taNotes, ten = {}; for (let i = 0; i < 10; i++) { const id = "x" + i; c.__t.tuAtt.members.push({ id, name: "Done " + i, tid: "9" + i, since: y(300), plan: "Membership - Gold" }); ten[id] = keep.a; }
+    c.__t.taNotes = ten; assert.equal(c.riskJobLeft(), 0, "ten checked in with this week: done");
+    for (const k in ten) ten[k] = [{ ...keep.a[0], at: new Date(Date.now() - 8 * D).toISOString() }]; assert.equal(c.riskJobLeft(), 2, "last week's don't count towards this week");
+    c.__t.tuAtt.members.length = 5; c.__t.taNotes = keep; }
   // Today's moves carries the ten, once
   c.__t.retention = [];
   c.renderRetentionToday();

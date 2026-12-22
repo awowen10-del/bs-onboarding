@@ -21,16 +21,14 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 const GROUPS = { six: '6 week trialist', new90: 'First 90 days', member: 'Member', other: 'Not on the tracker yet' };
 const ITEMS = [
   { id: 'ticked', type: 'check', label: 'Everyone ticked off their session' },
-  { id: 'atrisk', type: 'people', label: 'Anyone at risk?', hint: 'A 6 week trialist who didn\'t come or cancelled late', ask: "What's the plan?", missed: true, prefix: 'At risk: ' },
   { id: 'wow', type: 'people', label: 'Any WOW moments to capitalise on?', hint: 'New job, promotion, birthday, milestone', ask: "What's the moment, and how do we act on it?", prefix: 'WOW moment: ' },
-  { id: 'six', type: 'people', group: 'six', label: 'Any 6 week trialist updates?', ask: "How's it going?" },
+  { id: 'six', type: 'people', group: 'six', label: 'Any 6 week trialist updates?', missed: true, ask: "How's it going?" },
   { id: 'new90', type: 'people', group: 'new90', label: 'Any updates on people in their first 90 days?', ask: "What's the update?" },
   { id: 'member', type: 'people', group: 'member', label: 'Any member updates?', ask: "What's the update?" },
   { id: 'other', type: 'text', label: 'Anything else from the session?', hint: 'How it went, or something for Ash or another coach', ask: 'What do we need to know?' },
   { id: 'trainerize', type: 'yesno', label: 'Is Trainerize up to date?', askOn: 'no', ask: "What's outstanding?" },
-  { id: 'pass', type: 'text', label: 'Anything the next team needs updating on?', ask: 'What do they need to know?' },
+  { id: 'pass', type: 'text', inside: 'trainerize', label: 'Anything the next team needs updating on?', ask: 'What do they need to know?' },
   { id: 'onboarding', type: 'yesno', label: 'Onboarding checklist complete?', go: 'today', goText: "Open Today's moves" },
-  { id: 'atriskreport', type: 'check', when: 'monday', label: 'At Risk report checked', hint: 'Message everyone on the list', go: 'risk', goText: 'Open the At Risk report' },
   { id: 'newmembers', type: 'check', when: 'firstMonday', label: "New members' engagement checked", hint: "Who's below their aim?", go: 'first90', goText: 'Open First 90 days' },
   { id: 'reset', type: 'check', label: 'Hoovered, gym reset' },
 ];
@@ -90,6 +88,20 @@ function whoIsWho(roster, att, retention, day) {
 }
 const CAME = { attended: 'came', no_show: 'no show', late_cancelled: 'cancelled late' };
 const customerName = (c) => String(c.name || [c.first_name, c.last_name].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim();
+/* GoTeamUp decides who's on their 6 weeks: anyone whose 6 Week Challenge covers this day counts,
+   whether or not they've been added to the tracker. The Challengers list still counts too. */
+function withSixWeeks(people, packs, day) {
+  const list = people.map((p) => ({ ...p }));
+  for (const m of packs || []) {
+    const c = m.customer;
+    if (!c || typeof c !== 'object' || m.status !== 'active' || !(m.start_date <= day) || (m.expiration_date && m.expiration_date < day)) continue;
+    const name = customerName(c), tid = String(c.id);
+    let p = list.find((x) => x.tid === tid) || (c.email && list.find((x) => norm(x.email) === norm(c.email))) || list.find((x) => norm(x.name) === norm(name));
+    if (!p) { if (!name) continue; p = { pid: 't:' + tid, id: 't' + tid, name, email: c.email || '' }; list.push(p); }
+    p.group = 'six'; p.tid = p.tid || tid;
+  }
+  return list;
+}
 /* Put who was on the shift on top of everyone we know. */
 function withAttendance(people, attendances, id) {
   const list = people.map((p) => ({ ...p }));
@@ -198,6 +210,10 @@ const allShifts = async (limit = 60) => (await db(TABLE, `key=like.20*&select=va
 const oneShift = async (id) => { const r = await db(TABLE, `key=eq.${encodeURIComponent(id)}&select=value`); return r[0] && r[0].value; };
 const editShift = (id, change) => editRow(id, change, TABLE);
 const team = async () => (await db('coaches', 'active=is.true&select=name&order=name')).map((c) => c.name);
+async function sixWeekPacks() {
+  const kinds = (await teamup('memberships?page_size=100', 'provider')).filter((m) => /\b(6|six)[ -]?week/i.test(m.name || ''));
+  return (await Promise.all(kinds.map((m) => teamup(`customer_memberships?membership=${m.id}&status=active&expand=customer&page_size=100`, 'provider')))).flat();
+}
 /* Our own people train too. Anyone tagged `staff` in GHL is never offered as a client. */
 async function staffList() {
   const { ghl, LOCATION } = require('../functions/client-notes');
@@ -206,9 +222,9 @@ async function staffList() {
 }
 const isStaff = (staff, p) => staff.some((c) => (c.email && p.email && norm(c.email) === norm(p.email)) || norm([c.firstName, c.lastName].filter(Boolean).join(' ')) === norm(p.name));
 async function peopleFor(shift, id = shift.id) {
-  const [roster, att, retention, staff, came] = await Promise.all([mainRow('roster'), mainRow('attendance-teamup'), mainRow('retention'), staffList().catch((e) => { console.log('SHIFTS staff: ' + e.message); return []; }),
+  const [roster, att, retention, packs, staff, came] = await Promise.all([mainRow('roster'), mainRow('attendance-teamup'), mainRow('retention'), sixWeekPacks().catch((e) => { console.log('SHIFTS 6 weeks: ' + e.message); return []; }), staffList().catch((e) => { console.log('SHIFTS staff: ' + e.message); return []; }),
     attendance(shift.day).catch((e) => { console.log('SHIFTS who was in: ' + e.message); return null; })]);
-  return { people: withAttendance(whoIsWho(roster, att, retention, shift.day), came || [], id).filter((p) => !isStaff(staff, p)), live: !!came };
+  return { people: withAttendance(withSixWeeks(whoIsWho(roster, att, retention, shift.day), packs, shift.day), came || [], id).filter((p) => !isStaff(staff, p)), live: !!came };
 }
 
 /* A pretend shift for Ash to try the checklist with. It uses who was really in, and is never kept. */

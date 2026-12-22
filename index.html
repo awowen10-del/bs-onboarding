@@ -1347,6 +1347,8 @@
   .sh-back{appearance:none;background:none;border:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink-dim);padding:10px 0;min-height:44px;cursor:pointer}
   .sh-when{font-size:15px;color:var(--ink-dim);margin:0 0 18px}
   .sh-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+  .sh-q .sh-q{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;margin:14px 0 0}
+  .sh-q .sh-q.bad{border:1px solid var(--red);border-radius:10px;padding:14px}
   .sh-q.bad{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
   .sh-top{display:flex;align-items:center;gap:14px}
   .sh-top>div:first-child{min-width:0;margin-right:auto}
@@ -1379,6 +1381,12 @@
   .sh-list button:hover,.sh-list button:focus-visible{background:var(--navy-2);outline:none}
   .sh-list .sh-tag{margin-left:auto;font-weight:500;text-align:right}
   .sh-none{padding:12px 14px;font-size:14.5px;color:var(--ink-dim)}
+  .sh-gone{list-style:none;margin:8px 0 0;padding:0}
+  .sh-gone li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .sh-gone li:first-child{border-top:0}
+  .sh-gone li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  .sh-gone small{display:block;font-size:13px;color:var(--ink-dim)}
+  .sh-gone .sh-tag{white-space:nowrap}
   .sh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .sh-foot{position:sticky;bottom:0;background:var(--navy);padding:12px 0 calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .sh-foot .btn{font-size:16px;padding:13px 22px;min-height:48px}
@@ -9143,6 +9151,21 @@ async function shiftHomeLoad(force){
   shHomeAt = Date.now();
   try{ shHome = await shiftCall({ action:'home' }); renderShiftHome(); }catch(e){ shHomeAt = 0; }
 }
+/* The week's At Risk check-ins: a job for the whole team, on home from Monday until ten people have
+   been checked in with, or nobody's left. "Checked in" on the report is what counts them off. */
+let riskReadAt = 0;
+function riskJobLeft(){
+  const risk = taRisk(); if(!risk) return 0;
+  const mon = new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  const did = tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && Date.parse(x.at)>=+mon)).length;
+  return Math.max(0, Math.min(risk.top.length, TA_RISK_TOP-did));
+}
+function riskJobHtml(){
+  // who's been checked in with is read fresh now and then, so another coach's ticks count here too
+  if(me && Date.now()-riskReadAt > 5*60000){ riskReadAt = Date.now(); taLoadExtras(true).then(()=>{ if(taExtrasLoaded) renderAll(); }); }
+  const n = me && taExtrasLoaded ? riskJobLeft() : 0;
+  return n ? `<button type="button" class="sh-job" onclick="shGo('risk')"><span><b>Check in with ${n} at risk member${n===1?'':'s'}</b><small>Nothing booked in the next 7 days, and coming less than they were</small></span><span class="go">Open <span aria-hidden="true">→</span></span></button>` : '';
+}
 function renderShiftHome(){
   const el = document.getElementById('homeShift'); if(!el) return;
   const row = (s, mine) => `<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span>
@@ -9151,7 +9174,7 @@ function renderShiftHome(){
       <span class="go">${mine?'Start':'Open'} <span aria-hidden="true">→</span></span></button>`;
   let tried = false; try{ tried = !!localStorage.getItem('bsj_practised'); }catch(e){}
   const practice = me && me.role==='owner' && !tried ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
-  el.innerHTML = practice + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('');
+  el.innerHTML = practice + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('') + riskJobHtml();
   const n = document.getElementById('shiftCount');
   if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); }
 }
@@ -9181,7 +9204,7 @@ async function shiftOpen(id){
     if(r.shift.done){ shDraftDrop(id); sf=null; sh.mode='list'; sh.openId=id; shiftHomeLoad(true); await shiftListLoad(); return; }
     const d = shDraftRead(id);
     Object.assign(cur, { state:'ready', shift:r.shift, items:r.items, groups:r.groups, team:r.team, people:r.people, live:r.live,
-      a:(d&&d.a)||{}, notes:((d&&d.notes)||[]).filter(n=>r.people.some(p=>p.pid===n.pid)),
+      a:(d&&d.a)||{}, notes:((d&&d.notes)||[]).filter(n=>r.items.some(i=>i.id===n.q) && r.people.some(p=>p.pid===n.pid)),
       token:(d&&d.token)||(Date.now().toString(36)+Math.random().toString(36).slice(2)), find:'', q:'' });
   }catch(e){ if(sf!==cur) return; cur.state='error'; cur.msg=e.message; }
   renderShifts();
@@ -9251,8 +9274,8 @@ function shQuestionHtml(it){
   if(it.type!=='people'){
     if(it.ask && a.v===(it.askOn||'yes')) more = `<div class="sh-more"><label for="shT-${it.id}">${esc(it.ask)}</label><textarea id="shT-${it.id}" maxlength="3000" oninput="shType('${it.id}',this.value)">${esc(a.text||'')}</textarea>${it.type==='text'?shFollowHtml(it.id,a):''}</div>`;
   }else{
-    const missed = it.missed ? sf.people.filter(p=>p.group==='six' && shMiss(p.here) && !sf.notes.some(n=>n.q===it.id && n.pid===p.pid)) : [];
-    if(missed.length) more += `<div class="sh-more"><div class="sh-ask">Didn't make it this shift. Tap to add:</div><div class="sh-chips">${missed.map(p=>`<button type="button" class="sh-chip" onclick="shPick('${esc(p.pid)}','${it.id}')">${esc(p.name)} <span class="sh-tag miss">${p.here}</span></button>`).join('')}</div></div>`;
+    const missed = it.missed ? sf.people.filter(p=>p.group===it.group && shMiss(p.here) && !sf.notes.some(n=>n.q===it.id && n.pid===p.pid)) : [];
+    if(missed.length) more += `<div class="sh-more"><div class="sh-ask">Didn't come. Tap to say what's happening:</div><div class="sh-chips">${missed.map(p=>`<button type="button" class="sh-chip" onclick="shPick('${esc(p.pid)}','${it.id}')">${esc(p.name)} <span class="sh-tag miss">${p.here}</span></button>`).join('')}</div></div>`;
     if(a.v==='yes'){
       const mine = sf.notes.map((n,i)=>({n,i})).filter(x=>x.n.q===it.id);
       more += `<div class="sh-more">${sf.moved && sf.movedTo===it.id?`<div class="sh-hint" role="status" style="margin-bottom:8px">${esc(sf.moved)}</div>`:''}${mine.map(({n,i})=>`<div class="sh-note"><div class="sh-notehead"><b>${esc(n.name)}</b><span class="sh-tag${shMiss(n.here)?' miss':''}">${shMiss(n.here)?n.here:!it.group||n.group==='other'?esc(sf.groups[n.group]||''):''}</span><button type="button" class="sh-x" onclick="shDrop(${i})" aria-label="Remove ${esc(n.name)}">Remove</button></div>
@@ -9262,7 +9285,7 @@ function shQuestionHtml(it){
     }
   }
   return `<div class="sh-q${bad}" id="shQ-${it.id}"><div class="sh-top"><div><div class="sh-lbl" id="shL-${it.id}">${esc(it.label)}</div>${hint}</div>
-    <div class="sh-yn" role="group" aria-labelledby="shL-${it.id}">${['yes','no'].map(v=>`<button type="button" id="shB-${it.id}-${v}" aria-pressed="${a.v===v}" onclick="shSet('${it.id}','${v}')">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>${more}${go}</div>`;
+    <div class="sh-yn" role="group" aria-labelledby="shL-${it.id}">${['yes','no'].map(v=>`<button type="button" id="shB-${it.id}-${v}" aria-pressed="${a.v===v}" onclick="shSet('${it.id}','${v}')">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>${more}${go}${sf.items.filter(i=>i.inside===it.id).map(shQuestionHtml).join('')}</div>`;
 }
 /* The first thing still to do, so the page can take them to it. Same rules as the server's. */
 function shMissing(){
@@ -9292,6 +9315,18 @@ async function shSend(){
     showToast(r.shift.slack ? 'Checklist done and posted in Slack. Have a good one.' : "Checklist saved. Slack isn't answering, so it'll post by itself within the hour.", null);
   }catch(e){ cur.saving=false; cur.msg='Not sent: '+e.message; if(sf===cur) renderShifts(); }
 }
+/* Who was booked and didn't turn up, before any of the questions. 6 week trialists first. */
+function shMissedHtml(){
+  if(!sf.live) return '';
+  const order = { six:0, new90:1, member:2, other:3 }, by = (a,b)=> order[a.group]-order[b.group] || a.name.localeCompare(b.name);
+  const gone = sf.people.filter(p=>shMiss(p.here)).sort(by), waiting = sf.people.filter(p=>p.here==='booked').sort(by);
+  const q = p => (sf.items.find(i=>i.type==='people' && i.group===p.group)||{}).id || 'member';
+  const row = p => { const has = sf.notes.some(n=>n.pid===p.pid);
+    return `<li><span><b>${esc(p.name)}</b><small>${esc(sf.groups[p.group]||'')}</small></span><span class="sh-tag miss">${p.here==='no show'?'No show':'Cancelled late'}</span>${has?'<span class="sh-tag">Added below</span>':`<button type="button" class="btn sm ghost" aria-label="Add a note about ${esc(p.name)}" onclick="shPick('${esc(p.pid)}','${q(p)}')">Add a note</button>`}</li>`; };
+  return `<div class="sh-q" id="shGone"><div class="sh-lbl">Didn't come${gone.length?` (${gone.length})`:''}</div>
+    ${gone.length?`<ul class="sh-gone">${gone.map(row).join('')}</ul>`:'<div class="sh-hint">Nobody marked as a no show or late cancel.</div>'}
+    ${waiting.length?`<div class="sh-hint" style="margin-top:10px"><b>Not ticked off in GoTeamUp yet:</b> ${esc(shNames(waiting.map(p=>p.name)))}</div>`:''}</div>`;
+}
 function shiftFormHtml(){
   const back = '<button type="button" class="sh-back" onclick="shiftNotes()">← All shift notes</button>';
   if(sf.state==='loading') return back+'<p class="sh-when">Getting who was in from GoTeamUp…</p>';
@@ -9310,7 +9345,7 @@ function shiftFormHtml(){
   const s = sf.shift, inn = sf.people.filter(p=>p.here==='came'||p.here==='booked').length;
   return `${back}<div class="sec-head"><h2>Post-session checklist</h2></div>
     <p class="sh-when"><b>${esc(shTitle(s))}</b>, ${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))} · ${sf.live?inn+(inn===1?' person':' people')+' in':"GoTeamUp isn't answering, so search for names"}<br>${s.practice?'<b>Practice.</b> The names are real, but nothing gets sent or saved.':`This goes in as <b>${esc(me?me.name:'')}</b>.`}</p>
-    ${sf.items.map(shQuestionHtml).join('')}
+    ${shMissedHtml()}${sf.items.filter(i=>!i.inside).map(shQuestionHtml).join('')}
     <div class="sh-foot"><button type="button" class="btn primary" onclick="shSend()"${sf.saving?' disabled':''}>${sf.saving?'Sending…':s.practice?'Finish practice':'Send and post to Slack'}</button><span class="sh-msg" role="status">${esc(sf.msg||'')}</span></div>`;
 }
 

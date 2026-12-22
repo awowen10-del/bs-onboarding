@@ -4,11 +4,13 @@ Object.assign(process.env, { SUPABASE_URL: "https://sb.test", SUPABASE_SERVICE_K
 const S = require("../netlify/lib/shifts"), fn = require("../netlify/functions/shift"), watch = require("../netlify/functions/shift-watch-background");
 const D = S.FIRST_DAY, realNow = Date.now; let now = Date.parse(D + "T11:30:00Z"); Date.now = () => now;
 const ev = (h, who, x = {}) => ({ id: h, name: "Bodysculpt PT", status: "active", starts_at: `${D}T${h}:00:00Z`, ends_at: `${D}T${h}:50:00Z`, instructors: who.map((name) => ({ name })), ...x });
-let events, people, tables, slack, notes, slackDown, tuDown, handed, tick;
+let packs, events, people, tables, slack, notes, slackDown, tuDown, handed, tick;
 const reset = () => {
   tick = 0; slackDown = tuDown = false; handed = []; slack = { team: [], ash: [] }; notes = {};
   events = [ev("06", ["Grace Terry"]), ev("10", ["Grace Terry"]), ev("11", ["Dan Baker"], { name: "Unstuck Chat with a Coach" }), ev("16", ["Gareth Scott", "Daniel Baker"]), ev("20", ["Gareth Scott"]), ev("17", ["Dan Baker"], { status: "cancelled" })];
   people = [["Emma Goulden", "em@x", "attended"], ["emma dalby", "ed@x", "attended"], ["New Person", "np@x", "attended"], ["Luke Purcell", "lp@x", "late_cancelled"], ["Not Coming", "nc@x", "not_registered"], ["Helpful", "HS@x", "attended"]].map(([n, email, status], i) => ({ status, event: ev("06", []), customer: { id: 100 + i, first_name: n.split(" ")[0], last_name: n.split(" ")[1], email } }));
+  const pack = (i, n, email, from, to, status = "active") => ({ status, start_date: from, expiration_date: to, customer: { id: i, first_name: n.split(" ")[0], last_name: n.split(" ")[1], email } });
+  packs = [pack(100, "Emma Goulden", "em@x", "2026-12-01", "2027-01-10"), pack(200, "Robbie Untracked", "ru@x", "2026-12-01", "2027-01-02"), pack(201, "Not Started", "ns@x", "2027-01-04", "2027-02-14"), pack(202, "Ran Out", "ro@x", "2026-11-01", "2026-12-12"), pack(900, "Old Hand", "oh@x", "2026-11-01", "2026-12-12", "completed")];
   tables = { bodysculpt: { roster: { value: [{ id: "em", name: "Emma Goulden", email: "em@x" }, { id: "lp", name: "Luke Purcell", email: "LP@x" }, { id: "gone", name: "Left Already", outcome: "left" }] },
     "attendance-teamup": { value: { members: [{ id: "ghlEmmaDalby1", tid: "101", name: "Emma Dalby", email: "ed@x", since: "2026-11-20" }, { id: "ghlOldHand001", tid: "900", name: "Old Hand", email: "oh@x", since: "2024-01-01" }] } },
     retention: { value: [{ id: "ret1", name: "Just Stayed", email: "js@x", joined: Date.parse("2026-12-18") }, { id: "ret2", name: "Old Hand", email: "oh@x" }, { id: "ret3", name: "Moved Away", left: true }] },
@@ -19,7 +21,7 @@ global.fetch = async (url, o = {}) => {
   const u = new URL(url), b = o.body && JSON.parse(o.body), q = (k) => u.searchParams.get(k), res = (s, v) => ({ ok: s < 300, status: s, text: async () => JSON.stringify(v), json: async () => JSON.parse(JSON.stringify(v)) });
   if (u.host === "slack.test") { if (slackDown) return res(500, {}); slack[u.pathname.slice(1)].push(b); return res(200, {}); }
   if (u.host === "site.test") { handed.push(b.id); return res(202, {}); }
-  if (u.host === "goteamup.com") { if (tuDown) return res(500, {}); if (u.pathname.endsWith("/events")) return o.headers["Teamup-Request-Mode"] === "customer" && o.headers.Authorization.startsWith("Token") ? res(200, { results: events }) : res(403, {}); return res(200, { results: people }); }
+  if (u.host === "goteamup.com") { if (tuDown) return res(500, {}); if (u.pathname.endsWith("/events")) return o.headers["Teamup-Request-Mode"] === "customer" && o.headers.Authorization.startsWith("Token") ? res(200, { results: events }) : res(403, {}); if (u.pathname.endsWith("/memberships")) return res(200, { results: [{ id: 1, name: "Membership - Gold" }, { id: 6, name: "6 Week Challenge" }] }); if (u.pathname.endsWith("/customer_memberships")) { assert.equal(q("membership"), "6"); return res(200, { results: packs }); } return res(200, { results: people }); }
   if (u.host === "sb.test") {
     if (u.pathname === "/auth/v1/user") { const t = o.headers.Authorization.slice(7); return ["dan", "grace", "gaz", "ash"].includes(t) ? res(200, { email: t + "@x" }) : res(401, {}); }
     if (u.pathname.endsWith("/coaches")) { const all = ["Ash", "Dan", "Gaz", "Grace"]; const e = q("email"); return res(200, e ? all.filter((n) => "eq." + n.toLowerCase() + "@x" === e).map((name) => ({ name, role: name === "Ash" ? "owner" : "coach" })) : all.map((name) => ({ name }))); }
@@ -55,7 +57,10 @@ const no = () => Object.fromEntries(S.ITEMS.map((i) => [i.id, i.type === "check"
   assert.deepEqual([by["Emma Goulden"].group, by["Emma Dalby"].group, by["Old Hand"].group, by["New Person"].group], ["six", "new90", "member", "other"]);
   assert.deepEqual([by["Emma Goulden"].here, by["Luke Purcell"].here, by["Old Hand"].here, by["Not Coming"], by["Left Already"]], ["came", "cancelled late", undefined, undefined, undefined]);
   assert.deepEqual([by["Just Stayed"].group, by["Moved Away"], r.people.filter((p) => p.name === "Old Hand").length], ["new90", undefined, 1], "just stayed on counts as a member; nobody twice"); assert.ok(!JSON.stringify(r.people).includes("@"), "no emails go to the page"); assert.ok(!r.items.some((i) => i.when), "the Monday jobs are only on a Monday");
-  assert.deepEqual([S.itemsFor("2027-01-04"), S.itemsFor("2027-01-11")].map((l) => l.filter((i) => i.when).length), [2, 1]);
+  // GoTeamUp says who's on the 6 weeks, today
+  assert.deepEqual([by["Robbie Untracked"].group, by["Not Started"], by["Ran Out"], by["Old Hand"].group, by["Luke Purcell"].group], ["six", undefined, undefined, "member", "six"], "live packs count, future and finished don't, the Challengers list still does");
+  assert.equal(r.people.filter((p) => p.name === "Emma Goulden").length, 1); assert.ok(by["Emma Goulden"].pid.startsWith("r:"), "still their own card"); assert.ok(!r.items.some((i) => i.id === "atrisk"));
+  assert.deepEqual([S.itemsFor("2027-01-04"), S.itemsFor("2027-01-11")].map((l) => l.filter((i) => i.when).length), [1, 0]);
   assert.ok(!Object.keys(by).some((n) => n.startsWith("Helpful")), "staff who train aren't clients"); assert.ok(by["Old Hand"], "only the exact tag counts");
   // practice: Ash only, real names, and nothing leaves
   { const before = JSON.stringify(tables), A = no(); A.six = { v: "yes" };
@@ -69,8 +74,8 @@ const no = () => Object.fromEntries(S.ITEMS.map((i) => [i.id, i.type === "check"
   const A = no(); for (const [x, m] of [[{ ...A, six: {} }, /Answer/], [{ ...A, six: { v: "yes" } }, /Add who/], [{ ...A, other: { v: "yes" } }, /Fill in/]]) { const e = await call("grace", { action: "save", id: E, answers: x, notes: [] }); assert.equal(e.status, 400); assert.match(e.error, m); }
   assert.equal(slack.team.length, 0);
   // a real one
-  Object.assign(A, { atrisk: { v: "yes" }, six: { v: "yes" }, new90: { v: "yes" }, member: { v: "yes" }, other: { v: "yes", text: "Quiet one <!channel>", follow: true, who: "Ash" } });
-  const N = [{ q: "atrisk", pid: by["Luke Purcell"].pid, text: "Message him", follow: true, who: "Grace" }, { q: "six", pid: by["Emma Goulden"].pid, text: "60kg squat" }, { q: "new90", pid: by["Emma Dalby"].pid, text: "Sore knee\nswap lunges" }, { q: "member", pid: by["New Person"].pid, text: "First one back" }];
+  Object.assign(A, { six: { v: "yes" }, new90: { v: "yes" }, member: { v: "yes" }, other: { v: "yes", text: "Quiet one <!channel>", follow: true, who: "Ash" } });
+  const N = [{ q: "six", pid: by["Luke Purcell"].pid, text: "Message him", follow: true, who: "Grace" }, { q: "six", pid: by["Emma Goulden"].pid, text: "60kg squat" }, { q: "new90", pid: by["Emma Dalby"].pid, text: "Sore knee\nswap lunges" }, { q: "member", pid: by["New Person"].pid, text: "First one back" }];
   r = await call("grace", { action: "save", id: E, token: "tok", answers: A, notes: N, by: "Ash" });
   assert.equal(r.status, 200); assert.equal(r.shift.done.by, "Grace", "the name comes from the login"); assert.equal(r.shift.slack, true); assert.deepEqual(handed, [E]);
   const post = JSON.stringify(slack.team[0]); assert.equal(slack.team.length, 1);

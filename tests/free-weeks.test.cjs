@@ -83,6 +83,7 @@ const challenger = (id, name, day, extra) => Object.assign({
   app.el("f-sixstart").value = dateInput(daysFromToday(40));
   app.ctx.saveMember();
   assert.strictEqual(app.find("a").sixStart, daysFromToday(40));
+  assert.strictEqual(app.find("a").sixStartSet, true, "the morning job won't change a coach's date");
   assert.strictEqual(app.ctx.currentDay(app.find("a")), 0, "and the clock goes back to day 0");
   app.ctx.openEdit("a");
   assert.strictEqual(app.el("f-sixstart").value, dateInput(daysFromToday(40)));
@@ -139,8 +140,10 @@ const challenger = (id, name, day, extra) => Object.assign({
   const m = (o) => Object.assign({ email: "a@b.c", completed: ["intro"], firstSessionDone: true, day0: Date.UTC(2026, 10, 18), sixStart: SIX }, o || {});
   assert.ok(tick.currentDay(m(), t0) < 0, "before the six weeks, the day is negative");
 
-  let p = tick.plan(m(), [], t0);
+  let p = tick.plan(m({ day0: t0 - DAY }), [], t0);
   assert.deepEqual(p.add, ["bf first session"], "their own first-session email goes at the start");
+  assert.deepEqual(tick.plan(m({ day0: t0 - 14 * DAY }), [], t0).add, ["bf first session"], "a coach can tick it up to two weeks late");
+  assert.deepEqual(tick.plan(m({ day0: t0 - 15 * DAY }), [], t0).add, [], "later than that, no first-session email");
   assert.strictEqual(p.guides.length, 3, "and the three welcome guides");
   assert.deepEqual(p.weekly, [], "no weekly nutrition guide on a Thursday in the free weeks");
 
@@ -189,6 +192,23 @@ const challenger = (id, name, day, extra) => Object.assign({
   assert.deepEqual(tick.plan(Object.assign({ booked: Date.UTC(2026, 10, 19) }, introOnly), [], Date.UTC(2026, 10, 17)).add, []);
 }
 
+/* ---------- the date missed when they paid is put on by the morning job ---------- */
+const { missingSixStart } = require("../netlify/lib/free-weeks.js");
+{
+  const paid = Date.UTC(2026, 10, 18, 17, 51), NOW = Date.UTC(2026, 10, 21, 8), JAN4 = Date.UTC(2027, 0, 4);
+  const card = (o) => Object.assign({ id: "op" + paid + "ojup", sixStart: null, outcome: null }, o || {});
+  const tags = ["6wc signed up", "Black Friday"];
+  assert.strictEqual(missingSixStart(card(), tags, NOW), JAN4);
+  assert.strictEqual(missingSixStart(card(), ["6wc signed up"], NOW), null, "no tag: a normal challenger");
+  assert.strictEqual(missingSixStart(card({ sixStart: JAN4 }), tags, NOW), null, "already right");
+  assert.strictEqual(missingSixStart(card({ sixStartSet: true }), tags, NOW), null, "a coach cleared it");
+  assert.strictEqual(missingSixStart(card({ outcome: "left" }), tags, NOW), null);
+  assert.strictEqual(missingSixStart(card({ id: "op" + Date.UTC(2026, 10, 14, 12) + "x" }), tags, NOW), null, "paid before the offer");
+  assert.strictEqual(missingSixStart(card({ id: "op" + Date.UTC(2026, 10, 23, 1) + "x" }), tags, NOW), null, "paid after it closed");
+  assert.strictEqual(missingSixStart(card({ id: "m" + paid + "x" }), tags, NOW), null, "typed in by a coach");
+  assert.strictEqual(missingSixStart(card(), tags, JAN4), null, "never once the six weeks have begun");
+}
+
 /* ---------- who gets the date when they pay ---------- */
 {
   const JAN4 = Date.UTC(2027, 0, 4);
@@ -231,5 +251,31 @@ const challenger = (id, name, day, extra) => Object.assign({
   assert.strictEqual(await sixStartFor({}, {}, "", nobody, DEC10), JAN4, "no GHL lookup needed in December");
   assert.strictEqual(await sixStartFor({ sixStart: "2027-02-01" }, {}, "a@b.c", plain, DEC10), Date.UTC(2027, 1, 1), "a date the workflow sends still wins");
   assert.ok(FREE_DEC_FROM < FREE_DEC_TO);
+
+  /* the morning job saves it to the card, before it works out the emails */
+  {
+    const real = global.fetch, paid = Date.UTC(2026, 10, 18, 17, 51), id = "op" + paid + "ojup";
+    process.env.SUPABASE_URL = "https://x.test"; process.env.SUPABASE_SERVICE_KEY = "k";
+    const other = { id: "z", name: "Someone else" };
+    let row = [{ id, completed: ["intro"], sixStart: null }, other], writes = 0;
+    global.fetch = async (u, o) => {
+      if (!o.method) return { ok: true, json: async () => [{ value: JSON.parse(JSON.stringify(row)), updated_at: "2026-11-20T00:00:00Z" }] };
+      writes++; row = JSON.parse(o.body).value; return { ok: true, status: 200, json: async () => [{ key: "roster" }] };
+    };
+    const at = Date.UTC(2026, 10, 21, 8), t = ["black friday"];
+    let got = await tick.fillSixStart(row[0], t, false, at);
+    assert.strictEqual(got.sixStart, JAN4); assert.strictEqual(writes, 0, "a dry run saves nothing");
+    got = await tick.fillSixStart(row[0], t, true, at);
+    assert.strictEqual(got.sixStart, JAN4); assert.strictEqual(row[0].sixStart, JAN4); assert.strictEqual(writes, 1);
+    assert.deepEqual(row[1], other, "nobody else is touched");
+    assert.deepEqual(tick.plan(Object.assign({ email: "a@b.c" }, got), t, at).add, [], "so no normal Day 0 email goes");
+    await tick.fillSixStart(got, t, true, at); assert.strictEqual(writes, 1, "once");
+    const stale = { id, completed: ["intro"], sixStart: null }; row[0].sixStart = null; row[0].sixStartSet = true;
+    got = await tick.fillSixStart(stale, t, true, at);
+    assert.ok(!got.sixStart && writes === 1, "a coach who cleared it a moment ago wins");
+    global.fetch = async () => ({ ok: false, status: 500 });
+    await assert.rejects(tick.fillSixStart(stale, t, true, at), "a failed save stops that person's emails");
+    global.fetch = real;
+  }
   console.log("free-weeks: ok");
 })().catch((e) => { console.error(e); process.exit(1); });

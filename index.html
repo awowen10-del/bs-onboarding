@@ -6838,7 +6838,9 @@ function saveMember(){
   if(editTarget){
     const m=members.find(x=>x.id===editTarget);
     m.name=name; m.coach=coach; m.personal=personal; m.dob=dob; m.noAlcohol=noAlcohol;
+    const sixWas = m.sixStart || null;
     m.sixStart = six ? parseDate(six) : null;
+    if(m.sixStart !== sixWas) m.sixStartSet = true;     // a coach decided: the morning job leaves it alone
     const ms=document.getElementById('f-mstart').value;
     m.memberStart = ms ? parseDate(ms) : null;
   }else{

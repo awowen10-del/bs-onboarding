@@ -68,6 +68,9 @@
  */
 
 const MS_DAY = 86400000;
+const { editRow } = require('../lib/rows');
+const { missingSixStart } = require('../lib/free-weeks');
+const BF_FIRST_LATEST = 14;   // days after the first session: later than this, a "well done on your first session" email is wrong
 const EMAIL_DAYS = [0, 2, 7, 14, 21, 28, 35, 37, 39, 41];
 const BF_FIRST = 'bf first session', BF_SOON = 'bf six weeks soon';
 const SIGN_UP_DAYS = [37, 39, 41];   // the "join here" emails: nobody who has joined gets these
@@ -194,7 +197,7 @@ function plan(m, tags, t0, fromMs) {
   const free = !!(m.sixStart && (!begin || m.sixStart > begin));
   if (free) {
     // the morning after a coach ticks their first session done, not their Intro
-    if (!has(BF_FIRST) && m.firstSessionDone && m.day0) add.push(BF_FIRST);
+    if (!has(BF_FIRST) && m.firstSessionDone && m.day0 && Math.round((t0 - m.day0) / MS_DAY) <= BF_FIRST_LATEST) add.push(BF_FIRST);
     if (!has(BF_SOON) && t0 >= m.sixStart - 6 * MS_DAY && t0 < m.sixStart) add.push(BF_SOON);
   }
   {
@@ -639,20 +642,39 @@ async function writeFlags(value) {
   });
 }
 
+/* Black Friday payers whose card has no start day for their six weeks: put it on. Returns the card
+   as it now stands. A failure throws, so that person gets no email that morning, not a wrong one. */
+async function fillSixStart(m, tags, live, now = Date.now()) {
+  if (!missingSixStart(m, tags, now)) return m;
+  let fixed = { ...m, sixStart: missingSixStart(m, tags, now) };
+  if (live) await editRow('roster', (list) => {
+    const x = (Array.isArray(list) ? list : []).find((y) => y.id === m.id);
+    if (!x) return undefined;
+    const day = missingSixStart(x, tags, now);
+    if (!day) { fixed = x; return undefined; }     // a coach got there first
+    x.sixStart = day; fixed = x;
+    return list;
+  });
+  return fixed;
+}
+
 async function run({ dryRun }) {
   const live = process.env.CHALLENGE_LIVE === '1' && !dryRun;
   const fromMs = process.env.CHALLENGE_FROM ? Date.parse(process.env.CHALLENGE_FROM + 'T00:00:00Z') : null;
   const t0 = today0();
-  const report = { live, checked: 0, actions: [], errors: [], flagged: [], held: [] };
+  const report = { live, checked: 0, actions: [], errors: [], flagged: [], held: [], freeWeeks: [] };
   const flags = await readFlags();
   let flagsChanged = false;
-  for (const m of await roster()) {
+  for (let m of await roster()) {
     const pre = plan(m, [], t0, fromMs);
     if (pre.skip) continue;
     report.checked++;
     try {
       const c = await findContact(m.email);
       if (!c) { report.errors.push(`no GHL contact for ${m.name}`); continue; }
+      const had = m.sixStart;
+      m = await fillSixStart(m, c.tags, live);
+      if (m.sixStart && !had) report.freeWeeks.push(m.name);
       const p = plan(m, (c.tags || []).map(norm), t0, fromMs);
       if (p.paidMidChallenge && !(flags[m.id] && flags[m.id].paid)) {
         flags[m.id] = { paid: true, seen: new Date(t0).toISOString().slice(0, 10) };
@@ -723,6 +745,7 @@ exports.handler = async (event) => {
 };
 exports.run = run;
 exports.plan = plan;
+exports.fillSixStart = fillSixStart;
 exports.testGuides = testGuides;
 exports.testWeekly = testWeekly;
 exports.WEEKLY = WEEKLY;

@@ -35,15 +35,10 @@ const ROW_KEY = 'roster';
    A workflow can also send the day itself ("sixStart" in the body, or "six" on the URL, as
    2027-01-04), which wins. The tracker holds their clock at day 0 until that day (m.sixStart),
    and a coach can change or clear it on the Edit form.
-   NEXT YEAR: change BF_SIX_START to the Monday the six weeks begin.
+   If the tag isn't there yet, the morning job puts the date on (missingSixStart).
+   NEXT YEAR: change the dates in lib/free-weeks.js.
    Dates are that day's midnight in Warrington, like every date on the tracker. */
-const BF_TAG = 'black friday';
-function ukMidnight(y, mo, d) {
-  const t = Date.UTC(y, mo - 1, d);
-  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hour12: false }).format(t)) % 24;
-  return t - h * 3600000;
-}
-const BF_SIX_START = ukMidnight(2027, 1, 4);   // Monday 4 January 2027
+const { ukMidnight, BF_TAG, BF_SIX_START } = require('../lib/free-weeks');
 /* Free December (2026): the offer is on the normal /join checkout, so there is no tag to look
    for. Anyone who pays between these two times gets the same free weeks as Black Friday, with
    their six weeks starting on BF_SIX_START. Window = when the offer went live (Wed 9 Dec) to the

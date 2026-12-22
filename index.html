@@ -1276,6 +1276,11 @@
   .sh-job b{display:block;font-size:18px;font-weight:700}
   .sh-job small{display:block;font-size:14.5px;margin-top:2px}
   .sh-job .go{margin-left:auto;flex:0 0 auto;font-weight:700;font-size:14.5px}
+  .tour-start{appearance:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px;min-height:44px;cursor:pointer}
+  .tour-start:hover{border-color:var(--ink)}
+  .tour-start b{display:block;font-size:16px} .tour-start small{display:block;font-size:14px;color:var(--ink-dim);margin-top:2px}
+  .tour-start .go{font-weight:650;white-space:nowrap}
+  .tourbtn{display:none}
   .sh-homelink{appearance:none;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;padding:12px 0;min-height:44px;cursor:pointer}
   .sh-wrap{max-width:760px}
   .sh-back{appearance:none;background:none;border:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink-dim);padding:10px 0;min-height:44px;cursor:pointer}
@@ -1777,6 +1782,12 @@
     header.mast .mast-meta,header.mast .mast-meta.hide{order:9;display:flex !important;align-items:baseline;gap:9px;
       margin-top:auto;padding:26px 26px 0;text-align:left;white-space:normal}
     header.mast .mast-meta strong{display:inline;font-size:34px}
+    header.mast .tourbtn{order:8;appearance:none;display:flex;align-items:center;gap:11px;margin:auto 14px 0;padding:9px 12px;border:0;border-radius:9px;background:none;
+      color:var(--side-dim);font:500 14px var(--body);text-align:left;cursor:pointer;white-space:nowrap}
+    header.mast .tourbtn:hover{background:var(--side-2);color:var(--side-ink)}
+    header.mast .tourbtn svg{width:15px;height:15px;flex:0 0 auto}
+    header.mast .tourbtn ~ .mast-meta,header.mast .tourbtn ~ .mast-meta.hide{margin-top:0;padding-top:16px}
+    .tour-start{display:none}
     main.wrap{max-width:1200px;padding-left:44px;padding-right:44px;padding-top:40px}
     .brand .btxt{display:none}
     .brand .brand-fixed{display:flex}
@@ -1801,10 +1812,10 @@
     /* folded: the words go, the icons stay */
     body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.brand-fixed,.nav-label,.mast-meta,
       .findbtn kbd,nav.tabs button > *){opacity:0}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn,nav.tabs button){
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn,.tourbtn,nav.tabs button){
       color:transparent;border-color:transparent}
     body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,nav.tabs button){background:none}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn) svg{color:var(--side-dim)}
+    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) :is(.findbtn,.homebtn,.tourbtn) svg{color:var(--side-dim)}
     body:has(#view-checkins.active) header.mast :is(.brand-fixed,.nav-label,.mast-meta,.findbtn kbd){transition:opacity .15s ease}
     /* three short lines under the icons: there is a menu here */
     body:has(#view-checkins.active) header.mast::after{content:"";order:2;flex:0 0 auto;width:18px;height:12px;
@@ -2471,6 +2482,11 @@
     // makes their own login with a code by email. See db/1-coaches.sql.
   };
 </script>
+<!-- The tutorial (address ends ?tour): the same page with pretend people, and nothing can be sent or saved.
+     Its first file has to run before anything below, so it is written in here. See tour/practice.js. -->
+<script>
+  if(/[?&]tour\b/.test(location.search)) document.write('<link rel="stylesheet" href="tour/tour.css"><script src="tour/practice.js"><\/script><script defer src="tour/steps.js"><\/script><script defer src="tour/tour.js"><\/script>');
+</script>
 <!-- Supabase browser client (loaded from their CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2541,6 +2557,7 @@
     <div class="mast-right">
       <button type="button" class="findbtn" id="findBtn" onclick="openFind()" title="Find a challenger or a member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Find anyone<kbd>⌘K</kbd></button>
       <button type="button" class="homebtn hide" id="homeBtn" onclick="goHome()" title="Back to the home screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M9.8 20v-5.6h4.4V20"/></svg><span class="hb-arrow" aria-hidden="true">←</span> Home</button>
+      <button type="button" class="tourbtn" onclick="startTour()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>How it all works</button>
       <!-- The one count of how many challengers are on the journey. It used to be quoted
            twice — here and in the date banner on Today's moves — under two different rules,
            so the corner said 19 while the banner said 14. There is one rule now
@@ -2594,6 +2611,7 @@
     <div id="homeShift"></div>
     <div id="homeUrgent"></div>
     <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
+    <button type="button" class="tour-start" onclick="startTour()"><span><b>New here? See how it all works</b><small>A click-through tutorial with pretend people</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>
   </section>
 
   <!-- ===== TODAY ===== -->
@@ -4105,6 +4123,11 @@ function showMe(){
   document.getElementById('whoBar').classList.toggle('hide', !me);
   if(document.body) document.body.classList.toggle('has-who', !!me);
 }
+/* The tutorial is this same page on a pretend copy of the data, so it opens fresh. */
+async function startTour(){
+  if(sb) await Promise.race([saveEverything().catch(()=>{}), new Promise(r=>setTimeout(r,2500))]);
+  location.href = location.pathname+'?tour';
+}
 async function switchCoach(){
   if(!sb) return;
   const oops = m=>{ if(asking) document.getElementById('stillErr').textContent = m; else alert(m); };
@@ -5222,7 +5245,7 @@ function ciNext(m){
    the board then believes check-ins from the first time round. Nothing is changed here — it is
    only spotted, so the card can say so and a coach can untick them.
    doneMeta's stamp has a day and a month but no year, so it is read in the start date's year
-   and pushed back a year if that lands it in the future of the start. Pure. */
+   and moved a year either way if that lands it nowhere near the start. */
 const CI_MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function ciStaleTicks(m){
   if(!m || !m.day0) return [];
@@ -5233,6 +5256,8 @@ function ciStaleTicks(m){
     if(!mm || CI_MONTHS[mm[2].toLowerCase()]==null) return false;
     let d = new Date(start.getFullYear(), CI_MONTHS[mm[2].toLowerCase()], Number(mm[1])).getTime();
     if(d - m.day0 > 200*MS_DAY) d = new Date(start.getFullYear()-1, CI_MONTHS[mm[2].toLowerCase()], Number(mm[1])).getTime();
+    // started in December, ticked in January: that's this January, unless that hasn't happened yet
+    if(m.day0 - d > 200*MS_DAY){ const next = new Date(start.getFullYear()+1, CI_MONTHS[mm[2].toLowerCase()], Number(mm[1])).getTime(); if(next <= Date.now()) d = next; }
     return d < m.day0 - 2*MS_DAY;
   });
 }

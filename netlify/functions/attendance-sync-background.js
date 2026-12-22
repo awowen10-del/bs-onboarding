@@ -99,6 +99,18 @@ function foldAttendances(rows, weeks, last, keep) {
   }
 }
 
+/* {tid: [when, ...]} for open gym bookings. Pure. */
+function openGymBy(rows, keep) {
+  const out = {};
+  for (const a of rows) {
+    const tid = String(a.customer && a.customer.id != null ? a.customer.id : a.customer);
+    if (!['registered', 'attended'].includes(a.status)) continue;      // a cancelled booking says nothing
+    if (!keep.has(tid) || !a.event || !a.event.starts_at || !/open\s*gym/i.test(a.event.name || '')) continue;
+    (out[tid] = out[tid] || []).push(a.event.starts_at);
+  }
+  return out;
+}
+
 /* ---------- I/O ---------- */
 async function json(url, opts) {
   const res = await fetch(url, opts); const text = await res.text();
@@ -239,11 +251,18 @@ async function run({ full = false } = {}) {
       (upcoming[tid] = upcoming[tid] || []).push(a.event.starts_at);
     }
   } catch (e) { console.log('ATTENDANCE: upcoming bookings not read: ' + e.message); }
+  /* Open gym, last 2 weeks. No coach is there to tick anyone off, so a booking is all there is to go on:
+     it isn't counted as a session, but the At Risk list treats them as much less of a worry. */
+  let openGym = {};
+  try {
+    openGym = openGymBy(await tuAll(`attendances?status=plans_to_attend&event_starts_at_gte=${new Date(now - 14 * DAY).toISOString()}&event_starts_at_lte=${new Date(now).toISOString()}`
+      + `&expand=event&fields=customer,status,event.starts_at,event.name&page_size=100&sort=event_starts_at`), keep);
+  } catch (e) { openGym = (before && before.openGym) || {}; console.log('ATTENDANCE: open gym not read: ' + e.message); }
   // last attended day for anyone whose last session is before the recheck window: from their weeks we can't tell the day,
   // so keep what we had (cleared above only when inside the window)
   const value = { updated: new Date().toISOString(), heldFrom: held, complete: done, attendedOnly: true,
     counted: 'attended training sessions only (not intros, reviews, workshops or socials; never no-shows or late cancels)', members, weeks, last,
-    upcoming, upcomingRead: true };
+    upcoming, upcomingRead: true, openGym };
   await writeRow(ROW, value);
   // the Members tab: anyone GHL says has gone gets 'left' (same flag the old Ontraport webhook set)
   let markedLeft = [];
@@ -277,4 +296,5 @@ exports.isoWeekKey = isoWeekKey;
 exports.memberSince = memberSince;
 exports.foldAttendances = foldAttendances;
 exports.isTraining = isTraining;
+exports.openGymBy = openGymBy;
 exports.goneFromTracker = goneFromTracker;

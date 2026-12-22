@@ -1,6 +1,6 @@
 // TeamUp attendance sync: weeks, what counts, and when someone became a member.
 const assert = require("assert");
-const { isoWeekKey, memberSince, foldAttendances, isTraining, goneFromTracker } = require("../netlify/functions/attendance-sync-background.js");
+const { isoWeekKey, memberSince, foldAttendances, isTraining, goneFromTracker, openGymBy } = require("../netlify/functions/attendance-sync-background.js");
 const U = (s) => Date.parse(s + "T12:00:00Z");
 // ISO weeks, Monday start
 assert.equal(isoWeekKey(U("2026-11-23")), "2026-W48");   // Monday
@@ -33,4 +33,7 @@ assert.deepEqual(last, { "1": "2026-11-26" });
 const ret = [{ id: "1", name: "Sarah  Doyle" }, { id: "2", name: "Mark Lee", email: "MARK@x.com" }, { id: "3", name: "Amy Ray", left: true }, { id: "4", name: "Kim Day" }];
 const gone = [{ firstName: "sarah", lastName: "doyle" }, { email: "mark@x.com", firstName: "Marcus", lastName: "Lee" }, { firstName: "Amy", lastName: "Ray" }];
 assert.deepEqual(goneFromTracker(ret, gone).map((m) => m.id), ["1", "2"]);
+// open gym: members' live bookings only
+const og = (id, name, status = "registered") => ({ customer: { id }, status, event: { name, starts_at: "2026-12-15T10:00:00Z" } });
+assert.deepEqual(openGymBy([og(1, "Open Gym"), og(1, "Open Gym", "late_cancelled"), og(2, "Bodysculpt PT"), og(3, "Open Gym"), og(4, "Open Gym", "not_registered")], new Set(["1", "2", "4"])), { 1: ["2026-12-15T10:00:00Z"] });
 console.log("attendance-sync: ok");

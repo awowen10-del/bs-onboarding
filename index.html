@@ -1381,6 +1381,7 @@
   .sh-list button:hover,.sh-list button:focus-visible{background:var(--navy-2);outline:none}
   .sh-list .sh-tag{margin-left:auto;font-weight:500;text-align:right}
   .sh-none{padding:12px 14px;font-size:14.5px;color:var(--ink-dim)}
+  body.placing main{visibility:hidden}
   .sh-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .sh-foot{position:sticky;bottom:0;background:var(--navy);padding:12px 0 calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .sh-foot .btn{font-size:16px;padding:13px 22px;min-height:48px}
@@ -4178,8 +4179,9 @@ async function switchCoach(){
   if(!sb) return;
   const oops = m=>{ if(asking) document.getElementById('stillErr').textContent = m; else alert(m); };
   if(!await saveEverything()){ oops("Your last changes haven't saved yet. Check the internet and try again."); return; }
+  leaving = true; placeForget();              // the next coach starts on home
   const { error } = await sb.auth.signOut({ scope:'local' });
-  if(error){ oops("Couldn't sign out. Check the internet and try again."); return; }
+  if(error){ leaving = false; oops("Couldn't sign out. Check the internet and try again."); return; }
   try{ localStorage.removeItem(ME_CACHE); }catch(e){}
   location.reload();
 }
@@ -4215,7 +4217,7 @@ function askStill(on){
 function answered(fn){ if(Date.now()-askedAt > 800) fn(); }
 function stillMe(){ if(idleFor() >= OUT_AFTER){ signOutIdle(); return; } used(); askStill(false); }
 async function signOutIdle(){
-  if(leaving) return; leaving = true;
+  if(leaving) return; leaving = true; placeForget();
   // anything unsaved goes now, or stays on the device and goes in with the next coach who signs in
   await Promise.race([saveEverything(), new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
   try{ localStorage.setItem(OUT_MSG, '1'); localStorage.removeItem(ME_CACHE); }catch(e){}
@@ -8378,7 +8380,7 @@ function renderAttendance(){
   if(!taExtrasLoaded) taLoadExtras();
   const rows = tuMembers().map(t=>({t, i:taInfo(t)})).filter(r=>r.i.status!=='left');
   const first = rows.filter(r=>r.i.inFirst), risk = taRisk();
-  const riskN = risk ? risk.top.length + risk.rest.length + risk.fresh.length : 0;
+  const riskN = risk ? risk.top.length + risk.open.length + risk.rest.length + risk.fresh.length : 0;
   // headline: new members (joined in the last 12 months), their average over their first 90 days so far
   const yearAgo = today0() - 365*86400000;
   const cohort = rows.filter(r=>r.t.since && Date.parse(r.t.since)>=yearAgo && r.i.avgFirst!==null && r.i.first.filter(w=>w!==thisWeekKey()).length>=2);
@@ -8518,9 +8520,15 @@ function taCheckedInDays(t){
   const n = taNotesFor(t.id).filter(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'')).map(x=>Date.parse(x.at)).sort((a,b)=>b-a)[0];
   return n ? Math.floor((Date.now()-n)/86400000) : null;
 }
+/* Open gym bookings in the last 2 weeks. Nobody's there to tick them off, so they aren't sessions,
+   but someone still booking it is a lot less of a worry: a friendly check in, not the ten. */
+function taOpenGym(t){
+  const l = tuAtt && tuAtt.openGym && tuAtt.openGym[t.tid];
+  return Array.isArray(l) ? l.filter(x=>Date.now()-Date.parse(x) < 14*86400000).length : 0;
+}
 function taRisk(){
   if(!tuAtt || !tuAtt.upcomingRead) return null;
-  const out = { top: [], rest: [], fresh: [] };
+  const out = { top: [], rest: [], fresh: [], open: [] };
   tuMembers().forEach(t=>{
     if(!t.tid) return;
     const i = taInfo(t);
@@ -8529,14 +8537,16 @@ function taRisk(){
     const done = i.done, n = w => tuCount(t.tid, w);
     const last4 = done.slice(-4).reduce((a,w)=>a+n(w),0), prev4 = done.slice(-8,-4).reduce((a,w)=>a+n(w),0);
     const joinedDays = t.since ? Math.floor((today0()-Date.parse(t.since+'T00:00:00'))/86400000) : 9999;
-    const r = { t, i, last4, prev4, drop: prev4 - last4, joinedDays, checked: taCheckedInDays(t),
+    const r = { t, i, last4, prev4, drop: prev4 - last4, joinedDays, openGym: taOpenGym(t), checked: taCheckedInDays(t),
       lastSpan: taSpan(done.slice(-4)), prevSpan: taSpan(done.slice(-8,-4)) };
     if(joinedDays <= TA_NEW_DAYS) out.fresh.push(r); else out.rest.push(r);
   });
   const ds = r => r.i.daysSince===null ? 9999 : r.i.daysSince;
   out.rest.sort((a,b)=> b.drop-a.drop || ds(b)-ds(a));
-  out.top = out.rest.filter(r=>r.drop>0 && !(r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS)).slice(0, TA_RISK_TOP);
-  const topIds = new Set(out.top.map(r=>r.t.id));
+  const quiet = r => r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS;
+  out.open = out.rest.filter(r=>r.openGym && !quiet(r)).sort((a,b)=> b.openGym-a.openGym);
+  out.top = out.rest.filter(r=>r.drop>0 && !r.openGym && !(r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS)).slice(0, TA_RISK_TOP);
+  const topIds = new Set(out.top.concat(out.open).map(r=>r.t.id));
   out.rest = out.rest.filter(r=>!topIds.has(r.t.id)).sort((a,b)=> ds(b)-ds(a));
   out.fresh.sort((a,b)=> ds(b)-ds(a));
   return out;
@@ -8544,6 +8554,7 @@ function taRisk(){
 /* The check-in, in Ash's voice, for a coach to personalise. */
 function taCheckinMsg(t){
   const first = String(t.name||'').split(' ')[0];
+  if(taOpenGym(t)) return `Hi ${first}, hope you're OK! I've seen you've been booking in for open gym. I'm not there when you're in, so I just wanted to see how you're getting on. If there's anything you want a hand with, just let me know 💪🏻`;
   return `Hi ${first}, hope you're OK! I noticed you've not got any sessions booked in for this week, so I just wanted to check in and see how you're doing. If life's got busy or the times aren't working for you, just let me know and we'll find something that fits. Here if you need anything 💪🏻`;
 }
 async function taCopyMsg(id, btn){
@@ -8555,7 +8566,7 @@ async function taCopyMsg(id, btn){
 async function taMarkCheckedIn(id){
   const who = taWho();
   if(!who) return;
-  const note = { id:'n'+Date.now().toString(36), type:'attendance', text:'Checked in: no sessions booked', by: who, at: new Date().toISOString() };
+  const note = { id:'n'+Date.now().toString(36), type:'attendance', text: taOpenGym(tuMembers().find(x=>x.id===id)||{}) ? 'Checked in: using open gym' : 'Checked in: no sessions booked', by: who, at: new Date().toISOString() };
   try{
     const all = await editRow('member-notes', {}, v=>{ v[id] = (Array.isArray(v[id]) ? v[id] : []).concat(note); });
     taNotes = all;
@@ -8571,7 +8582,7 @@ function taSpan(keys){
 }
 function taRiskTable(list, opts){
   if(!list.length) return '';
-  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th>Booked, next 7 days</th>${opts.top?'<th></th>':''}</tr></thead>`;
+  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th>${opts.open?'Open gym, last 2 weeks':'Booked, next 7 days'}</th>${opts.top?'<th></th>':''}</tr></thead>`;
   const body = list.map(r=>{
     const ch = r.drop>0 ? `<span class="ta-avg low">−${r.drop}</span>` : r.drop<0 ? `<span class="ta-avg good">+${-r.drop}</span>` : '<span class="ta-last">same</span>';
     const checked = r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS ? `<div class="ta-plan">Checked in ${r.checked===0?'today':r.checked===1?'yesterday':r.checked+' days ago'}</div>` : '';
@@ -8581,7 +8592,7 @@ function taRiskTable(list, opts){
       <td data-l="Last 4 weeks"><span class="ta-avg">${r.last4}</span></td>
       <td data-l="4 weeks before"><span class="ta-last">${r.prev4}</span></td>
       <td data-l="Change">${ch}</td>
-      <td data-l="Booked, next 7 days"><span class="ta-weeks"><span class="z">0</span></span></td>
+      ${opts.open?`<td data-l="Open gym, last 2 weeks"><span class="ta-avg">${r.openGym}</span></td>`:'<td data-l="Booked, next 7 days"><span class="ta-weeks"><span class="z">0</span></span></td>'}
       ${opts.top?`<td class="ta-st" onclick="event.stopPropagation()"><button type="button" class="btn sm" onclick="taCopyMsg('${esc(r.t.id)}',this)">Copy message</button> <button type="button" class="btn sm ghost" onclick="taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button></td>`:''}
     </tr>`;
   }).join('');
@@ -8591,12 +8602,13 @@ function taRiskHtml(q){
   const risk = taRisk();
   if(!risk) return `<div class="tbl-scroll"><div class="ta-empty">Upcoming bookings come in with tomorrow morning's update.</div></div>`;
   const f = list => q ? list.filter(r=>normName(r.t.name).includes(q)) : list;
-  const top = f(risk.top), rest = f(risk.rest), fresh = f(risk.fresh);
+  const top = f(risk.top), open = f(risk.open), rest = f(risk.rest), fresh = f(risk.fresh);
   const sample = top[0] || rest[0];
   return `<p class="sub" style="margin:0 0 12px">Members with <b>nothing booked in the next 7 days</b>, not counting anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p>
     <div class="group-label">Check in with these ${top.length}<span class="gcount">fell furthest against their own previous 4 weeks</span></div>
     ${top.length ? taRiskTable(top, {top:true}) : '<div class="ta-empty">Nobody whose visits have dropped. 👍</div>'}
     ${sample?`<div class="ta-confirm" style="margin-top:12px"><h5>The check-in message (tweak it for them before you send)</h5><p class="sub" style="margin:0;max-width:none">${esc(taCheckinMsg(sample.t)).replace(esc(String(sample.t.name).split(' ')[0]), '<b>[first name]</b>')}</p></div>`:''}
+    ${open.length?`<div class="group-label" style="margin-top:22px">Using open gym<span class="gcount">${open.length} · less of a worry, just see how they're getting on</span></div>${taRiskTable(open, {top:true, open:true})}`:''}
     <div class="group-label" style="margin-top:22px">Also no bookings<span class="gcount">${rest.length}</span></div>
     ${rest.length ? taRiskTable(rest, {}) : '<div class="ta-empty">Nobody else.</div>'}
     <div class="group-label" style="margin-top:22px">Joined in the last 30 days<span class="gcount">${fresh.length} · the onboarding journey looks after these</span></div>
@@ -9151,7 +9163,7 @@ let riskReadAt = 0;
 function riskJobLeft(){
   const risk = taRisk(); if(!risk) return 0;
   const mon = new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
-  const did = tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && Date.parse(x.at)>=+mon)).length;
+  const did = tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && !/open gym/i.test(x.text) && Date.parse(x.at)>=+mon)).length;
   return Math.max(0, Math.min(risk.top.length, TA_RISK_TOP-did));
 }
 /* It's a Monday job, done by the end of Tuesday. */
@@ -9364,7 +9376,7 @@ function shiftListHtml(){
     ${ticked.length?`<div class="group-label">Followed up this week<span class="gcount">${ticked.length}</span></div>${ticked.map(row).join('')}`:''}
     ${todo.length?`<div class="group-label">Still to do<span class="gcount">${todo.length}</span></div>${todo.map(s=>`<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span><b>${esc(shTitle(s))}</b><small>${shDay(s,{day:'numeric',month:'short'})} · ${esc(shNames(s.coaches))}</small></span><span class="go">Fill it in <span aria-hidden="true">→</span></span></button>`).join('')}`:''}
     <div class="group-label">Done<span class="gcount">${done.length}</span></div>
-    ${done.map(s=>`<details class="sh-card"${sh.openId===s.id?' open':''}><summary><b>${esc(shTitle(s))}</b><span class="sh-tag">${shDay(s,{day:'numeric',month:'short'})}</span><span class="sh-tag">${esc(s.done.by)}</span></summary><div class="sh-in">${shiftDoneHtml(s)}</div></details>`).join('')||'<p class="sh-when">No checklists yet.</p>'}`;
+    ${done.map(s=>`<details class="sh-card" data-id="${esc(s.id)}"${sh.openId===s.id?' open':''}><summary><b>${esc(shTitle(s))}</b><span class="sh-tag">${shDay(s,{day:'numeric',month:'short'})}</span><span class="sh-tag">${esc(s.done.by)}</span></summary><div class="sh-in">${shiftDoneHtml(s)}</div></details>`).join('')||'<p class="sh-when">No checklists yet.</p>'}`;
 }
 function renderShifts(){
   const el = document.getElementById('shiftBody'); if(!el) return;
@@ -9461,10 +9473,9 @@ function setTabDot(id, on){
 /* ---------------- Home, and which tracker you went into ----------------
    Two trackers over one app: Onboarding is the 42 days (everything that was here before),
    Retention is full members. They answer different questions, so the app opens on a home
-   screen and you say which one you came for — every time, deliberately. Nothing about the
-   choice is remembered or shared: it is in-memory UI state that dies with the page, so there
-   is nothing to persist, nothing to sync, and no way for one coach's tap to move another's
-   screen. Only the two rosters live in Supabase.
+   screen when it's opened fresh. A refresh is different: it brings you back to exactly where
+   you were (see "Back where you were" below). That is kept in this one tab only, so there is
+   nothing to sync and no way for one coach's tap to move another's screen.
 
    `tracker` is null at home, and 'onboarding' | 'retention' once you are inside one. */
 const TRACKER_TABS = {
@@ -9572,9 +9583,79 @@ document.querySelectorAll('nav.tabs button').forEach(b=>{
     if(tracker && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); goHome(); }
   });
 })();
-/* every load starts at the front door, with the DOM and the state in step */
+/* the front door first, with the DOM and the state in step; a refresh then goes back to its place */
 goHome();
 renderHome();
+
+/* ---------------- Back where you were ----------------
+   A refresh lands on the same screen: tab, filters, search, the checklist being filled in, an open
+   client window, a half-typed note, and how far down the page. Saved as the page goes away, in
+   sessionStorage, so it belongs to this tab and this coach. A new tab still opens on home. */
+const PLACE = 'bsj_place', PLACE_BOXES = ['search','retSearch','taSearch'];
+let placeReady = false;                                      // not until the last place is fully back
+function placeSave(){
+  if(!placeReady || leaving) return;
+  const val = id => (document.getElementById(id)||{}).value||'', card = document.querySelector('#shiftBody details[open]');
+  const form = !sf ? null : sf.state==='practised' ? { done:sf.done } : { id:sf.shift.id, find:sf.find||'', q:sf.q||'' };
+  const place = { by:me?me.name:'', hash:location.hash||'', tracker, tabs:Object.assign({}, activeTab),
+    todayView, retTodayView, taView, memberFilter, birthdayFilter, cbWeekView, openWeek,
+    boxes:PLACE_BOXES.map(val), form, card:card?card.dataset.id:'',
+    person:personTarget, checkin:ciTarget, profile:taOpen, notes:notesTarget,
+    draft:nt && nt.draft ? { id:nt.person.id, text:nt.draft, type:nt.type } : null, y:Math.round(window.scrollY||0) };
+  try{ sessionStorage.setItem(PLACE, JSON.stringify(place)); }catch(e){}
+}
+function placeForget(){ try{ sessionStorage.removeItem(PLACE); }catch(e){} }
+function placeRead(){
+  try{
+    const p = JSON.parse(sessionStorage.getItem(PLACE)||'null');
+    return p && p.by===(me?me.name:'') && p.hash===(location.hash||'') ? p : null;
+  }catch(e){ return null; }
+}
+/* Straight away: the right screen. What's on it is held back until the data is in, so it doesn't
+   flash up empty first. Returns the checklist's own loading, if there is one. */
+function placeStart(p){
+  if(!p) return null;
+  document.body.classList.add('placing');
+  Object.keys(activeTab).forEach(k=>{ if(p.tabs && TRACKER_TABS[k].indexOf(p.tabs[k])!==-1) activeTab[k] = p.tabs[k]; });
+  cbWeekView = p.cbWeekView==='current' ? 'current' : 'last'; openWeek = p.openWeek;
+  PLACE_BOXES.forEach((id,i)=>{ const b=document.getElementById(id); if(b) b.value = (p.boxes||[])[i]||''; });
+  if(p.tracker!=='shifts'){ showTracker(p.tracker); return null; }
+  if(p.form && p.form.done){ sf = { state:'practised', shift:{ id:'practice' }, done:p.form.done }; sh.mode='form'; showTracker('shifts'); renderShifts(); return null; }
+  if(p.form && p.form.id) return shiftOpen(p.form.id);
+  sf = null; sh.mode = 'list'; sh.openId = p.card||''; showTracker('shifts'); return shiftListLoad();
+}
+/* Once the data is in: the filters, whatever was open on top, and the scroll. */
+async function placeFinish(p, loading){
+  const step = fn=>{ try{ fn(); }catch(e){ console.log('Back where you were: '+e.message); } };
+  if(p){
+    step(()=>setMemberFilter(p.memberFilter)); step(()=>setBirthdayFilter(p.birthdayFilter));
+    step(()=>setTodayView(p.todayView==='table'?'table':'moves')); step(()=>setRetTodayView(p.retTodayView==='table'?'table':'moves'));
+    step(()=>setTaView(['first90','risk','all'].includes(p.taView)?p.taView:'first90'));
+    step(()=>{ if(p.checkin) ciOpen(p.checkin); }); step(()=>{ if(p.person) openPerson(p.person); });
+    step(()=>{ if(p.profile) openTaProfile(p.profile); }); step(()=>{ if(p.notes) openNotes(p.notes); });
+    step(()=>{ if(p.draft && nt && nt.person.id===p.draft.id){ nt.draft = p.draft.text; nt.type = p.draft.type; notesDraw(); } });
+    await loading;
+    step(()=>{ if(sf && sf.state==='ready' && p.form && sf.items.some(i=>i.id===p.form.find)){ sf.find = p.form.find; sf.q = p.form.q; renderShifts(); } });
+  }
+  document.body.classList.remove('placing');
+  placeReady = true;
+  if(p && p.y) placeScroll(p.y);
+}
+/* The page can still be growing, so keep trying for a few seconds, unless they've started to move. */
+function placeScroll(y){
+  let stop = false; const until = Date.now()+3000, off = ()=>{ stop = true; };
+  ['wheel','touchstart','keydown','mousedown'].forEach(e=>window.addEventListener(e, off, { once:true, passive:true }));
+  (function go(){
+    if(stop) return;
+    window.scrollTo(0, y);
+    if(Math.abs(window.scrollY-y)>2 && Date.now()<until) setTimeout(go, 100);
+  })();
+}
+if(typeof window!=='undefined' && typeof window.addEventListener==='function'){
+  try{ history.scrollRestoration = 'manual'; }catch(e){}
+  window.addEventListener('pagehide', placeSave);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') placeSave(); });
+}
 
 /* close modals on backdrop */
 document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
@@ -9622,8 +9703,10 @@ function seedIfEmpty(pushAfter){
     showMe();
     if(isShared() && !idleFor()) used();
     watchIdle(); checkIdle();
-    bootData();               // only load data once they're in
-    followHash();
+    const back=placeRead(), loading=placeStart(back);        // a refresh: the screen they were on
+    if(back) setTimeout(()=>document.body.classList.remove('placing'), 4000);
+    Promise.resolve(bootData()).catch(()=>{}).then(()=>placeFinish(back, loading));   // only load data once they're in
+    if(!back) followHash();
   }
   // …and if the page is already open when the bookmark is used, it goes there too
   if(typeof window!=='undefined' && typeof window.addEventListener==='function'){

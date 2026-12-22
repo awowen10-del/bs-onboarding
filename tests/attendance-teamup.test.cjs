@@ -137,6 +137,13 @@ assert.ok(app.html("retMemberList").includes("Stays") && !app.html("retMemberLis
   // a check-in note keeps them off the ten for a week
   c.__t.taNotes = { a: [{ id: "n", type: "attendance", text: "Checked in: no sessions booked", by: "Dan", at: new Date().toISOString() }] };
   assert.deepEqual(c.taRisk().top.map((x) => x.t.name), ["Small Drop"]);
+  // open gym: nobody ticks them off, so they come off the ten and get the friendlier message
+  { const keep = c.__t.taNotes; c.__t.taNotes = {}; c.__t.tuAtt.openGym = { "1": [new Date(Date.now() - 3 * D).toISOString(), new Date(Date.now() - 6 * D).toISOString()], "2": [new Date(Date.now() - 20 * D).toISOString()] };
+    const k = c.taRisk(); assert.deepEqual([k.open, k.top, k.rest].map((l) => l.map((x) => x.t.name)), [["Big Drop"], ["Small Drop"], ["Going Up"]], "recent open gym only, and listed once");
+    c.setTaView("risk"); const t = app.html("taTable"); assert.ok(/Using open gym/.test(t) && /Open gym, last 2 weeks"><span class="ta-avg">2</.test(t));
+    assert.ok(/open gym/.test(c.taCheckinMsg(k.open[0].t)) && !/open gym/.test(c.taCheckinMsg(k.top[0].t)));
+    c.__t.taNotes = { a: [{ ...keep.a[0], text: "Checked in: using open gym" }] }; assert.equal(c.riskJobLeft(), 1); assert.deepEqual(c.taRisk().open, [], "left alone for a week once checked in with");
+    delete c.__t.tuAtt.openGym; c.__t.taNotes = keep; }
   // the job on the home page: counts down, and is done at ten for the week
   assert.equal(c.riskJobLeft(), 1);
   assert.deepEqual([21, 22, 23, 27, 28].map((d) => c.riskJobLate(new Date(2026, 11, d, 12))), [false, false, true, true, false], "Monday and Tuesday to do it, red from Wednesday");

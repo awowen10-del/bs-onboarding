@@ -2484,11 +2484,12 @@
   };
 </script>
 <!-- The tutorial (address ends ?tour): the same page with pretend people, and nothing can be sent or saved.
-     Its first file has to run before anything below, so it is written in here. See tour/practice.js. -->
+     Its first file has to run before anything below, so it is written in here. See tour/practice.js.
+     Change any of its files and the ?v number goes up, so nobody gets half old and half new. -->
 <script>
   // Ash only: his button leaves this mark in the tab, and any ordinary visit wipes it. Without it the address is just the tracker.
   if(!/[?&]tour\b/.test(location.search)) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
-  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css"><script src="tour/practice.js"><\/script><script defer src="tour/steps.js"><\/script><script defer src="tour/tour.js"><\/script>');
+  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css?v=4"><script src="tour/practice.js?v=4"><\/script><script defer src="tour/steps.js?v=4"><\/script><script defer src="tour/tour.js?v=4"><\/script>');
 </script>
 <!-- Supabase browser client (loaded from their CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

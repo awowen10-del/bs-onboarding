@@ -6,7 +6,7 @@ const html = read("index.html"), practice = read("tour/practice.js"), words = re
 const { ITEMS, GROUPS } = require("../netlify/lib/shifts.js");
 
 // the pretend world has to be in place before the real database library or the app
-const loader = html.indexOf("tour/practice.js\"><\\/script>");
+const loader = html.search(/tour\/practice\.js\?v=\d+"><\\\/script>/);
 assert.ok(loader > 0, "the page loads the tutorial's pretend world");
 assert.ok(loader < html.indexOf("supabase-js"), "before the real database library");
 assert.ok(html.includes("if(/[?&]tour\\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'"), "and only when the address says so, in a tab Ash opened it from");

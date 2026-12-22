@@ -40,10 +40,11 @@ function stubFetch(roster, opts = {}) {
     calls.push({ url: String(url), method, body: init.body ? JSON.parse(init.body) : null });
     if (method === "GET") {
       if (opts.readFails) return { ok: false, status: 500, json: async () => ({}), text: async () => "boom" };
-      return { ok: true, status: 200, json: async () => [{ value: roster }], text: async () => "" };
+      return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify([{ value: roster, updated_at: "2026-12-01T00:00:00+00:00" }])), text: async () => "" };
     }
     if (opts.writeFails) return { ok: false, status: 400, json: async () => ({}), text: async () => "nope" };
-    return { ok: true, status: 201, json: async () => ({}), text: async () => "" };
+    if (Array.isArray(roster)) roster.splice(0, roster.length, ...JSON.parse(init.body).value);
+    return { ok: true, status: 200, json: async () => [{ key: "written" }], text: async () => "" };
   };
   return calls;
 }
@@ -181,7 +182,7 @@ const roster = () => ([
   assert.strictEqual(r.body.name, "Sarah Doyle", "reports the roster's spelling of the name");
   assert.strictEqual(r.body.previous, null);
 
-  const writes = calls.filter((c) => c.method === "POST");
+  const writes = calls.filter((c) => c.method !== "GET");
   assert.strictEqual(writes.length, 1, "exactly one write");
   const saved = writes[0].body.value;
   assert.strictEqual(writes[0].body.key, "roster");
@@ -205,7 +206,7 @@ const roster = () => ([
   assert.strictEqual(r.body.name, "Someone Else");
   assert.strictEqual(r.body.rosterSize, 3);
   assert.ok(/nothing was created or changed/i.test(r.body.note), "the response says so plainly");
-  assert.strictEqual(calls.filter((c) => c.method === "POST").length, 0, "NOTHING was written");
+  assert.strictEqual(calls.filter((c) => c.method !== "GET").length, 0, "NOTHING was written");
   assert.ok(r.logs.some((l) => /^NO MATCH:/.test(l)), "and it is logged as a no-match");
 }
 
@@ -216,7 +217,7 @@ const roster = () => ([
   const r = await run(mod, ev({ name: "Priya Shah", dob: "1992-01-05" }));
   assert.strictEqual(r.body.result, "unchanged");
   assert.strictEqual(r.body.matched, true);
-  assert.strictEqual(calls.filter((c) => c.method === "POST").length, 0,
+  assert.strictEqual(calls.filter((c) => c.method !== "GET").length, 0,
     "an identical dob writes nothing, so no needless sync to every device");
   assert.ok(r.logs.some((l) => /^UNCHANGED:/.test(l)));
 }
@@ -254,7 +255,7 @@ const roster = () => ([
     "…and the log distinguishes an unreadable date from no date at all");
 
   // NOTHING was touched by either
-  assert.strictEqual(calls.filter((c) => c.method === "POST").length, 0, "nothing was written");
+  assert.strictEqual(calls.filter((c) => c.method !== "GET").length, 0, "nothing was written");
   assert.strictEqual(JSON.stringify(list), before, "…and no record changed");
   assert.strictEqual(list.length, 3, "…and nobody was created");
 
@@ -291,7 +292,7 @@ const roster = () => ([
     const calls = stubFetch(roster());
     const r = await run(mod, ev(payload, { form: true }));
     assert.strictEqual(r.body.result, "updated", "form-encoded " + JSON.stringify(payload));
-    assert.strictEqual(calls.filter((c) => c.method === "POST")[0].body.value[0].dob, "1990-04-23");
+    assert.strictEqual(calls.filter((c) => c.method !== "GET")[0].body.value[0].dob, "1990-04-23");
   }
   // the secret can travel in a header instead of the query string
   const mod = load();
@@ -320,7 +321,7 @@ const roster = () => ([
   const mod = load();
   const calls = stubFetch(roster());
   await run(mod, ev({ name: "Sarah Doyle", dob: "23 April 1990" }));
-  const saved = calls.filter((c) => c.method === "POST")[0].body.value;
+  const saved = calls.filter((c) => c.method !== "GET")[0].body.value;
 
   // boot the real app on exactly that blob and check it lands on the Birthdays tab
   const { boot } = require("./lib/env.cjs");

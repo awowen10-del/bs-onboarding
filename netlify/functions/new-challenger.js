@@ -20,6 +20,7 @@
  * Ontraport posts to:
  *   https://<your-site>.netlify.app/.netlify/functions/new-challenger?secret=WEBHOOK_SECRET
  */
+const { editRow } = require('../lib/rows');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_KEY;
@@ -137,13 +138,13 @@ async function addToTracker(event) {
 
   try {
     // 5. Read the current roster row
-    const getRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/bodysculpt?key=eq.${ROW_KEY}&select=value`,
-      { headers: authHeaders() }
-    );
-    if (!getRes.ok) throw new Error(`read failed: ${getRes.status}`);
-    const rows = await getRes.json();
-    const roster = (rows[0] && Array.isArray(rows[0].value)) ? rows[0].value : [];
+    //    …and write it back in one go: editRow starts this again on the newer row if a coach
+    //    saves while it's running, so neither side loses anything.
+    let answer;
+    await editRow(ROW_KEY, async (value) => {
+    const roster = Array.isArray(value) ? value : [];
+    let changed = false;
+    answer = await (async () => {
 
     // 6. Duplicate guard — if a not-started challenger with this name already
     //    exists (e.g. webhook fired twice), don't create a second one.
@@ -195,27 +196,20 @@ async function addToTracker(event) {
     roster.push(challenger);
 
     // 8. Write the roster back (upsert the single row)
-    const putRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/bodysculpt?on_conflict=key`,
-      {
-        method: 'POST',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({ key: ROW_KEY, value: roster, updated_at: new Date().toISOString() })
-      }
-    );
-    if (!putRes.ok) throw new Error(`write failed: ${putRes.status} ${await putRes.text()}`);
+    changed = true;
 
     console.log('SUCCESS: challenger "' + name + '" added. Roster now has ' + roster.length + ' people.');
     return resp(200, { ok: true, created: name, coach });
+    })();
+    return changed ? roster : undefined;
+    });
+    return answer;
   } catch (e) {
     console.log('ERROR during read/write: ' + String(e.message || e));
     return resp(500, { error: String(e.message || e) });
   }
 }
 
-function authHeaders() {
-  return { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
-}
 function resp(status, body) {
   return { statusCode: status, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }

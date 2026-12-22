@@ -27,11 +27,11 @@ function runFunction(payload, startingRoster) {
   globalThis.fetch = async (url, opts) => {
     if (!opts || (opts.method || "GET") === "GET") {
       assert.ok(url.includes("key=eq.roster"), "the function reads the roster row: " + url);
-      return { ok: true, status: 200, json: async () => [{ value: startingRoster || [] }] };
+      return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify([{ value: startingRoster || [], updated_at: "2026-12-01T00:00:00+00:00" }])) };
     }
-    assert.ok(url.includes("on_conflict=key"), "the function upserts on key: " + url);
+    assert.ok(opts.method === "PATCH" && url.includes("updated_at=eq.2026-12-01"), "it writes only over the row it read: " + url);
     written.push(JSON.parse(opts.body));
-    return { ok: true, status: 201, text: async () => "" };
+    return { ok: true, status: 200, json: async () => [{ key: "roster" }], text: async () => "" };
   };
 
   const modPath = path.join(__dirname, "..", "netlify", "functions", "new-challenger.js");
@@ -214,7 +214,7 @@ let SOPHIE = null;
     assert.deepStrictEqual(a.retention().map((m) => m.name), ["Member Mo"], "members still load");
     // a webhook challenger arriving must not disturb the member list's own push
     a.cloud.table.set("roster", [ELLIE, SOPHIE]);
-    a.ctx.saveRetention();
+    a.retention()[0].coach = "Grace"; a.ctx.saveRetention();
     await settle(700);
     assert.deepStrictEqual(a.cloud.lastWriteTo("retention").value.map((m) => m.name), ["Member Mo"]);
     assert.ok(a.cloud.table.get("roster").some((m) => m.name === "Sophie Webhook"),

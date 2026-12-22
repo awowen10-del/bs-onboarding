@@ -24,7 +24,7 @@ async function run(body, opts = {}) {
     calls.push({ url, method: o.method || "GET", b });
     if (url.startsWith("https://sb.test")) {
       if ((o.method || "GET") === "GET") { const k = decodeURIComponent(url.match(/key=eq\.([^&]+)/)[1]); return new Response(JSON.stringify(store[k] ? [{ value: store[k] }] : []), { status: 200 }); }
-      store[b.key] = b.value; return new Response("", { status: 201 });
+      store[b.key] = b.value; return new Response(JSON.stringify([{ key: b.key }]), { status: 200 });
     }
     const p = url.replace("https://services.leadconnectorhq.com", "");
     if (p === "/contacts/c1234567890") return new Response(JSON.stringify({ contact: { id: "c1234567890", firstName: "Jodie", lastName: "Wane", email: "J@x.com" } }), { status: 200 });

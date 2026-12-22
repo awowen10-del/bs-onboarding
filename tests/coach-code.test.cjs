@@ -7,7 +7,7 @@ let rows = {}, sent = [], users = new Set(), codes = 0, contacts = {}, breakGhl 
 global.fetch = async (url, o = {}) => {
   const u = new URL(url), b = o.body && JSON.parse(o.body), r = (s, j) => ({ ok: s < 300, status: s, text: async () => JSON.stringify(j), json: async () => j });
   if (u.pathname === "/rest/v1/coaches") { assert.equal(u.searchParams.get("active"), "is.true"); return r(200, { "eq.dan@x.com": [{ name: "Dan" }], "eq.gaz@x.com": [{ name: "Gaz" }] }[u.searchParams.get("email")] || []); }
-  if (u.pathname === "/rest/v1/bodysculpt") { if (o.method === "POST") { rows[b.key] = b.value; return r(201, {}); } const k = u.searchParams.get("key").slice(3); return r(200, rows[k] ? [{ value: rows[k] }] : []); }
+  if (u.pathname === "/rest/v1/bodysculpt") { if (o.method) { rows[b.key] = b.value; return r(200, [{ key: b.key }]); } const k = u.searchParams.get("key").slice(3); return r(200, rows[k] ? [{ value: rows[k] }] : []); }
   if (u.pathname === "/auth/v1/admin/users") { assert.ok(!("password" in b)); if (users.has(b.email)) return r(422, {}); users.add(b.email); return r(200, {}); }
   if (u.pathname === "/auth/v1/admin/generate_link") { codes++; return r(200, { email_otp: "48291" + codes, action_link: "x" }); }
   if (u.pathname === "/contacts/search/duplicate") return r(200, { contact: contacts[u.searchParams.get("email")] || null });

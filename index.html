@@ -1310,17 +1310,28 @@
 
   /* notes editor modal */
   .modal.notes-modal{max-width:560px}
-  .me-bar{font-size:13.5px;color:var(--ink-dim)}
-  .me-bar b{color:var(--ink)}
-  .me-bar button{appearance:none;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;padding:10px 8px}
-  .me-side{display:none}
-  @media (min-width:1024px){
-    .me-home{display:none}
-    .me-side:not(.hide){display:block;order:10;padding:12px 26px 0;color:var(--side-dim);white-space:normal}
-    .me-side b{color:var(--side-ink)}
-    .me-side button{display:block;padding:6px 0}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:focus-within) .me-side{opacity:0}
-  }
+  .who-bar{--c:#33363d;position:sticky;top:0;z-index:39;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--c);color:#fff;font-size:15px;padding:calc(5px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 5px max(20px,env(safe-area-inset-left))}
+  .who-bar.hide,.still.hide{display:none}
+  .who-bar b{font-size:19px;font-weight:800;margin-left:3px}
+  .who-bar button{appearance:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:9px;font:inherit;font-size:14px;font-weight:600;min-height:34px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+  .who-bar button:hover{background:rgba(255,255,255,.3)}
+  .who-bar button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+  body.has-who .sync-banner{top:calc(44px + env(safe-area-inset-top));padding-top:7px}
+  body.has-who header.mast{padding-top:0}
+  body.has-who :is(.pbx-card,.pbx-chapter){scroll-margin-top:72px}
+  @media (min-width:1024px){ body.has-who .pbx-toc{top:76px} }
+  @media (pointer:coarse){ .who-bar button{min-height:44px} body.has-who .sync-banner{top:calc(54px + env(safe-area-inset-top))} }
+  .still{--c:#33363d;position:fixed;inset:0;z-index:190;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+  .still-box{width:100%;max-width:460px;outline:none}
+  .still h2{font-family:var(--display);font-weight:400;font-size:clamp(60px,13vw,104px);line-height:.98;text-transform:uppercase;letter-spacing:.01em;margin-bottom:16px}
+  .still p{font-size:18px;margin-bottom:26px}
+  .still .btn{display:block;width:100%;font-size:18px;font-weight:700;padding:17px;border-radius:12px;margin-bottom:12px;background:#fff;border:2px solid #fff;color:#17181c}
+  .still #stillNo{background:none;color:#fff}
+  .still .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .still-err{min-height:22px;font-weight:600}
+  .gate-shared{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;color:var(--side-ink);cursor:pointer;min-height:44px}
+  .gate-box .gate-shared input{flex:0 0 auto;width:20px;height:20px;padding:0;accent-color:var(--spark)}
   .nt-match{font-size:13px;color:var(--ink-dim);margin:10px 0 14px}
   .nt-match button{appearance:none;background:none;border:0;padding:4px;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
   .nt-lbl,.nt-pick label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
@@ -2454,6 +2465,7 @@
       <input type="password" id="gatePw" placeholder="Password" autocomplete="current-password" aria-label="Your password">
       <button class="btn primary" id="gateBtn">Enter</button>
     </div>
+    <label class="gate-shared"><input type="checkbox" id="gateShared"> This is the shared gym laptop or iPad</label>
     <button type="button" class="gate-link" id="gateSend">First time here, or forgotten your password? Email me a code</button>
     </div>
     <div id="gateCodeBox" class="hide">
@@ -2477,6 +2489,22 @@
 <!-- ===== Connection / sync status banner ===== -->
 <div id="syncBanner" class="sync-banner hide"></div>
 
+<!-- ===== Who is signed in: on every screen, in that coach's own colour ===== -->
+<div id="whoBar" class="who-bar hide">
+  <span>Signed in as <b class="me-name"></b></span>
+  <button type="button" onclick="switchCoach()">Not you? Switch coach</button>
+</div>
+<!-- …and on a shared gym device, the question after half an hour of nobody touching it -->
+<div id="stillYou" class="still hide" role="dialog" aria-modal="true" aria-labelledby="stillQ">
+  <div class="still-box" id="stillBox" tabindex="-1">
+    <h2 id="stillQ">Still <span class="me-name"></span>?</h2>
+    <p>Nobody's used this for a while. Whatever you do next goes under <b class="me-name"></b>'s name.</p>
+    <button type="button" class="btn" id="stillYes" onclick="answered(stillMe)">Yes, I'm <span class="me-name"></span></button>
+    <button type="button" class="btn" id="stillNo" onclick="answered(switchCoach)">No, switch coach</button>
+    <div class="still-err" id="stillErr" role="status"></div>
+  </div>
+</div>
+
 <header class="mast">
   <div class="wrap mast-inner">
     <div class="brand" id="brandHome">
@@ -2498,7 +2526,6 @@
         <strong id="liveCount">0</strong>
         on the journey
       </div>
-      <div class="me-bar me-side hide">Signed in as <b class="me-name"></b><button type="button" onclick="switchCoach()">Switch coach</button></div>
     </div>
   </div>
   <div class="wrap hide" id="nav-onboarding">
@@ -2532,7 +2559,6 @@
        than guess from last time. -->
   <section class="home" id="homeScreen">
     <div class="home-date" id="homeDate"></div>
-    <div class="me-bar me-home hide">Signed in as <b class="me-name"></b><button type="button" onclick="switchCoach()">Switch coach</button></div>
     <div class="home-lead">Which tracker?</div>
     <div class="home-grid">
       <!-- The whole card is the button. The icons are inline line-art in the same family as
@@ -3184,7 +3210,7 @@ function wcApplyGhlTicks(){
   Object.values(wcCards).forEach(c=>{
     if(!c || !c.ghlDone) return;
     const m = wcMemberFor(c);
-    if(m && !isDone(m,'welcome_card')){ markTouchpointDone(m,'welcome_card',true); changed = true; }
+    if(m && !isDone(m,'welcome_card')){ markTouchpointDone(m,'welcome_card',true); if(m.doneBy) delete m.doneBy.welcome_card; changed = true; }
   });
   if(changed) saveRetention();
 }
@@ -3192,10 +3218,7 @@ async function wcMarkSent(contactId){
   const who = taWho();
   if(!who) return;
   try{
-    const { data } = await sb.from('bodysculpt').select('value').eq('key', WC_ROW_KEY);
-    const v = (data && data[0] && data[0].value && data[0].value.cards) ? data[0].value : { cards:{} };
-    if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() };
-    await sb.from('bodysculpt').upsert({ key: WC_ROW_KEY, value: v, updated_at: new Date().toISOString() }, { onConflict:'key' });
+    const v = await editRow(WC_ROW_KEY, { cards:{} }, v=>{ v.cards = v.cards||{}; if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() }; });
     wcCards = v.cards;
   }catch(e){ alert('Couldn\'t save: '+e.message); return; }
   renderAll();
@@ -3247,7 +3270,7 @@ function acApplyGhlTicks(){
   Object.values(acCards).forEach(c=>{
     if(!c || !c.ghlDone) return;
     const m = acMemberFor(c);
-    if(m && !isDone(m,'anniversary')){ markTouchpointDone(m,'anniversary',true); changed = true; }
+    if(m && !isDone(m,'anniversary')){ markTouchpointDone(m,'anniversary',true); if(m.doneBy) delete m.doneBy.anniversary; changed = true; }
   });
   if(changed) saveRetention();
 }
@@ -3255,10 +3278,7 @@ async function acMarkSent(contactId){
   const who = taWho();
   if(!who) return;
   try{
-    const { data } = await sb.from('bodysculpt').select('value').eq('key', AC_ROW_KEY);
-    const v = (data && data[0] && data[0].value && data[0].value.cards) ? data[0].value : { cards:{} };
-    if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() };
-    await sb.from('bodysculpt').upsert({ key: AC_ROW_KEY, value: v, updated_at: new Date().toISOString() }, { onConflict:'key' });
+    const v = await editRow(AC_ROW_KEY, { cards:{} }, v=>{ v.cards = v.cards||{}; if(v.cards[contactId]) v.cards[contactId].sent = { by: who, at: new Date().toISOString() }; });
     acCards = v.cards;
   }catch(e){ alert('Couldn\'t save: '+e.message); return; }
   renderAll();
@@ -3294,12 +3314,7 @@ function cuUpcoming(){ const t = cuToday(); return cuBookings.filter(b=>cuLive(b
 
 /* Read-modify-write against the latest row, so two coaches blocking at once can't undo each other. */
 async function cuSave(key, mutate){
-  const { data, error } = await sb.from('bodysculpt').select('value').eq('key', key);
-  if(error) throw error;
-  const v = (data && data[0] && data[0].value) || (key===CU_BOOK_KEY ? { bookings:[] } : { blocks:{} });
-  mutate(v);
-  const { error: e2 } = await sb.from('bodysculpt').upsert({ key, value:v, updated_at:new Date().toISOString() }, { onConflict:'key' });
-  if(e2) throw e2;
+  const v = await editRow(key, key===CU_BOOK_KEY ? { bookings:[] } : { blocks:{} }, mutate);
   if(key===CU_BOOK_KEY) cuBookings = v.bookings||[]; else cuBlocks = v.blocks||{};
 }
 
@@ -3718,32 +3733,7 @@ function readPlaybookCache(){
 }
 function writePlaybookCache(){ try{ localStorage.setItem(PB_CACHE, JSON.stringify(pbOverrides)); }catch(e){} }
 
-let pbSaveTimer=null;
-let lastOwnPbWrite=0;
-function savePlaybookOverrides(){
-  writePlaybookCache();
-  if(!sb) return;
-  clearTimeout(pbSaveTimer);
-  pbSaveTimer = setTimeout(pushPlaybookToCloud, 400);
-}
-/* No fold-in guard here, unlike the two rosters, and deliberately: the thing that guard
-   protects against is a whole-list write DELETING a person some other writer added, and
-   there are no people in this row. It is a small map of copy that only ever changes when a
-   coach is looking at the Playbook with edit mode on. Last write wins, per whole map. */
-async function pushPlaybookToCloud(){
-  if(!sb) return;
-  pbSaveTimer = null;
-  const stamp = new Date().toISOString();
-  lastOwnPbWrite = Date.parse(stamp);
-  try{
-    const { error } = await sb.from('bodysculpt')
-      .upsert({ key: PB_ROW_KEY, value: pbOverrides, updated_at: stamp }, { onConflict: 'key' });
-    if(error) throw error;
-    showSync('ok','Saved ✓', true);
-  }catch(e){
-    showSync('err','Couldn’t save the wording to the cloud — your edit is stored on this device and will retry. ('+(e.message||e)+')');
-  }
-}
+function savePlaybookOverrides(){ queueSync(SYNC.wording); }
 
 /* normalise/upgrade any record shape so older or imported data never breaks */
 function migrateList(arr){
@@ -3871,77 +3861,177 @@ function readCache(){
 }
 function writeCache(){ try{ localStorage.setItem(CACHE, JSON.stringify(members)); }catch(e){} }
 
-/* ---- Never overwrite somebody this device has never heard of ----------------
-   Both lists are stored as ONE JSON blob per row, so every push is a whole-list write and
-   the last writer wins. That is fine between two coaches' phones — they see each other's
-   changes over the realtime channel and are pushing the same list — but it is NOT fine
-   against the Netlify webhooks, which append a challenger to the row without the browser
-   being involved at all. A tab that loaded before the webhook fired holds a list that
-   simply does not contain her, and its next save() deletes her: the function logs SUCCESS,
-   the record really is in Supabase, and then a coach ticks a touchpoint and she is gone.
+/* ---- Several coaches at once ------------------------------------------------
+   Both lists (and the Playbook's wording) are stored as ONE JSON value per row. Saving used to
+   write the whole list, so a laptop that had been asleep put its old copy back over everyone
+   else's work with its next tick. Now a save only ever adds what THIS device changed:
 
-   So we remember every id this device has ever SEEN in the roster — pulled at boot, arrived
-   over realtime, or added here — and re-read the row immediately before writing it. Anything
-   in the row whose id we have never seen is somebody else's addition, and it is folded into
-   our list rather than flattened by it.
+     base  = the row as we last knew the cloud to have it
+     mine  = what is on this screen. What's waiting to save is the difference between the two.
+     theirs = the row as it is right now
 
-   Seen-ness, not presence, is what makes deletion still work: removeMember drops her from
-   `members` but her id stays in the seen set, so the merge knows the absence is deliberate
-   and leaves her removed. Only genuinely new arrivals come back. */
-const seenRosterIds = new Set();
-const seenRetentionIds = new Set();
-function markSeen(seen, list){
-  (Array.isArray(list)?list:[]).forEach(m=>{ if(m && m.id) seen.add(m.id); });
+   Every save reads `theirs`, puts our difference on top, and writes it back ONLY IF nobody has
+   saved in between (the write names the updated_at it read). If somebody has, it goes round again.
+   If two coaches change the same box on the same person, the later save wins. Anything not yet
+   saved is kept on the device (PEND) and goes in when the internet is back, even after a reload. */
+const copy = x => x===undefined ? undefined : JSON.parse(JSON.stringify(x));
+const isObj = x => !!x && typeof x==='object' && !Array.isArray(x);
+/* Same content, whatever order the keys come back in. Absent and undefined are the same. */
+function same(a,b){
+  if(a===b) return true;
+  if(Array.isArray(a) && Array.isArray(b)) return a.length===b.length && a.every((x,i)=>same(x,b[i]));
+  if(!isObj(a) || !isObj(b)) return false;
+  return Object.keys(Object.assign({},a,b)).every(k=>same(a[k],b[k]));
 }
-
-/* Re-read a row and return OUR list plus any record in it we have never seen. Never throws:
-   if the read fails we push what we have, which is exactly the old behaviour. */
-async function foldInRemoteAdditions(rowKey, seen, list, migrate){
-  if(!sb) return { list:list, added:0 };
-  let remote = null;
-  try{
-    const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at').in('key',[rowKey]);
-    if(error) throw error;
-    const row = (data||[]).find(r=>r.key===rowKey);
-    if(row && Array.isArray(row.value)) remote = row.value;
-  }catch(e){ return { list:list, added:0 }; }   // offline mid-save: write what we have
-  if(!remote) return { list:list, added:0 };
-  const additions = remote.filter(r=> r && r.id && !seen.has(r.id));
-  if(!additions.length){ markSeen(seen, list); return { list:list, added:0 }; }
-  const merged = list.concat(migrate(JSON.parse(JSON.stringify(additions))));
-  markSeen(seen, merged);
-  return { list:merged, added:additions.length };
-}
-
-/* save(): keep the cache instant + push to Supabase (debounced). All existing
-   code calls save() synchronously and that still works — the cloud write
-   happens in the background and a banner reports failures. */
-let saveTimer=null;
-let lastOwnWrite=0;     // timestamp of our most recent push, so we can ignore its echo
-function save(){
-  writeCache();                       // instant local copy so nothing is ever lost mid-edit
-  if(!sb) return;                     // not connected yet; cache will sync on next successful save
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(pushToCloud, 400);
-}
-async function pushToCloud(){
-  if(!sb) return;
-  // fold in anyone the webhooks (or another device) added while this tab wasn't looking,
-  // BEFORE we write, so a whole-list push can never delete them
-  const folded = await foldInRemoteAdditions(ROW_KEY, seenRosterIds, members, migrateList);
-  if(folded.added){ members = folded.list; writeCache(); renderAll(); }
-  const stamp = new Date().toISOString();
-  lastOwnWrite = Date.parse(stamp);
-  try{
-    const { error } = await sb.from('bodysculpt')
-      .upsert({ key: ROW_KEY, value: members, updated_at: stamp }, { onConflict: 'key' });
-    if(error) throw error;
-    showSync('ok','Saved ✓', true);
-    sendIntroDone();
-  }catch(e){
-    showSync('err','Couldn’t save to the cloud — your changes are stored on this device and will retry. ('+(e.message||e)+')');
+function mergeVal(base, mine, theirs){
+  if(same(mine,base)) return theirs;
+  if(same(theirs,base) || same(mine,theirs)) return mine;
+  if(Array.isArray(mine) && Array.isArray(theirs)){
+    const b = Array.isArray(base) ? base : [];
+    if([mine,theirs,b].every(l=>l.every(x=>x===null || typeof x!=='object')))      // ticks: add ours, take away what we unticked
+      return theirs.filter(x=>mine.includes(x) || !b.includes(x)).concat(mine.filter(x=>!b.includes(x) && !theirs.includes(x)));
+    return mine;
   }
+  if(isObj(mine) && isObj(theirs)){
+    const b = isObj(base) ? base : {}, out = {};
+    Object.keys(Object.assign({},theirs,mine)).forEach(k=>{ const v = mergeVal(b[k],mine[k],theirs[k]); if(v!==undefined) out[k] = v; });
+    return out;
+  }
+  return mine;
 }
+/* People, matched by id. Removed by either side stays removed; added by either side is kept. */
+function mergeList(base, mine, theirs){
+  const by = l => new Map(l.map(m=>[m.id,m])), B = by(base), M = by(mine), T = by(theirs), out = [];
+  theirs.forEach(t=>{
+    const m = M.get(t.id);
+    if(!m){ if(!B.has(t.id)) out.push(t); return; }
+    const r = mergeVal(B.get(t.id)||{}, m, t);
+    if(Array.isArray(r.missed) && Array.isArray(r.completed) && r.missed.some(k=>r.completed.includes(k)))
+      r.missed = r.missed.filter(k=>!r.completed.includes(k));        // done beats missed, as everywhere else
+    out.push(r);
+  });
+  mine.forEach(m=>{ if(!T.has(m.id) && !B.has(m.id)) out.push(m); });
+  return out;
+}
+/* Put a merged list on screen without swapping the objects an open window is holding. */
+function adoptList(list, next){
+  const old = new Map(list.map(m=>[m.id,m]));
+  const out = next.map(n=>{
+    const o = old.get(n.id); if(!o) return n;
+    if(!same(o,n)){ Object.keys(o).forEach(k=>{ if(!(k in n)) delete o[k]; }); Object.assign(o,n); }
+    return o;
+  });
+  list.length = 0; out.forEach(m=>list.push(m));
+}
+const PEND = 'bsj_pending_';
+const SYNC = {
+  roster: { key:ROW_KEY, empty:()=>[], migrate:migrateList, merge:mergeList, get:()=>members, adopt:v=>adoptList(members,v), cache:writeCache, saved:()=>sendIntroDone() },
+  retention: { key:RET_ROW_KEY, empty:()=>[], migrate:migrateRetentionList, merge:mergeList, get:()=>retention, adopt:v=>adoptList(retention,v), cache:writeRetentionCache },
+  wording: { key:PB_ROW_KEY, empty:()=>({}), migrate:migratePlaybookOverrides, merge:mergeVal, get:()=>pbOverrides, adopt:v=>{ pbOverrides = v; }, cache:writePlaybookCache }
+};
+Object.values(SYNC).forEach(S=>{ S.base = S.empty(); S.seen = null; S.timer = null; S.run = null; S.again = false; });
+const when = t => Date.parse(t||0) || 0;
+const unsaved = S => !same(copy(S.get()), S.base);
+function keepPending(S){
+  try{ if(unsaved(S)) localStorage.setItem(PEND+S.key, JSON.stringify({ base:S.base, mine:S.get() })); else localStorage.removeItem(PEND+S.key); }catch(e){}
+}
+function readPending(S){
+  try{ const p = JSON.parse(localStorage.getItem(PEND+S.key)); return p && p.base && p.mine ? { base:p.base, mine:S.migrate(p.mine) } : null; }catch(e){ return null; }
+}
+/* Bring in the row as the cloud has it now, keeping whatever we haven't saved yet on top. */
+function takeRemote(S, value, updatedAt){
+  const theirs = S.migrate(copy(value)), mine = copy(S.get()), merged = S.merge(S.base, mine, theirs);
+  S.base = copy(theirs); S.seen = updatedAt||null;
+  const changed = !same(mine, merged);
+  if(changed){ S.adopt(copy(merged)); S.cache(); }
+  keepPending(S);
+  return { changed, merged, dirty:!same(merged, theirs) };
+}
+/* Write a row only if it is still the one we read. Gives back its new updated_at, or null if
+   somebody else saved first. */
+async function writeIfUnchanged(key, value, seen, isNew){
+  const stamp = new Date(Math.max(Date.now(), when(seen)+1)).toISOString();     // always moves forward, even on a slow clock
+  const row = { key, value, updated_at:stamp }, t = sb.from('bodysculpt');
+  if(isNew){
+    const { error } = await t.insert(row);
+    if(error && error.code==='23505') return null;
+    if(error) throw error;
+    return stamp;
+  }
+  const q = t.update({ value, updated_at:stamp }).eq('key', key);
+  const { data, error } = await (seen ? q.eq('updated_at', seen) : q.is('updated_at', null)).select('updated_at');
+  if(error) throw error;
+  return data && data[0] ? data[0].updated_at : null;
+}
+async function readRowNow(key){
+  const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at').in('key',[key]);
+  if(error) throw error;
+  return (data||[]).find(r=>r.key===key) || null;
+}
+const backOff = i => new Promise(r=>setTimeout(r, 40+Math.random()*120*(i+1)));
+async function syncOnce(S){
+  for(let i=0;i<10;i++){
+    const row = await readRowNow(S.key);
+    // an empty answer when we know there are people in it means we're not being let in: never save over that
+    if(!row && !same(S.base, S.empty())) throw new Error('please sign in again');
+    const r = takeRemote(S, row ? row.value : S.empty(), row && row.updated_at);
+    if(r.changed) renderAll();
+    if(!r.dirty) return;
+    const stamp = await writeIfUnchanged(S.key, r.merged, row && row.updated_at, !row);
+    if(stamp){
+      if(when(stamp) >= when(S.seen)){ S.base = copy(r.merged); S.seen = stamp; }   // unless something newer has already come in
+      keepPending(S);
+      showSync('ok','Saved ✓', true);
+      return;
+    }
+    await backOff(i);
+  }
+  throw new Error('the tracker is very busy');
+}
+function syncRow(S){
+  if(!sb) return Promise.resolve(false);
+  if(S.run){ S.again = true; return S.run; }
+  S.run = (async()=>{
+    try{
+      do{ S.again = false; await syncOnce(S); }while(S.again);
+      if(S.saved && !unsaved(S)) S.saved();
+      return true;
+    }catch(e){
+      if(unsaved(S)) showSync('err','Not saved to the cloud yet. Your changes are kept on this device and will save when the connection is back. ('+(e.message||e)+')');
+      return false;
+    }finally{ S.run = null; }
+  })();
+  return S.run;
+}
+function queueSync(S){
+  S.cache();                          // instant local copy so nothing is ever lost mid-edit
+  if(!sb) return;
+  keepPending(S);
+  clearTimeout(S.timer);
+  S.timer = setTimeout(()=>{ S.timer = null; syncRow(S); }, 400);
+}
+/* Everything waiting, saved now. True when nothing is left. */
+async function saveEverything(){
+  await Promise.all(Object.values(SYNC).filter(unsaved).map(S=>{ clearTimeout(S.timer); S.timer = null; return syncRow(S); }));
+  return !Object.values(SYNC).some(unsaved);
+}
+/* Change one of the small shared rows (cards, catch-ups, checked-in notes): `mutate` is run on
+   the latest copy, and run again on a newer one if somebody saved in between. */
+async function editRow(key, empty, mutate){
+  for(let i=0;i<10;i++){
+    const row = await readRowNow(key), v = row && isObj(row.value) ? copy(row.value) : empty;
+    mutate(v);
+    const stamp = await writeIfUnchanged(key, v, row && row.updated_at, !row);
+    if(stamp){ rowStamps[key] = stamp; return v; }
+    await backOff(i);
+  }
+  throw new Error('the tracker is very busy. Try again.');
+}
+
+/* save(): keep the cache instant + save to Supabase (debounced). All existing code calls save()
+   synchronously and that still works. */
+function save(){ queueSync(SYNC.roster); }
+function saveRetention(){ queueSync(SYNC.retention); }
 /* Intro marked Done: the server adds their Trainerize guides. It reads the saved roster, so this
    waits for the save. If this call is lost, the morning run picks them up. */
 const introDoneQueue = new Set();
@@ -3954,40 +4044,12 @@ function sendIntroDone(){
   });
 }
 
-/* The retention list's half of the same mechanism — its own cache, its own debounce, its own
-   row. Written out longhand rather than folded into save() so the onboarding path that every
-   existing feature calls is byte-for-byte what it was. */
+/* The retention list's own cache. */
 function readRetentionCache(){
   try{ const r=JSON.parse(localStorage.getItem(RET_CACHE)); return migrateRetentionList(Array.isArray(r)?r:[]); }
   catch(e){ return []; }
 }
 function writeRetentionCache(){ try{ localStorage.setItem(RET_CACHE, JSON.stringify(retention)); }catch(e){} }
-
-let retSaveTimer=null;
-let lastOwnRetWrite=0;
-function saveRetention(){
-  writeRetentionCache();
-  if(!sb) return;
-  clearTimeout(retSaveTimer);
-  retSaveTimer = setTimeout(pushRetentionToCloud, 400);
-}
-async function pushRetentionToCloud(){
-  if(!sb) return;
-  // the same guard, for the same reason: one blob, one whole-list write. Nothing external
-  // writes members today, but two coaches' phones are enough to lose one.
-  const folded = await foldInRemoteAdditions(RET_ROW_KEY, seenRetentionIds, retention, migrateRetentionList);
-  if(folded.added){ retention = folded.list; writeRetentionCache(); renderAll(); }
-  const stamp = new Date().toISOString();
-  lastOwnRetWrite = Date.parse(stamp);
-  try{
-    const { error } = await sb.from('bodysculpt')
-      .upsert({ key: RET_ROW_KEY, value: retention, updated_at: stamp }, { onConflict: 'key' });
-    if(error) throw error;
-    showSync('ok','Saved ✓', true);
-  }catch(e){
-    showSync('err','Couldn’t save to the cloud — your changes are stored on this device and will retry. ('+(e.message||e)+')');
-  }
-}
 
 /* The one Supabase client: the password gate signs in with it, and everything after uses the
    same signed-in session. Null when the keys aren't set up. */
@@ -4022,17 +4084,103 @@ async function findMe(client, email){
   try{ localStorage.setItem(ME_CACHE, JSON.stringify({ email:em, name:row.name, role:row.role })); }catch(e){}
   return { name:row.name, role:row.role };
 }
+/* Each coach has a colour, so the wrong name is obvious from across the desk. All dark enough
+   for white writing. Someone new gets the grey until they're given one. */
+const COACH_COLOURS = { Ash:'#b8410f', Dan:'#0a5fa8', Grace:'#b0186b', Gaz:'#13733a' };
 function showMe(){
+  const c = (me && COACH_COLOURS[me.name]) || '#33363d';
   document.querySelectorAll('.me-name').forEach(e=>{ e.textContent = me ? me.name : ''; });
-  document.querySelectorAll('.me-bar').forEach(e=>e.classList.toggle('hide', !me));
+  ['whoBar','stillYou'].forEach(id=>{ const e = document.getElementById(id); if(e && e.style.setProperty) e.style.setProperty('--c', c); });
+  document.getElementById('whoBar').classList.toggle('hide', !me);
+  if(document.body) document.body.classList.toggle('has-who', !!me);
 }
 async function switchCoach(){
   if(!sb) return;
-  await new Promise(r=>setTimeout(r,800));       // anything just ticked finishes saving first
+  const oops = m=>{ if(asking) document.getElementById('stillErr').textContent = m; else alert(m); };
+  if(!await saveEverything()){ oops("Your last changes haven't saved yet. Check the internet and try again."); return; }
   const { error } = await sb.auth.signOut({ scope:'local' });
-  if(error){ alert("Couldn't sign out. Check your internet and try again."); return; }
+  if(error){ oops("Couldn't sign out. Check the internet and try again."); return; }
   try{ localStorage.removeItem(ME_CACHE); }catch(e){}
   location.reload();
+}
+
+/* ---- The shared gym laptop and iPad ----------------
+   The morning coach forgets to sign out and the evening coach carries on under their name. So a
+   device that has been ticked as shared asks after half an hour untouched, and signs out by
+   itself after two hours. A coach's own phone is never asked. */
+const SHARED = 'bsj_shared', LAST_USED = 'bsj_last_used', OUT_MSG = 'bsj_signed_out';
+const ASK_AFTER = 30*60000, OUT_AFTER = 2*60*60000;
+let asking = false, askedAt = 0, leaving = false, usedSaved = 0;
+const isShared = () => { try{ return localStorage.getItem(SHARED)==='1'; }catch(e){ return false; } };
+function idleFor(){ try{ const t = Number(localStorage.getItem(LAST_USED)); return t ? Date.now()-t : 0; }catch(e){ return 0; } }
+function used(){ usedSaved = Date.now(); try{ localStorage.setItem(LAST_USED, String(usedSaved)); }catch(e){} }
+/* True when this device can't be assumed to be in the same hands. */
+function checkIdle(){
+  if(!me || !isShared()) return false;
+  const idle = idleFor();
+  if(idle >= OUT_AFTER){ signOutIdle(); return true; }
+  if(idle >= ASK_AFTER) askStill(true);
+  else if(asking) askStill(false);          // answered in another tab
+  return asking;
+}
+function askStill(on){
+  if(asking===on) return;
+  asking = on; askedAt = Date.now();
+  document.getElementById('stillErr').textContent = '';
+  document.getElementById('stillYou').classList.toggle('hide', !on);
+  document.querySelectorAll('body > *').forEach(e=>{ if(e.id!=='stillYou' && e.id!=='gate') e.inert = on; });
+  if(on) document.getElementById('stillBox').focus();      // not on a button: Enter mustn't answer it
+}
+/* The question can appear under a finger that's already on its way down. That isn't an answer. */
+function answered(fn){ if(Date.now()-askedAt > 800) fn(); }
+function stillMe(){ if(idleFor() >= OUT_AFTER){ signOutIdle(); return; } used(); askStill(false); }
+async function signOutIdle(){
+  if(leaving) return; leaving = true;
+  // anything unsaved goes now, or stays on the device and goes in with the next coach who signs in
+  await Promise.race([saveEverything(), new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
+  try{ localStorage.setItem(OUT_MSG, '1'); localStorage.removeItem(ME_CACHE); }catch(e){}
+  try{ await Promise.race([sb.auth.signOut({ scope:'local' }), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
+  // with no internet that can fail, and it still has to be signed out here
+  try{ Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.reload();
+}
+/* Any touch counts as use, but the first one after a long gap is stopped and asked about. */
+function touched(e){
+  if(!me || !isShared()) return;
+  if(asking || leaving) return;
+  if(checkIdle()){ if(e && e.preventDefault && e.type!=='scroll'){ e.preventDefault(); e.stopPropagation(); } return; }
+  if(Date.now()-usedSaved > 5000) used();
+}
+function watchIdle(){
+  if(watchIdle.on || !document.addEventListener) return; watchIdle.on = true;
+  ['pointerdown','pointermove','keydown','scroll'].forEach(t=>document.addEventListener(t, touched, { capture:true, passive:false }));
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkIdle(); });
+  if(window.addEventListener) window.addEventListener('focus', checkIdle);
+  setInterval(checkIdle, 20000);
+}
+
+/* The rows that are only shown here, or changed through editRow. Any that came back are used. */
+const rowStamps = {};
+const smallRows = () => [FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY];
+function applyRows(data){
+  const has = k => (data||[]).some(r=>r.key===k);
+  (data||[]).forEach(r=>{ rowStamps[r.key] = r.updated_at; });
+  const flagsRow = (data||[]).find(r=>r.key===FLAGS_ROW_KEY);
+  if(has(FLAGS_ROW_KEY)) challengeFlags = (flagsRow && flagsRow.value && typeof flagsRow.value==='object') ? flagsRow.value : {};
+  const tuRow = (data||[]).find(r=>r.key===TU_ROW_KEY);
+  if(has(TU_ROW_KEY)) tuAtt = (tuRow && tuRow.value && typeof tuRow.value==='object') ? tuRow.value : null;
+  const acRow = (data||[]).find(r=>r.key===AC_ROW_KEY);
+  if(has(AC_ROW_KEY)) acCards = (acRow && acRow.value && acRow.value.cards && typeof acRow.value.cards==='object') ? acRow.value.cards : {};
+  const wcRow = (data||[]).find(r=>r.key===WC_ROW_KEY);
+  if(has(WC_ROW_KEY)) wcCards = (wcRow && wcRow.value && wcRow.value.cards && typeof wcRow.value.cards==='object') ? wcRow.value.cards : {};
+  const cuB = (data||[]).find(r=>r.key===CU_BOOK_KEY), cuK = (data||[]).find(r=>r.key===CU_BLOCK_KEY);
+  if(has(CU_BOOK_KEY)) cuBookings = (cuB && cuB.value && Array.isArray(cuB.value.bookings)) ? cuB.value.bookings : [];
+  if(has(CU_BLOCK_KEY)) cuBlocks = (cuK && cuK.value && cuK.value.blocks) || {};
+  const ncRow = (data||[]).find(r=>r.key===NC_ROW_KEY), nmRow = (data||[]).find(r=>r.key===NM_ROW_KEY);
+  if(has(NC_ROW_KEY)) noteCounts = (ncRow && ncRow.value && typeof ncRow.value==='object') ? ncRow.value : {};
+  if(has(NM_ROW_KEY)) notesMoved = (nmRow && nmRow.value && typeof nmRow.value==='object') ? nmRow.value : {};
+  const cbRow = (data||[]).find(r=>r.key===CB_ROW_KEY);
+  if(has(CB_ROW_KEY)) cbBriefs = (cbRow && cbRow.value && cbRow.value.briefs) || {};
 }
 
 /* boot: connect, pull the roster, render */
@@ -4059,32 +4207,22 @@ async function bootData(){
     const rosterRow = (data||[]).find(r=>r.key===ROW_KEY);
     const retRow = (data||[]).find(r=>r.key===RET_ROW_KEY);
     const seededRow = (data||[]).find(r=>r.key==='seeded');
-    const flagsRow = (data||[]).find(r=>r.key===FLAGS_ROW_KEY);
-    challengeFlags = (flagsRow && flagsRow.value && typeof flagsRow.value==='object') ? flagsRow.value : {};
-    const tuRow = (data||[]).find(r=>r.key===TU_ROW_KEY);
-    tuAtt = (tuRow && tuRow.value && typeof tuRow.value==='object') ? tuRow.value : null;
-    const acRow = (data||[]).find(r=>r.key===AC_ROW_KEY);
-    acCards = (acRow && acRow.value && acRow.value.cards && typeof acRow.value.cards==='object') ? acRow.value.cards : {};
-    const wcRow = (data||[]).find(r=>r.key===WC_ROW_KEY);
-    wcCards = (wcRow && wcRow.value && wcRow.value.cards && typeof wcRow.value.cards==='object') ? wcRow.value.cards : {};
-    const cuB = (data||[]).find(r=>r.key===CU_BOOK_KEY), cuK = (data||[]).find(r=>r.key===CU_BLOCK_KEY);
-    cuBookings = (cuB && cuB.value && Array.isArray(cuB.value.bookings)) ? cuB.value.bookings : [];
-    cuBlocks = (cuK && cuK.value && cuK.value.blocks) || {};
-    const ncRow = (data||[]).find(r=>r.key===NC_ROW_KEY), nmRow = (data||[]).find(r=>r.key===NM_ROW_KEY);
-    noteCounts = (ncRow && ncRow.value && typeof ncRow.value==='object') ? ncRow.value : {};
-    notesMoved = (nmRow && nmRow.value && typeof nmRow.value==='object') ? nmRow.value : {};
-    const cbRow = (data||[]).find(r=>r.key===CB_ROW_KEY);
-    cbBriefs = (cbRow && cbRow.value && cbRow.value.briefs) || {};
+    applyRows(data);
     // No overrides row yet is the normal case on every device until somebody edits a word of
     // the Playbook, and it reads as "no overrides" rather than as an error.
     const pbRow = (data||[]).find(r=>r.key===PB_ROW_KEY);
-    members = migrateList(rosterRow && Array.isArray(rosterRow.value) ? rosterRow.value : []);
+    const list = r => r && Array.isArray(r.value) ? r.value : [];
+    members = migrateList(list(rosterRow));
     // No retention row yet is the normal case on every device until the first member exists.
-    retention = migrateRetentionList(retRow && Array.isArray(retRow.value) ? retRow.value : []);
+    retention = migrateRetentionList(list(retRow));
     pbOverrides = migratePlaybookOverrides(pbRow ? pbRow.value : null);
-    // everyone in the row at boot is "seen": a later absence from our list is a real removal
-    markSeen(seenRosterIds, members);
-    markSeen(seenRetentionIds, retention);
+    [[SYNC.roster,rosterRow],[SYNC.retention,retRow],[SYNC.wording,pbRow]].forEach(([S,row])=>{
+      S.base = copy(S.get()); S.seen = row ? row.updated_at : null;
+      // something this device never managed to save: put it back on top of what's there now
+      const p = readPending(S);
+      if(p){ S.adopt(copy(S.merge(p.base, copy(p.mine), copy(S.base)))); if(unsaved(S)) queueSync(S); else keepPending(S); }
+    });
+    offlineBoot = false;
     wcApplyGhlTicks();
     acApplyGhlTicks();
     // Seed the examples ONLY on the very first run ever (no seeded marker yet).
@@ -4099,17 +4237,8 @@ async function bootData(){
     showSync('ok','Connected ✓', true);
     renderAll();
     // live updates: if Dan changes something, Ash sees it (and vice versa).
-    // We skip the echo of our OWN writes so quick edits (e.g. removing several
-    // challengers) don't get stomped by a stale round-trip.
     sb.channel('roster-changes')
-      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+ROW_KEY },
-        payload=>{
-          const incoming = payload.new && payload.new.value;
-          const incomingTime = payload.new && Date.parse(payload.new.updated_at||0);
-          // ignore the echo of a write we just made
-          if(incomingTime && Math.abs(incomingTime - lastOwnWrite) < 1500) return;
-          if(Array.isArray(incoming)){ members = migrateList(incoming); markSeen(seenRosterIds, members); writeCache(); renderAll(); }
-        })
+      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+ROW_KEY }, payload=>heard(SYNC.roster, payload.new))
       // the job's paid-through-link list: only the job writes it, so there is no echo to guard
       .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+FLAGS_ROW_KEY },
         payload=>{
@@ -4126,27 +4255,13 @@ async function bootData(){
         payload=>{ const v = payload.new && payload.new.value; if(v && v.briefs){
           Object.keys(cbAsked).forEach(id=>{ if(v.briefs[id] && Date.parse(v.briefs[id].at) > cbAsked[id]-60000) delete cbAsked[id]; });
           cbBriefs = v.briefs; renderAll(); } })
-      // the member list rides the same channel, with the same echo guard
-      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+RET_ROW_KEY },
-        payload=>{
-          const incoming = payload.new && payload.new.value;
-          const incomingTime = payload.new && Date.parse(payload.new.updated_at||0);
-          if(incomingTime && Math.abs(incomingTime - lastOwnRetWrite) < 1500) return;
-          if(Array.isArray(incoming)){ retention = migrateRetentionList(incoming); markSeen(seenRetentionIds, retention); writeRetentionCache(); renderAll(); }
-        })
-      /* …and so does the Playbook's wording, on the same channel with the same echo guard.
+      // the member list rides the same channel
+      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+RET_ROW_KEY }, payload=>heard(SYNC.retention, payload.new))
+      /* …and so does the Playbook's wording, on the same channel.
          It is the whole point of putting the words in the backend rather than in each
          device's head: Ash rewrites a check-in on the laptop and the card Dan is looking at
          on his phone says the new thing, without either of them reloading anything. */
-      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+PB_ROW_KEY },
-        payload=>{
-          const incoming = payload.new && payload.new.value;
-          const incomingTime = payload.new && Date.parse(payload.new.updated_at||0);
-          if(incomingTime && Math.abs(incomingTime - lastOwnPbWrite) < 1500) return;
-          pbOverrides = migratePlaybookOverrides(incoming);
-          writePlaybookCache();
-          renderAll();
-        })
+      .on('postgres_changes', { event:'*', schema:'public', table:'bodysculpt', filter:'key=eq.'+PB_ROW_KEY }, payload=>heard(SYNC.wording, payload.new))
       /* Subscribing can FAIL — most commonly because Realtime has never been switched on for
          the `bodysculpt` table, in which case the server accepts the channel and then replies
          "Unable to subscribe to changes". Passing no callback here swallowed that entirely:
@@ -4163,66 +4278,55 @@ async function bootData(){
       });
     startCloudPolling();
   }catch(e){
-    // connection failed — fall back to cache so the team can still work offline
-    members = readCache();
-    retention = readRetentionCache();
-    pbOverrides = readPlaybookCache();
+    // connection failed — fall back to this device's copy so the team can still work, and keep trying
+    members = readCache(); retention = readRetentionCache(); pbOverrides = readPlaybookCache();
+    Object.values(SYNC).forEach(S=>{ const p = readPending(S); if(p) S.adopt(copy(p.mine)); S.base = p ? p.base : copy(S.get()); });
+    offlineBoot = true;
+    startCloudPolling();
     showSync('err','Offline — showing this device’s last copy. Changes will sync when the connection returns. ('+(e.message||e)+')');
     renderAll();
   }
 }
 
-/* ---- Picking up a webhook's new challenger without a reload ----------------
-   The merge in pushToCloud stops her being DELETED. This is what makes her APPEAR: nothing
-   in the browser is told when Ontraport adds somebody, so unless realtime is working the tab
-   only finds out when it is next reloaded — and "she's in Supabase but not on my screen" is
-   exactly the complaint this whole fix exists to answer.
-
-   Deliberately additions-only, and deliberately NOT a wholesale re-adopt of the row: a poll
-   that replaced the in-memory list could throw away an edit a coach made seconds ago that
-   hasn't finished its debounce, or — worse — one that failed to push while the connection was
-   flaky and is still sitting only in the cache. Folding in unseen records can't lose anything.
-   Another coach's EDITS still ride the realtime channel; this is the safety net under it. */
+/* ---- Catching up ----------------
+   Live updates bring changes in as they happen, but a laptop that has been asleep or a phone
+   that has been in a pocket drops them without telling us. So coming back to the page, coming
+   back online, and every minute while it's open, we ask what has changed and bring only that in.
+   Anything of ours still waiting to save goes at the same time. */
 let liveUpdates = false;         // did the realtime channel actually subscribe?
-let pollTimer = null;
+let offlineBoot = false;         // opened with no connection: start properly once there is one
+let pollTimer = null, catchingUp = false;
 const POLL_MS = 60000;
-async function refreshFromCloud(){
-  if(!sb || document.hidden) return;
-  const r = await foldInRemoteAdditions(ROW_KEY, seenRosterIds, members, migrateList);
-  if(r.added){ members = r.list; writeCache(); }
-  const t = await foldInRemoteAdditions(RET_ROW_KEY, seenRetentionIds, retention, migrateRetentionList);
-  if(t.added){ retention = t.list; writeRetentionCache(); }
-  const w = await refreshPlaybookOverrides();
-  if(r.added || t.added || w) renderAll();
+/* A live update. Older than what we have (or our own coming back) is ignored. */
+function heard(S, row){
+  if(!row || when(row.updated_at) <= when(S.seen)) return;
+  if(!row.value || typeof row.value!=='object'){ syncRow(S); return; }       // too big to be sent live: go and get it
+  const r = takeRemote(S, row.value, row.updated_at);
+  if(r.changed) renderAll();
 }
-
-/* The wording's half of the same safety net. Whole-map rather than additions-only, because
-   unlike a roster this row has no records to lose — the newest map IS the answer. Skipped
-   while an edit of our own is still waiting on its debounce, so a poll can never overwrite
-   something a coach typed a moment ago and has not finished pushing. */
-async function refreshPlaybookOverrides(){
-  if(!sb || pbSaveTimer) return false;
+async function refreshFromCloud(){
+  if(!sb || document.hidden || catchingUp) return;
+  catchingUp = true;
   try{
-    const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at').in('key',[PB_ROW_KEY]);
+    if(offlineBoot){ await bootData(); return; }
+    const lists = Object.values(SYNC);
+    const { data, error } = await sb.from('bodysculpt').select('key,updated_at').in('key', lists.map(S=>S.key).concat(smallRows()));
     if(error) throw error;
-    const row = (data||[]).find(r=>r.key===PB_ROW_KEY);
-    if(!row) return false;
-    const next = migratePlaybookOverrides(row.value);
-    if(JSON.stringify(next)===JSON.stringify(pbOverrides)) return false;
-    pbOverrides = next;
-    writePlaybookCache();
-    return true;
-  }catch(e){ return false; }
+    const at = Object.fromEntries((data||[]).map(r=>[r.key, r.updated_at]));
+    const newer = smallRows().filter(k=>at[k] && at[k]!==rowStamps[k]);
+    if(newer.length){
+      const r = await sb.from('bodysculpt').select('key,value,updated_at').in('key', newer);
+      if(!r.error){ applyRows(r.data); renderAll(); }
+    }
+    await Promise.all(lists.filter(S=>unsaved(S) || (at[S.key] && when(at[S.key])!==when(S.seen))).map(syncRow));
+  }catch(e){ /* still no connection: the next look will do it */ }
+  finally{ catchingUp = false; }
 }
 function startCloudPolling(){
   if(pollTimer) return;
-  // The interval is the stand-in for a realtime channel that never subscribed, so it stands
-  // down once one has. Coming BACK to the app is checked either way: a phone that has been
-  // in a pocket all morning drops its websocket without ever telling us, and that is exactly
-  // the moment a coach opens the tracker expecting to see this morning's new challenger.
-  pollTimer = setInterval(()=>{ if(!liveUpdates) refreshFromCloud(); }, POLL_MS);
+  pollTimer = setInterval(refreshFromCloud, POLL_MS);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshFromCloud(); });
-  if(window.addEventListener) window.addEventListener('focus', refreshFromCloud);
+  if(window.addEventListener){ window.addEventListener('focus', refreshFromCloud); window.addEventListener('online', refreshFromCloud); }
 }
 
 function today0(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
@@ -8301,10 +8405,7 @@ async function taRunAction(id, kind){
   const item = { id: 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), type: kind.startsWith('pause')?'pause':kind,
     days: kind==='pause30'?30:kind==='pause60'?60:undefined, ghlId: id, name: t.name, by: who, at: new Date().toISOString(), status:'queued' };
   try{
-    const { data } = await sb.from('bodysculpt').select('value').eq('key','member-actions');
-    const row = (data && data[0] && data[0].value && Array.isArray(data[0].value.items)) ? data[0].value : { items: [] };
-    row.items.push(item);
-    await sb.from('bodysculpt').upsert({ key:'member-actions', value: row, updated_at: new Date().toISOString() }, { onConflict:'key' });
+    await editRow('member-actions', { items: [] }, v=>{ v.items = (Array.isArray(v.items)?v.items:[]).concat(item); });
     const r = await fetch('/.netlify/functions/member-actions', { method:'POST',
       headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+await sessionToken() }, body:JSON.stringify({ id:item.id }) });
     const out = await r.json();
@@ -8375,10 +8476,7 @@ async function taMarkCheckedIn(id){
   if(!who) return;
   const note = { id:'n'+Date.now().toString(36), type:'attendance', text:'Checked in: no sessions booked', by: who, at: new Date().toISOString() };
   try{
-    const { data } = await sb.from('bodysculpt').select('value').eq('key','member-notes');
-    const all = (data && data[0] && data[0].value && typeof data[0].value==='object') ? data[0].value : {};
-    all[id] = (Array.isArray(all[id]) ? all[id] : []).concat(note);
-    await sb.from('bodysculpt').upsert({ key:'member-notes', value: all, updated_at: new Date().toISOString() }, { onConflict:'key' });
+    const all = await editRow('member-notes', {}, v=>{ v[id] = (Array.isArray(v[id]) ? v[id] : []).concat(note); });
     taNotes = all;
   }catch(e){ alert('Couldn\'t save: '+e.message); return; }
   renderAll();
@@ -9186,6 +9284,8 @@ function seedIfEmpty(pushAfter){
     inside=true;
     gate.classList.add('hide');
     showMe();
+    if(isShared() && !idleFor()) used();
+    watchIdle(); checkIdle();
     bootData();               // only load data once they're in
     followHash();
   }
@@ -9194,6 +9294,11 @@ function seedIfEmpty(pushAfter){
     window.addEventListener('hashchange', ()=>{ if(gate.classList.contains('hide')) followHash(); });
   }
   function say(msg, box){ err.textContent=msg; (box||pw).focus(); }
+  const shared=document.getElementById('gateShared');
+  shared.checked=isShared();
+  shared.addEventListener('change', keepShared);
+  function keepShared(){ try{ if(shared.checked) localStorage.setItem(SHARED,'1'); else localStorage.removeItem(SHARED); }catch(e){} }
+  try{ if(localStorage.getItem(OUT_MSG)){ localStorage.removeItem(OUT_MSG); err.textContent='Signed out because nobody had used this for 2 hours.'; } }catch(e){}
   const NOT_YOURS="This login isn't set up for the tracker. Ask Ash to add you.";
   async function tryEnter(){
     const client=cloudClient();
@@ -9210,7 +9315,7 @@ function seedIfEmpty(pushAfter){
       }
     }catch(e){ error={ message:String(e && e.message || e) }; }
     btn.disabled=false;
-    if(!error){ sb=client; pw.value=''; try{ localStorage.removeItem(NEW_PW); }catch(e){} enter(); return; }
+    if(!error){ sb=client; pw.value=''; try{ localStorage.removeItem(NEW_PW); }catch(e){} used(); enter(); return; }
     if(error.status===400){ pw.value=''; say('Wrong email or password. Try again.'); }
     else if(error.status===429) say('Too many tries. Wait a minute, then try again.');
     else say("Couldn't sign you in. Check your internet and try again.");
@@ -9269,7 +9374,7 @@ function seedIfEmpty(pushAfter){
         : /reauth|session|jwt/i.test((error.code||'')+(error.name||'')) ? 'That took too long. Reload the page and ask for a new code.' : "Couldn't save it. Check your internet and try again.", a);
       return;
     }
-    a.value=c.value='';
+    a.value=c.value=''; used();
     try{ localStorage.removeItem(NEW_PW); }catch(e){}
     enter();
   }
@@ -9289,6 +9394,9 @@ function seedIfEmpty(pushAfter){
         // signed out (the password was changed, or the session was ended): back to the front door
         client.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT' && inside) location.reload(); });
         const { data } = await client.auth.getSession();
+        if(data && data.session && isShared() && idleFor() >= OUT_AFTER){
+          me = null; sb = client; await signOutIdle(); return;
+        }
         if(data && data.session){
           me = await findMe(client, data.session.user && data.session.user.email);
           let owes=false; try{ owes=!!localStorage.getItem(NEW_PW); }catch(e){}

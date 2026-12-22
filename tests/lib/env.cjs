@@ -35,9 +35,14 @@ function classListFor(el) {
 // write lands in `upserts`, and `emit()` delivers a change the way the server would, so
 // "another coach tapped it on their phone" is something a test can actually do.
 function fakeCloud(seedRows, auth = {}) {
-  const table = new Map(Object.entries(seedRows || {}));   // key -> value (the JSON column)
-  const upserts = [];
-  const handlers = [];
+  // Give two boots the same `auth.db` ({}) and they are two coaches on one database.
+  const db = auth.db || {};
+  const table = db.table || (db.table = new Map(Object.entries(seedRows || {})));   // key -> value (the JSON column)
+  const rawSet = db.rawSet || (db.rawSet = table.set.bind(table)); let tick = 0;
+  table.set = (k, v) => { rawSet(k, v); if (!k.endsWith("@t")) rawSet(k + "@t", new Date(Date.now() + ++tick).toISOString()); return table; };   // any change moves updated_at on
+  const upserts = db.upserts || (db.upserts = []);
+  const handlers = db.handlers || (db.handlers = []);
+  const tell = (key) => handlers.filter((h) => h.filter === "key=eq." + key).forEach((h) => h.fn({ new: { key, value: JSON.parse(JSON.stringify(table.get(key))), updated_at: stamp(key) } }));
   const stamp = (k) => (table.has(k + "@t") ? table.get(k + "@t") : new Date(0).toISOString());
 
   // Supabase Auth, as far as the app uses it: `auth.session` = this device is already signed in,
@@ -71,12 +76,33 @@ function fakeCloud(seedRows, auth = {}) {
               if (name === "coaches") return Promise.resolve({ data: coaches[v] ? [coaches[v]] : [], error: null });
               return Promise.resolve({ data: table.has(v) ? [{ key: v, value: JSON.parse(JSON.stringify(table.get(v))) }] : [], error: null });
             },
-            in(col, keys) {
+            async in(col, keys) {
+              if (auth.offline) return { data: null, error: { message: "Failed to fetch" } };
+              if (auth.lag) await new Promise((r) => setTimeout(r, Math.random() * auth.lag));
               const data = keys.filter((k) => table.has(k))
-                .map((k) => ({ key: k, value: table.get(k), updated_at: stamp(k) }));
+                .map((k) => ({ key: k, value: JSON.parse(JSON.stringify(table.get(k))), updated_at: stamp(k) }));
               return Promise.resolve({ data, error: null });
             },
           };
+        },
+        // write only if the row is still the one that was read; insert only if it isn't there
+        update(row) {
+          const want = {};
+          const q = { eq(c, v) { want[c] = v; return q; }, is(c, v) { want[c] = v; return q; },
+            async select() {
+              if (auth.offline) return { data: null, error: { message: "Failed to fetch" } };
+              if (auth.lag) await new Promise((r) => setTimeout(r, Math.random() * auth.lag));
+              if (!table.has(want.key) || (want.updated_at || null) !== stamp(want.key)) return { data: [], error: null };
+              upserts.push(JSON.parse(JSON.stringify({ key: want.key, ...row }))); rawSet(want.key, JSON.parse(JSON.stringify(row.value))); rawSet(want.key + "@t", row.updated_at);
+              setTimeout(() => tell(want.key), 1);
+              return { data: [{ updated_at: row.updated_at }], error: null };
+            } };
+          return q;
+        },
+        async insert(row) {
+          if (auth.offline) return { error: { message: "Failed to fetch" } };
+          if (table.has(row.key)) return { error: { code: "23505" } };
+          upserts.push(JSON.parse(JSON.stringify(row))); rawSet(row.key, JSON.parse(JSON.stringify(row.value))); rawSet(row.key + "@t", row.updated_at); return { error: null };
         },
         upsert(row) {
           upserts.push(JSON.parse(JSON.stringify(row)));
@@ -88,7 +114,7 @@ function fakeCloud(seedRows, auth = {}) {
     },
     channel() {
       const ch = {
-        on(evt, opts, fn) { handlers.push({ filter: opts && opts.filter, fn }); return ch; },
+        on(evt, opts, fn) { handlers.push({ filter: opts && opts.filter, fn: (p) => { if (auth.live !== false && !auth.offline) fn(p); } }); return ch; },
         subscribe() { return ch; },
       };
       return ch;
@@ -104,6 +130,7 @@ function fakeCloud(seedRows, auth = {}) {
     lastWriteTo(key) { const w = this.writesTo(key); return w.length ? w[w.length - 1] : null; },
     // deliver a realtime change for `key`, as another device's write would arrive
     emit(key, value, updatedAt) {
+      if (value !== undefined) { table.set(key, value); if (updatedAt) rawSet(key + "@t", updatedAt); updatedAt = stamp(key); }
       const payload = { new: { key, value, updated_at: updatedAt || new Date().toISOString() } };
       handlers.filter((h) => h.filter === "key=eq." + key).forEach((h) => h.fn(payload));
     },
@@ -254,6 +281,7 @@ function boot(opts = {}) {
   get showBirthdayExamples(){ return showBirthdayExamples; },
   get notesTarget(){ return notesTarget; },
   get nt(){ return nt; },
+  get asking(){ return asking; },
   get me(){ return me; }, set me(v){ me = v; },
   get retentionList(){ return retention; },
   get noteCounts(){ return noteCounts; }, set noteCounts(v){ noteCounts = v; },

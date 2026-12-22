@@ -17,6 +17,7 @@
  * Rows: 'note-counts' { key: n } for the icons, 'note-links' { personId: contactId }.
  * ENV: GHL_TOKEN, GHL_LOCATION_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY
  */
+const { editRow } = require('../lib/rows');
 const { coachFrom } = require('../lib/coach');
 const GHL = 'https://services.leadconnectorhq.com';
 const LOCATION = () => env('GHL_LOCATION_ID') || 'I88mpb966qBRVCCDbEx5';
@@ -47,12 +48,7 @@ async function readRow(key) {
   const rows = await json(`${env('SUPABASE_URL')}/rest/v1/bodysculpt?key=eq.${key}&select=value`, { headers: sbHeaders() });
   return (rows[0] && rows[0].value) || {};
 }
-async function patchRow(key, patch) {
-  const value = { ...(await readRow(key)), ...patch };
-  await json(`${env('SUPABASE_URL')}/rest/v1/bodysculpt?on_conflict=key`, { method: 'POST',
-    headers: { ...sbHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }) });
-}
+const patchRow = (key, patch) => editRow(key, (v) => ({ ...(v || {}), ...patch }));
 
 /* ---------- the notes themselves (pure) ---------- */
 const SIGN = /\n*— (General|Training|Attendance) note by ([^\n(]{1,40}) \(tracker(?:, written ([^)\n]{1,40}))?\)\s*$/;

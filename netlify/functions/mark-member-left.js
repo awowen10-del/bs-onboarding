@@ -31,6 +31,7 @@
  *   https://<your-site>.netlify.app/.netlify/functions/mark-member-left?secret=WEBHOOK_SECRET
  * with a JSON or form body containing an email (and, optionally, a name).
  */
+const { editRow } = require('../lib/rows');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY  = process.env.SUPABASE_SERVICE_KEY;
@@ -125,13 +126,13 @@ exports.handler = async (event) => {
 
   try {
     // 6. Read the current MEMBER list
-    const getRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/bodysculpt?key=eq.${ROW_KEY}&select=value`,
-      { headers: authHeaders() }
-    );
-    if (!getRes.ok) throw new Error(`read failed: ${getRes.status}`);
-    const rows = await getRes.json();
-    const roster = (rows[0] && Array.isArray(rows[0].value)) ? rows[0].value : [];
+    //    …and write it back in one go: editRow starts this again on the newer row if a coach
+    //    saves while it's running, so neither side loses anything.
+    let answer;
+    await editRow(ROW_KEY, async (value) => {
+    const roster = Array.isArray(value) ? value : [];
+    let changed = false;
+    answer = await (async () => {
 
     // 7. Find them. No match => change nothing, create nothing, and say so calmly.
     const hit = findMember(roster, email, name);
@@ -172,15 +173,7 @@ exports.handler = async (event) => {
           is not a reason to lose any of it. */
     hit.member.left = true;
 
-    const putRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/bodysculpt?on_conflict=key`,
-      {
-        method: 'POST',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({ key: ROW_KEY, value: roster, updated_at: new Date().toISOString() })
-      }
-    );
-    if (!putRes.ok) throw new Error(`write failed: ${putRes.status} ${await putRes.text()}`);
+    changed = true;
 
     console.log('UPDATED: "' + hit.member.name + '" (id=' + hit.member.id + ', matched by '
       + hit.by + ') marked left. They keep their record and their birthday; they stop '
@@ -190,15 +183,16 @@ exports.handler = async (event) => {
       name: hit.member.name, id: hit.member.id, left: true,
       matchedBy: hit.by, matches: hit.matches
     });
+    })();
+    return changed ? roster : undefined;
+    });
+    return answer;
   } catch (e) {
     console.log('ERROR during read/write: ' + String(e.message || e));
     return resp(500, { error: String(e.message || e) });
   }
 };
 
-function authHeaders() {
-  return { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` };
-}
 function resp(status, body) {
   return { statusCode: status, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }

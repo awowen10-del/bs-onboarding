@@ -51,5 +51,24 @@ const row = (name, active = true) => ({ name, role: "coach", active });
     // closed the page halfway: still has to choose one
     app = start({ session: s, stored: { bsj_choose_pw: "1" } }); await tick(); assert.ok(shut() && on("gateNewBox"));
   }
+  // whose login it is, on every screen; and a shared device that asks, then signs out by itself
+  {
+    const s = { access_token: "t", user: { email: "dan@x" } }, ago = (min) => String(Date.now() - min * 60000);
+    const open = async (stored) => { const a = boot({ cloud: { rows, auth: { session: s, password: "right" } }, stored }); a.reloads = 0; a.ctx.location = { reload() { a.reloads++; }, hash: "" }; await tick(); return a; };
+    const asks = (a) => a.ctx.__t.asking;
+    app = await open({ bsj_last_used: ago(600) }); assert.ok(!app.el("whoBar").classList.contains("hide")); app.ctx.checkIdle(); assert.ok(!asks(app) && !app.reloads, "a coach's own phone is never asked");
+    app = await open({ bsj_shared: "1", bsj_last_used: ago(29) }); app.ctx.checkIdle(); assert.ok(!asks(app));
+    app.ctx.localStorage.setItem("bsj_last_used", ago(31)); let stopped = 0;
+    app.ctx.touched({ type: "pointerdown", preventDefault() { stopped++; }, stopPropagation() {} }); assert.ok(asks(app) && stopped === 1, "the first tap after a gap is asked about, not acted on");
+    app.ctx.touched({ type: "keydown", preventDefault() {}, stopPropagation() {} }); assert.ok(asks(app), "touching it isn't an answer");
+    app.ctx.answered(app.ctx.stillMe); assert.ok(asks(app), "a click already on its way when the question appears isn't an answer");
+    await new Promise((r) => setTimeout(r, 850)); app.ctx.answered(app.ctx.stillMe); assert.ok(!asks(app)); app.ctx.checkIdle(); assert.ok(!asks(app), "answered: not asked again straight away"); assert.equal(app.ctx.taWho(), "Dan");
+    app.ctx.localStorage.setItem("bsj_last_used", ago(121)); app.ctx.checkIdle(); await tick();
+    assert.equal(app.cloud.client.auth.session, null, "two hours: signed out"); assert.equal(app.reloads, 1); assert.equal(app.stored("bsj_signed_out"), "1");
+    app = await open({ bsj_shared: "1", bsj_last_used: ago(40) }); assert.ok(!shut() && asks(app), "opened again after 40 minutes: asked");
+    app = await open({ bsj_shared: "1", bsj_last_used: ago(700) }); await tick(); assert.equal(app.cloud.client.auth.session, null); assert.ok(shut(), "next morning: signed out before anything shows");
+    // ticking the box at the door is remembered on that device
+    app = boot({ cloud: { rows, auth: { password: "right" } } }); await tick(); app.el("gateShared").checked = true; app.el("gateShared").__fire("change"); assert.equal(app.stored("bsj_shared"), "1");
+  }
   console.log("login.test.cjs: OK"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

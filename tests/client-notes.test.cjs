@@ -15,7 +15,7 @@ global.fetch = async (url, o = {}) => {
       const c = { "eq.dan@x": ["Dan", 1], "eq.grace@x": ["Grace", 1], "eq.left@x": ["Gone", 0] }[u.searchParams.get("email")];
       return res(200, c && c[1] ? [{ name: c[0], role: "coach" }] : []);
     }
-    if (o.method === "POST") { rows[body.key] = body.value; return res(201, {}); }
+    if (o.method) { rows[body.key] = body.value; return res(200, [{ key: body.key }]); }
     const k = u.searchParams.get("key").slice(3); return res(200, rows[k] ? [{ value: rows[k] }] : []);
   }
   ghlCalls++;

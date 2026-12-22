@@ -20,6 +20,7 @@
  * ENV: GHL_TOKEN, GHL_LOCATION_ID, TEAMUP_TOKEN, TRAINERIZE_GROUP_ID, TRAINERIZE_API_ACCESS,
  *      SUPABASE_URL, SUPABASE_SERVICE_KEY, CANCEL_TASK_USER (Ash)
  */
+const { editRow } = require('../lib/rows');
 const { coachFrom } = require('../lib/coach');
 const GHL = 'https://services.leadconnectorhq.com';
 const LOCATION = process.env.GHL_LOCATION_ID || 'I88mpb966qBRVCCDbEx5';
@@ -163,10 +164,8 @@ exports.handler = async (event) => {
   }
   if (queued.length) {
     // re-read and merge, so a request added while we worked is kept
-    const now = (await sb(ROW)) || { items: [] };
     const byId = Object.fromEntries(queued.map((a) => [a.id, a]));
-    now.items = (now.items || []).map((a) => byId[a.id] || a).slice(-500);
-    await sb(ROW, now);
+    await editRow(ROW, (now) => ({ ...(now || {}), items: ((now && now.items) || []).map((a) => byId[a.id] || a).slice(-500) }));
   }
   return { statusCode: 200, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ processed: queued.map(({ id, status, result, until }) => ({ id, status, result, until })) }) };
 };

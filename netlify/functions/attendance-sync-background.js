@@ -24,6 +24,7 @@
  * ENV: TEAMUP_TOKEN, GHL_TOKEN, GHL_LOCATION_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY, WEBHOOK_SECRET
  */
 
+const { editRow } = require('../lib/rows');
 const TU = 'https://goteamup.com/api/v2';
 const TU_PROVIDER = process.env.TEAMUP_PROVIDER_ID || '1653275';
 const GHL = 'https://services.leadconnectorhq.com';
@@ -253,9 +254,8 @@ async function run({ full = false } = {}) {
     const hits = goneFromTracker(Array.isArray(ret) ? ret : [], gone);
     if (hits.length) {
       const ids = new Set(hits.map((m) => m.id));
-      const fresh = await readRow('retention');   // re-read just before writing, so a coach's edit in between isn't lost
-      const next = (Array.isArray(fresh) ? fresh : []).map((m) => (ids.has(m.id) && !m.left ? Object.assign({}, m, { left: true, leftAt: ymd(now), leftBy: 'GHL' }) : m));
-      await writeRow('retention', next);
+      await editRow('retention', (fresh) => (Array.isArray(fresh)
+        ? fresh.map((m) => (ids.has(m.id) && !m.left ? Object.assign({}, m, { left: true, leftAt: ymd(now), leftBy: 'GHL' }) : m)) : undefined));
       markedLeft = hits.map((m) => m.name);
     }
   } catch (e) { console.log('ATTENDANCE: could not update the Members tab: ' + e.message); }

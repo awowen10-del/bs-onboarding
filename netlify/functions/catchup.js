@@ -15,6 +15,7 @@
  *
  * Env: GHL_TOKEN, GHL_LOCATION_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY, CANCEL_TASK_USER (Ash)
  */
+const { editRow } = require('../lib/rows');
 const GHL = 'https://services.leadconnectorhq.com';
 const LOCATION = process.env.GHL_LOCATION_ID || 'I88mpb966qBRVCCDbEx5';
 const ASH_USER = process.env.CANCEL_TASK_USER || 'JDb3t1lKcxPLjclX2WXd';
@@ -197,8 +198,13 @@ exports.handler = async (event) => {
     };
     // keep the row small: drop anything finished more than 60 days ago
     const cutoff = addDays(londonDay(now), -60);
-    const bookings = state.bookings.filter((b) => b.date >= cutoff).concat(booking);
-    await sb(BOOK_KEY, { bookings });
+    let gone = null;
+    await editRow(BOOK_KEY, (v) => {
+      const list = (v && Array.isArray(v.bookings)) ? v.bookings : [];
+      gone = taken(list, state.blocks, date, time, who) ? list : null;
+      return gone ? undefined : { ...(v || {}), bookings: list.filter((b) => b.date >= cutoff).concat(booking) };
+    });
+    if (gone) return reply(409, { error: 'Someone has just taken that time. Pick another one.', slots: freeSlots(now, gone, state.blocks) });
 
     const ghlDone = await tellGhl(person.id, person.first, booking, now);
     return reply(200, { ok: true, booking: { who, date, time, when: niceWhen(date, time), label: WHO[who].label }, ghl: ghlDone });

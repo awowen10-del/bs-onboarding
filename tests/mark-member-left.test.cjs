@@ -40,10 +40,11 @@ function stubFetch(roster, opts = {}) {
     calls.push({ url: String(url), method, body: init.body ? JSON.parse(init.body) : null });
     if (method === "GET") {
       if (opts.readFails) return { ok: false, status: 500, json: async () => ({}), text: async () => "boom" };
-      return { ok: true, status: 200, json: async () => [{ value: roster }], text: async () => "" };
+      return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify([{ value: roster, updated_at: "2026-12-01T00:00:00+00:00" }])), text: async () => "" };
     }
     if (opts.writeFails) return { ok: false, status: 400, json: async () => ({}), text: async () => "nope" };
-    return { ok: true, status: 201, json: async () => ({}), text: async () => "" };
+    if (Array.isArray(roster)) roster.splice(0, roster.length, ...JSON.parse(init.body).value);
+    return { ok: true, status: 200, json: async () => [{ key: "written" }], text: async () => "" };
   };
   return calls;
 }
@@ -124,7 +125,7 @@ const memberList = () => ([
   assert.strictEqual(r.body.id, "r1", "the right member");
   assert.strictEqual(r.body.matchedBy, "email");
 
-  const write = calls.find((c) => c.method === "POST");
+  const write = calls.find((c) => c.method !== "GET");
   assert.ok(write, "the member list was written back");
   assert.strictEqual(write.body.key, "retention",
     "…to the MEMBER row. This function cannot touch a challenger: it never reads the roster");
@@ -154,7 +155,7 @@ const memberList = () => ([
     const calls = stubFetch(memberList());
     const r = await run(mod, ev({ email: sent }));
     assert.strictEqual(r.body.id, "r1", "matched on " + JSON.stringify(sent));
-    assert.ok(calls.some((c) => c.method === "POST"), "…and written");
+    assert.ok(calls.some((c) => c.method !== "GET"), "…and written");
   }
 
   // the field name Ontraport happens to use does not matter
@@ -184,7 +185,7 @@ const memberList = () => ([
   assert.strictEqual(r.body.result, "unchanged");
   assert.strictEqual(r.body.matched, true);
   assert.strictEqual(r.body.left, true, "they are left, which is what was asked for");
-  assert.ok(!calls.some((c) => c.method === "POST"), "nothing was written");
+  assert.ok(!calls.some((c) => c.method !== "GET"), "nothing was written");
   assert.ok(r.logs.some((l) => /UNCHANGED/.test(l)), "…and the log says why");
 
   // and running the real thing twice ends in the same place
@@ -212,7 +213,7 @@ const memberList = () => ([
   assert.strictEqual(r.body.reason, "not_found");
   assert.strictEqual(r.body.memberCount, 4, "…and says how many it looked through");
   assert.ok(/Nothing was created or changed/.test(r.body.note), "…in words, for the Zap history");
-  assert.ok(!calls.some((c) => c.method === "POST"), "nothing was written");
+  assert.ok(!calls.some((c) => c.method !== "GET"), "nothing was written");
   assert.strictEqual(list.length, 4, "nobody was created");
   assert.ok(r.logs.some((l) => /NO MATCH/.test(l)), "and it is loud in the log");
 
@@ -264,7 +265,7 @@ const memberList = () => ([
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.body.result, "no_match");
   assert.strictEqual(r.body.reason, "ambiguous_name");
-  assert.ok(!calls.some((c) => c.method === "POST"), "and nothing was written");
+  assert.ok(!calls.some((c) => c.method !== "GET"), "and nothing was written");
   assert.ok(r.logs.some((l) => /share the name/.test(l)), "the log says exactly why");
 }
 

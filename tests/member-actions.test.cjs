@@ -25,7 +25,7 @@ assert.equal(describe({ type: "left", name: "Sarah" }).tag, "cancelled member");
     const r = (s, b) => ({ ok: s < 300, status: s, text: async () => JSON.stringify(b), json: async () => b }), u = new URL(url);
     if (u.pathname === "/auth/v1/user") return o.headers.Authorization === "Bearer dan" ? r(200, { email: "dan@x" }) : r(401, {});
     if (u.pathname === "/rest/v1/coaches") return r(200, [{ name: "Dan", role: "coach" }]);
-    if (u.host === "sb.test") { if (o.method === "POST") { row = JSON.parse(o.body).value; return r(201, {}); }
+    if (u.host === "sb.test") { if (o.method === "PATCH") { row = JSON.parse(o.body).value; return r(200, [{ key: "member-actions" }]); }
       return r(200, [{ value: u.search.includes("member-actions") ? JSON.parse(JSON.stringify(row)) : { members } }]); }
     if (o.method && o.method !== "GET") writes.push([u.pathname, o.body]);
     return r(200, u.host === "goteamup.com" ? { results: [] } : { contact: {} });

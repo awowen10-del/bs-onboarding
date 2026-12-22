@@ -46,8 +46,8 @@
     --navy:#f3f2ee; --navy-2:#e9e7e0; --card:#ffffff; --card-2:#f9f8f5;
     --line:#dfdcd3;
     /* dark-but-soft ink — a cool near-black, never #000; --ink-dim/-faint are muted greys */
-    --ink:#15161a; --ink-dim:#55534d; --ink-faint:#76726a;
-    --ink-dim-rgb:85,83,77;
+    --ink:#15161a; --ink-dim:#4d4b46; --ink-faint:#625e57;
+    --ink-dim-rgb:77,75,70;
     --on-accent:#fff;              /* text sitting ON a solid accent fill */
     --on-amber:#fff;               /* text on the solid amber sync banner */
     --on-green:#fff;               /* text on the solid green sync banner */
@@ -55,9 +55,9 @@
        -soft is the DARKER partner of each pair, because it is used for text on pale tinted
        chips where a paler hue would vanish. Green has no separate -soft and doubles as its own. */
     --orange:#15161a; --orange-soft:#15161a; --orange-rgb:21,22,26;
-    --green:#1b7a4a; --green-rgb:27,122,74;
-    --amber:#94600a; --amber-rgb:148,96,10;
-    --red:#c0272d; --red-rgb:192,39,45;
+    --green:#16693f; --green-rgb:22,105,63;
+    --amber:#7d5006; --amber-rgb:125,80,6;
+    --red:#b01f26; --red-rgb:176,31,38;
     --mark-bg:#0c0c0c;             /* the letterbox behind the logo */
     /* a cool near-black scrim genuinely dims the page behind a modal, while the shadow and
        the hover "lift" are mid-greys — --lift-rgb is dark, so a hover DARKENS the surface. */
@@ -71,7 +71,7 @@
        you" or "you are here", never decoration. -deep is its partner for orange WORDS on a
        pale surface, where the bright one is too light to read. --watch is the amber of a
        traffic light, for a tile's top edge. --side* dress the black masthead / side menu. */
-    --spark:#f3662e; --spark-deep:#b84311; --spark-rgb:243,102,46;
+    --spark:#f3662e; --spark-deep:#a33a0d; --spark-rgb:243,102,46;
     --watch:#c98a12;
     --chat:#6a3fc0;
     --side:#0c0c0c; --side-2:#1c1c1d; --side-ink:#ffffff; --side-dim:#a5a29b; --side-line:#2c2c2d;
@@ -623,6 +623,7 @@
   /* ---------- Modal ---------- */
   .modal-bg{position:fixed;inset:0;background:rgba(var(--backdrop-rgb),.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
   .modal-bg.show{display:flex;animation:fade .2s ease}
+  [role=dialog]:focus{outline:none}
   .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);max-width:460px;width:100%;padding:24px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
   /* a challenger's card in a popup: the popup is the card's frame, so the card inside is flat */
   .modal.person-modal{max-width:720px;padding:18px 24px 24px}
@@ -636,7 +637,7 @@
   .modal p.note{font-size:13px;color:var(--ink-dim);margin-bottom:18px}
   .modal p.note b{color:var(--ink)}
   .field{margin-bottom:14px}
-  .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-dim);margin-bottom:5px;letter-spacing:.02em}
+  .field label,.field .lbl{display:block;font-size:12px;font-weight:700;color:var(--ink-dim);margin-bottom:5px;letter-spacing:.02em}
   .field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;
     border:1px solid var(--line);border-radius:9px;background:var(--navy-2);color:var(--ink)}
   .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange)}
@@ -970,7 +971,7 @@
   table.journey tr:hover td{background:rgba(var(--lift-rgb),var(--lift-a))}
   table.journey tr:hover td.who{background:var(--card-2)}
   table.journey td.day{font-weight:800;color:var(--orange-soft);font-size:14px}
-  .cell{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:800;transition:all .12s ease}
+  .cell{appearance:none;background:none;border:0;padding:0;font-family:inherit;position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:800;transition:all .12s ease}
   .cell.done{background:var(--green);color:var(--on-accent)}
   .cell.missed{background:var(--red);color:var(--on-accent);font-weight:800}
   .cell.due{background:rgba(var(--amber-rgb),.18);color:var(--amber);border:1px solid rgba(var(--amber-rgb),.5)}
@@ -1402,6 +1403,7 @@
   .action.job > .ch svg{width:16px;height:16px;flex:0 0 auto}
   .action.job .who{flex:1 1 220px;min-width:0;gap:0 8px;cursor:pointer;overflow-wrap:break-word}
   .action.job .who .nm{font-size:15.5px}
+  .nm-btn{appearance:none;background:none;border:0;padding:0;font-family:inherit;font-weight:inherit;text-align:left}
   .action.job .who .ttl{flex:1 1 100%;font-size:14px;line-height:1.45;color:var(--ink-dim)}
   .job-day{color:var(--ink-dim);white-space:nowrap}
   .job-day::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 7px;vertical-align:middle}
@@ -1529,16 +1531,15 @@
     .wins .win{border-radius:14px}
   }
   @media (pointer:coarse){
-    .action .chev{width:38px;height:38px}
     .pbx-link{padding-top:8px;padding-bottom:6px}
-    .mcard .name .ta-open{min-height:32px}
+    .mcard .name .ta-open{min-height:44px}
   }
   /* ---------- Check-ins: the board ----------
      Built like the boards people already know (Trello, Notion): small type, tight cards, quiet
      columns, and nothing on a card that is not either the person or how late they are. The
      poster face is kept for the one title; a column is named in ordinary small type, because
      eight shouted headings in a row was most of what made the first version feel heavy. The
-     tick only shows when the pointer is on a card, so a resting board is just names. */
+     tick is always there, in its own space, so it never sits on the date. */
   body:has(#view-checkins.active) main.wrap{max-width:1640px;padding-left:28px;padding-right:28px;padding-top:28px}
   .ci-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:18px}
   .ci-head h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1;text-transform:uppercase;
@@ -1558,17 +1559,16 @@
   .ci-col.ci-done .ci-coltitle{color:var(--green)}
   .ci-n{flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--ink-faint)}
   .ci-card{position:relative;display:flex;flex-direction:column;gap:2px;background:var(--card);border-radius:7px;
-    padding:8px 10px 8px;margin-bottom:5px;cursor:pointer;user-select:none;-webkit-user-select:none;
+    padding:8px 10px;margin-bottom:5px;cursor:pointer;user-select:none;-webkit-user-select:none;
     box-shadow:0 0 0 1px rgba(var(--lift-rgb),.09),0 1px 2px rgba(var(--lift-rgb),.06);
     transition:box-shadow .12s ease,transform .12s ease}
   .ci-card:hover{box-shadow:0 0 0 1px rgba(var(--lift-rgb),.3),0 4px 12px -4px rgba(var(--lift-rgb),.22)}
   .ci-name{font-size:13.5px;font-weight:600;line-height:1.3;color:var(--ink);overflow-wrap:break-word}
-  .ci-due{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--ink-faint);
-    white-space:nowrap}
+  .ci-due{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--ink-faint)}
   .ci-card.late .ci-due,.ci-card.today .ci-due{font-weight:650}
   .ci-card.late .ci-due{color:var(--red)}
   .ci-card.today .ci-due{color:var(--spark-deep)}
-  .ci-card.late .ci-due::before,.ci-card.today .ci-due::before{content:"";width:6px;height:6px;border-radius:50%;
+  .ci-card.late .ci-due::before,.ci-card.today .ci-due::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;
     background:currentColor}
   .ci-card.clear .ci-due,.ci-card.done .ci-due{color:var(--green);font-weight:650}
   .ci-card.done,.ci-card.missed{background:var(--card-2);box-shadow:0 0 0 1px rgba(var(--lift-rgb),.07)}
@@ -1584,14 +1584,15 @@
   .ci-card.paused .ci-name{color:var(--ink-dim);font-weight:500}
   .ci-tick{position:absolute;right:7px;top:50%;margin-top:-13px;appearance:none;width:26px;height:26px;border-radius:50%;
     border:1px solid rgba(var(--lift-rgb),.25);background:var(--card);color:var(--ink-dim);font-size:12px;font-weight:800;
-    font-family:inherit;cursor:pointer;opacity:0;box-shadow:0 0 0 5px var(--card);
-    transition:opacity .1s ease,background .12s ease,color .12s ease,border-color .12s ease}
-  .ci-card:hover .ci-tick,.ci-tick:focus-visible{opacity:1}
+    font-family:inherit;cursor:pointer;
+    transition:background .12s ease,color .12s ease,border-color .12s ease}
+  .ci-card:has(.ci-tick,.ci-donemark){padding-right:42px}
   .ci-tick:hover{background:var(--green);border-color:var(--green);color:var(--on-green)}
   .ci-empty{font-size:12px;color:var(--ink-faint);padding:6px 6px}
   @media (hover:none){
-    .ci-card{padding-right:46px}
-    .ci-tick{opacity:1;width:34px;height:34px;margin-top:-17px;box-shadow:none}
+    .ci-card:has(.ci-tick,.ci-donemark){padding-right:46px}
+    .ci-tick{width:32px;height:32px;margin-top:-16px}
+    .ci-tick::after{content:"";position:absolute;inset:-7px}
   }
   /* the panel a card opens */
   .ci-bg{position:fixed;inset:0;z-index:45;display:none;justify-content:flex-end;background:rgba(var(--backdrop-rgb),.45)}
@@ -1832,7 +1833,7 @@
   .nut-grid input:focus,.nut-grid select:focus{border-color:var(--ink);
     box-shadow:0 0 0 3px rgba(var(--spark-rgb),.22);outline:none}
   .field input,.field select,.field textarea{background:var(--card);border-radius:10px;padding:10px 12px}
-  .field label{font-size:13px;font-weight:650;color:var(--ink);letter-spacing:0;margin-bottom:6px}
+  .field label,.field .lbl{font-size:13px;font-weight:650;color:var(--ink);letter-spacing:0;margin-bottom:6px}
   .lbl-opt,.field-note{font-weight:500}
 
   /* ---------- words that used to be capitals ---------- */
@@ -2066,6 +2067,7 @@
   .cell{width:26px;height:26px;border-radius:8px}
   .cell.done{background:rgba(var(--green-rgb),.12);color:var(--green)}
   .cell.due{background:var(--spark);color:var(--side);border:0}
+  .cell.overdue::before{display:none}
   .cell.overdue{background:rgba(var(--red-rgb),.1);border-color:rgba(var(--red-rgb),.45)}
   .tbl-legend{font-size:12.5px;gap:18px;margin-top:14px}
   .tbl-legend i{border-radius:5px}
@@ -2373,12 +2375,23 @@
        phone block above buys most of it back regardless.
        The quiet chips on a birthday row and the small ghost buttons get the same treatment. */
     .cell{width:32px;height:32px;border-radius:8px;font-size:14px}
-    .btn.sm{padding:9px 13px}
-    .bday-act{padding:8px 12px}
-    .notes-btn{min-width:38px;min-height:38px}
+    /* small to look at, thumb-sized to press: the extra is invisible */
+    .cell::after,.nm-link::after,table.journey .notes-btn::after{content:"";position:absolute;inset:-6px}
+    .nm-link,.notes-btn{position:relative}
+    .nm-link::after{inset:-12px 0}
+    table.journey td:not(.who){min-width:44px}
+    .btn.sm{padding:9px 13px;min-height:44px}
+    .bday-act{padding:8px 12px;min-height:44px}
+    .action .chev{width:44px;height:44px;margin:0 -8px}
+    .action .await-date{min-height:44px}
+    .ta-bar input,.nt-row select,.nt-row input{min-height:44px}
+    .pbx-link{min-height:44px;display:inline-flex;align-items:center}
+    .notes-btn{min-width:44px;min-height:44px}
     table.journey td.who .notes-btn{min-width:32px;min-height:32px}
     .pb-reset{padding:6px 11px}
-    .bday-examples-toggle button{padding:6px 0}
+    .bday-examples-toggle button{padding:6px 0;min-height:44px}
+    .btn,.filterbar button,.vt,.pbx-edit-toggle,.homebtn,.findbtn,.nav-label,nav.tabs button,.field input:not([type=checkbox]),.field select,.toolbar input{min-height:44px}
+    .field label:has(input[type=checkbox]){min-height:44px}
 
     /* A sideways swipe inside the grid is a swipe inside the grid. Without this, running off
        the end of the scroll hands the gesture to the browser, which reads it as Back — losing
@@ -2563,7 +2576,7 @@
     .sh-foot .btn{flex:1 1 100%;min-height:50px;font-size:16px}
     .bday-acts .bday-act{min-height:44px}
     .cb-head{flex-wrap:nowrap;align-items:center;justify-content:space-between}
-    .field label{font-size:15px}
+    .field label,.field .lbl{font-size:15px}
     .field input,.field select{min-height:48px}
   }
   @media (max-width:374px){
@@ -2954,7 +2967,7 @@
   </div>
 </div>
 <div class="modal-bg" id="personBg" onclick="if(event.target===this)closePerson()">
-  <div class="modal person-modal" role="dialog" aria-label="Challenger">
+  <div class="modal person-modal" role="dialog" aria-modal="true" aria-label="Challenger">
     <div class="person-bar"><button type="button" class="btn sm ghost" onclick="closePerson()">Close</button></div>
     <div id="personBody"></div>
   </div>
@@ -2962,29 +2975,29 @@
 
 <!-- ===== Add / Edit modal ===== -->
 <div class="modal-bg" id="modalBg">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h3 id="modalTitle">Add challenger</h3>
     <p class="note" id="modalNote">Add them when they book in. You'll set their first session date and start the clock at the intro.</p>
     <div class="field">
-      <label>Name</label>
+      <label for="f-name">Name</label>
       <input type="text" id="f-name" placeholder="e.g. Sarah Doyle">
     </div>
     <div class="field">
-      <label>Coach</label>
+      <label for="f-coach">Coach</label>
       <select id="f-coach">
         <option>Dan</option><option>Grace</option><option>Gaz</option><option>Ash</option>
       </select>
     </div>
     <div class="field">
-      <label>Date of birth <span class="lbl-opt">optional — shows on the Birthdays tab</span></label>
+      <label for="f-dob">Date of birth <span class="lbl-opt">optional — shows on the Birthdays tab</span></label>
       <input type="date" id="f-dob">
     </div>
     <div class="field" id="f-sixstart-field">
-      <label>Six weeks start on <span class="lbl-opt">optional — for free weeks (Black Friday). Leave blank and it's the day of their first session</span></label>
+      <label for="f-sixstart">Six weeks start on <span class="lbl-opt">optional — for free weeks (Black Friday). Leave blank and it's the day of their first session</span></label>
       <input type="date" id="f-sixstart">
     </div>
     <div class="field" id="f-mstart-field">
-      <label>Membership start date <span class="lbl-opt">optional — leave blank and it's the day their challenge ends</span></label>
+      <label for="f-mstart">Membership start date <span class="lbl-opt">optional — leave blank and it's the day their challenge ends</span></label>
       <input type="date" id="f-mstart">
     </div>
     <div class="field">
@@ -2994,7 +3007,7 @@
       </label>
     </div>
     <div class="field">
-      <label>One personal thing (learn this at the intro — what to remember)</label>
+      <label for="f-personal">One personal thing (learn this at the intro — what to remember)</label>
       <textarea id="f-personal" placeholder="Why they joined, a kid's name, an event coming up…"></textarea>
     </div>
     <div class="modal-acts">
@@ -3006,15 +3019,15 @@
 
 <!-- ===== Extend modal ===== -->
 <div class="modal-bg" id="extBg">
-  <div class="modal">
-    <h3>Add time to the journey</h3>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="extTitle">
+    <h3 id="extTitle">Add time to the journey</h3>
     <p class="note">Pushed back a week or two? Add the days here and <i>everything still ahead of them</i> — the morning-after text and every check-in — slides along together. Touchpoints already done stay put.</p>
     <div class="field">
-      <label>Days to add</label>
+      <label for="ext-days">Days to add</label>
       <input type="number" id="ext-days" min="1" max="42" value="7">
     </div>
     <div class="field">
-      <label>Reason (optional)</label>
+      <label for="ext-reason">Reason (optional)</label>
       <input type="text" id="ext-reason" placeholder="e.g. holiday, illness">
     </div>
     <div class="modal-acts">
@@ -3026,13 +3039,13 @@
 
 <!-- ===== Follow-up modal (Left — follow up later) ===== -->
 <div class="modal-bg" id="fuBg">
-  <div class="modal">
-    <h3>Follow up later</h3>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fuTitle">
+    <h3 id="fuTitle">Follow up later</h3>
     <p class="note">They're leaving on good terms — finished well, or having a go on their own. They count as
       <b>Left</b> for the conversion figure, exactly like the Left button. We'll just put
       <b id="fuWho">them</b> back on Today's moves on the date below so we actually reconnect.</p>
     <div class="field">
-      <label>Remind me to follow up on</label>
+      <label for="fu-date">Remind me to follow up on</label>
       <input type="date" id="fu-date">
     </div>
     <div class="modal-acts">
@@ -3044,8 +3057,8 @@
 
 <!-- ===== CSV import modal (one-off DOB backfill) ===== -->
 <div class="modal-bg" id="importBg">
-  <div class="modal import-modal">
-    <h3>Import dates of birth</h3>
+  <div class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <h3 id="impTitle">Import dates of birth</h3>
     <p class="note" id="imp-note">Point this at a GoTeamUp export — <b>Full Name, First Name, Last Name, Email, Date of Birth</b>.
       Rows are matched to challengers already in the tracker by name (email breaks a tie) and their date of
       birth is filled in. <b>Nobody is ever created</b>: a file of 300 members will only touch the handful who
@@ -3055,7 +3068,7 @@
       <span>Overwrite dates of birth that are already filled in</span>
     </label>
     <div class="field">
-      <label>CSV file</label>
+      <label for="imp-file">CSV file</label>
       <input type="file" id="imp-file" accept=".csv,text/csv" onchange="runImport(this)">
     </div>
     <div id="imp-result"></div>
@@ -3067,25 +3080,25 @@
 
 <!-- ===== Retention: add / edit a member ===== -->
 <div class="modal-bg" id="retModalBg">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="retModalTitle">
     <h3 id="retModalTitle">Add member</h3>
     <p class="note" id="retModalNote">A full member. The same core details as a challenger, so someone handed over from onboarding lands here with everything intact.</p>
     <div class="field">
-      <label>Name</label>
+      <label for="rf-name">Name</label>
       <input type="text" id="rf-name" placeholder="e.g. Sarah Doyle">
     </div>
     <div class="field">
-      <label>Email <span class="lbl-opt">optional — used to match CSV imports</span></label>
+      <label for="rf-email">Email <span class="lbl-opt">optional — used to match CSV imports</span></label>
       <input type="email" id="rf-email" placeholder="sarah@example.com">
     </div>
     <div class="field">
-      <label>Coach</label>
+      <label for="rf-coach">Coach</label>
       <select id="rf-coach">
         <option>Dan</option><option>Grace</option><option>Gaz</option><option>Ash</option>
       </select>
     </div>
     <div class="field">
-      <label>Date of birth <span class="lbl-opt">optional — shows on the Birthdays tab</span></label>
+      <label for="rf-dob">Date of birth <span class="lbl-opt">optional — shows on the Birthdays tab</span></label>
       <input type="date" id="rf-dob">
     </div>
     <!-- The date everything about a member hangs off. Editable because it is often wrong at
@@ -3093,7 +3106,7 @@
          they actually started — and because a wrong start date quietly moves their whole
          journey and every week of their attendance. -->
     <div class="field">
-      <label>Start date <span class="lbl-opt">the day they became a member</span></label>
+      <label for="rf-joined">Start date <span class="lbl-opt">the day they became a member</span></label>
       <input type="date" id="rf-joined">
       <div class="field-note">Their journey and their attendance weeks are both counted from
         this day, so changing it moves their welcome card, day 30, day 60 and anniversary, and
@@ -3104,7 +3117,7 @@
          not. Left blank it stays blank: "nobody has said" and "they did none" are different
          answers and this field keeps them apart. -->
     <div class="field">
-      <label>Challenge sessions completed <span class="lbl-opt">optional — how many they did in their 6 weeks</span></label>
+      <label for="rf-sessions">Challenge sessions completed <span class="lbl-opt">optional — how many they did in their 6 weeks</span></label>
       <input type="number" id="rf-sessions" min="0" step="1" inputmode="numeric" placeholder="e.g. 14">
     </div>
     <div class="modal-acts">
@@ -3501,9 +3514,9 @@ function cuOpen(kind, a, b, c){
     const day = b==='all';
     box.innerHTML = `<h3>Block ${day?'all of '+esc(cuDayLabel(a,true)):esc(cuDayLabel(a))+', '+cuHour(b)}</h3>
       <p class="note">Members won't be able to book ${day?'any time that day':'this time'}. Anyone already booked stays booked.</p>
-      <div class="field"><label>For who?</label><div class="cu-seg" id="cuLane">
+      <div class="field"><span class="lbl" id="cuLaneL">For who?</span><div class="cu-seg" id="cuLane" role="group" aria-labelledby="cuLaneL">
         ${[['dan','Dan'],['ash','Ash'],['both','Both']].map(([v,l])=>`<button type="button" aria-pressed="${v===c?'true':'false'}" data-v="${v}" onclick="cuPick(this)">${l}</button>`).join('')}</div></div>
-      <div class="field"><label>Why? <span class="lbl-opt">optional</span></label><div class="cu-seg" id="cuWhy">
+      <div class="field"><span class="lbl" id="cuWhyL">Why? <span class="lbl-opt">optional</span></span><div class="cu-seg" id="cuWhy" role="group" aria-labelledby="cuWhyL">
         ${['Intro','Two-coach session','Away','Other'].map(w=>`<button type="button" aria-pressed="false" data-v="${w}" onclick="cuPick(this)">${w}</button>`).join('')}</div></div>
       <p class="err" id="cuErr" style="color:var(--red);font-size:13px"></p>
       <div class="modal-acts"><button class="btn sm ghost" onclick="cuClose()">Cancel</button><button class="btn sm primary" onclick="cuBlock()">Block it</button></div>`;
@@ -4958,7 +4971,7 @@ function jobRow(j, home){
   const btn = (b,cls)=> b ? `<button type="button" class="btn sm ${cls}" onclick="event.stopPropagation();${b.fn}">${b.label}</button>` : '';
   const btns = only ? `<button type="button" class="btn sm primary" onclick="event.stopPropagation();${esc(open)}">Open</button>` : (x.extra||'')+btn(x.done,'primary mark')+btn(x.alt,'ghost missed-btn');
   const date = x.date && !home && !heldNow ? `<input type="date" class="await-date" value="${x.person.booked?toDateInput(x.person.booked):''}" aria-label="First session date for ${esc(ciName(x.person.name))}" onclick="event.stopPropagation()" onchange="setBookedDate('${id}', this.value)">` : '';
-  const nm = home || !x.person || x.open ? `<span class="nm">${esc(ciName(x.name))}</span>` : (j.tk==='retention'?memberLink:nameLink)(x.person);
+  const nm = home || !x.person || x.open ? (open ? `<button type="button" class="nm nm-link nm-btn" onclick="event.stopPropagation();${esc(open)}">${esc(ciName(x.name))}</button>` : `<span class="nm">${esc(ciName(x.name))}</span>`) : (j.tk==='retention'?memberLink:nameLink)(x.person);
   return `<div class="action job act-${x.act}${j.late>0?' late':''}${x.mile?' milestone':''}${heldCls(x.id,j.key)}${!home && x.detail && cbOpen.has(k)?' open':''}" id="${home?'home-':''}act-${id}-${key}" data-kind="${j.kind}">
       ${actPill(x.act)}
       <div class="body"${open?` onclick="${esc(open)}"`:''}>
@@ -4967,7 +4980,7 @@ function jobRow(j, home){
       </div>
       <span class="job-end">${jobWhen(j)}<span class="job-who${isMine(x.who)?' me':''}">${esc(x.who)}</span></span>
       ${date}${markBtns(x.id, j.key, btns)}
-      ${open ? `<button type="button" class="chev" aria-label="Open ${esc(ciName(x.name))}" onclick="event.stopPropagation();${esc(open)}"></button>` : '<span class="chev-gap"></span>'}
+      ${open ? `<button type="button" class="chev" ${home || x.open ? 'tabindex="-1" aria-hidden="true"' : `aria-expanded="${cbOpen.has(k)}" aria-label="More about this: ${esc(ciName(x.name))}"`} onclick="event.stopPropagation();${esc(open)}"></button>` : '<span class="chev-gap"></span>'}
     </div>`;
 }
 /* From Home: straight to that person's job. The check-in panel opens where you are; anything
@@ -5231,7 +5244,7 @@ function ciCardHtml(p){
     : p.done ? `<span class="ci-donemark" aria-hidden="true">${st==='missed'?'–':'✓'}</span>`
     : `<button type="button" class="ci-tick" title="Checked in with ${esc(shortName(m))}" aria-label="Checked in with ${esc(ciName(m.name))}" onclick="event.stopPropagation();ciDone('${m.id}')">✓</button>`;
   return `<div class="ci-card ${st}" data-id="${m.id}" role="button" tabindex="0" onclick="ciOpen('${m.id}')"
-      onkeydown="if(event.key==='Enter'){ciOpen('${m.id}')}">
+      onkeydown="if(event.target===this && (event.key==='Enter'||event.key===' ')){event.preventDefault();ciOpen('${m.id}')}">
       <span class="ci-name">${esc(ciName(m.name))}</span>
       <span class="ci-due">${esc(ciCardWord(p))}</span>
       ${tick}
@@ -6235,7 +6248,7 @@ function renderMemberTable(){
       const title = `${ciName(m.name)}, ${tpTitle(c)}: ${CELL_WORD[st]||st}`;
       // clicking a cell toggles done (only meaningful if applicable)
       const click = st==='na' ? '' : `onclick="tableCellTap('${m.id}','${c.id}')"`;
-      return `<td><span class="cell ${st}" title="${esc(title)}" ${click}>${glyph}</span></td>`;
+      return `<td>${click ? `<button type="button" class="cell ${st}" title="${esc(title)}" aria-label="${esc(title)}" ${click}>${glyph}</button>` : `<span class="cell ${st}" title="${esc(title)}">${glyph}</span>`}</td>`;
     }).join('');
     const meta = `Coach ${esc(m.coach)}${m.signedUp?' · Member':''}${m.extraDays?` · +${m.extraDays}d`:''}`
       + (followUpPending(m)?` · follow-up ${fmt(m.followUpOn)}`:'');
@@ -8033,12 +8046,12 @@ function renderRetentionTable(){
     const cells = MEMBER_JOURNEY.map(c=>{
       const st = memberCellStatus(m,c);
       const glyph = st==='done'?'✓' : st==='missed'?'✕' : st==='overdue'?'!' : st==='due'?'•' : '–';
-      return `<td><span class="cell ${st}" title="${esc(ciName(m.name)+', '+c.title+': '+(CELL_WORD[st]||st))}"
-        onclick="retTableCellTap('${m.id}','${c.id}')">${glyph}</span></td>`;
+      const title = esc(ciName(m.name)+', '+c.title+': '+(CELL_WORD[st]||st));
+      return `<td><button type="button" class="cell ${st}" title="${title}" aria-label="${title}" onclick="retTableCellTap('${m.id}','${c.id}')">${glyph}</button></td>`;
     }).join('');
     const meta = (m.coach?'Coach '+esc(m.coach):'') + (m.joined?` · joined ${fmt(m.joined)}`:'');
     return `<tr>
-      <td class="who"><div class="nm">${esc(ciName(m.name))}${notesBtn(m)}</div><div class="meta">${meta}</div></td>
+      <td class="who"><div class="nm">${memberLink(m)}${notesBtn(m)}</div><div class="meta">${meta}</div></td>
       <td class="day">${memberStarted(m)?memberDay(m):'–'}</td>
       ${cells}
     </tr>`;
@@ -8705,7 +8718,7 @@ function renderAttendanceUploadList(){
       : !attendanceWeeks(m).length ? 'no attendance uploaded yet' : '';
     const note = `<div class="meta">${[wkLine, state].filter(Boolean).join(' · ')}</div>`;
     return `<tr${flagged?' class="att-flagged"':''}>
-      <td class="who"><div class="nm">${esc(ciName(m.name))}${notesBtn(m)}</div>${note}</td>
+      <td class="who"><div class="nm">${memberLink(m)}${notesBtn(m)}</div>${note}</td>
       ${cells}
       <td>${attendanceSpark(m, allWeeks.length)}</td>
     </tr>`;
@@ -9553,6 +9566,58 @@ function setTab(which, view){
   }
   return tk ? view : null;
 }
+
+/* ---------------- KEYBOARD: where you are ----------------
+   Screens here are redrawn whole, which would drop a keyboard user back at the top after every press.
+   So: we remember the last thing they were on and put them back on it. A pop-up takes the focus when
+   it opens, keeps Tab inside it, and gives the focus back to whatever opened it. */
+(function(){
+  if(typeof MutationObserver!=='function' || !document.addEventListener) return;
+  const BOX = '.modal-bg,.ci-bg,#stillYou', FOCUS = 'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"]';
+  const isOpen = b => b.id==='stillYou' ? !b.classList.contains('hide') : b.classList.contains('show');
+  const boxes = [...document.querySelectorAll(BOX)], opener = {}, was = new Map(boxes.map(b=>[b,isOpen(b)]));
+  const top = () => { const o = boxes.filter(isOpen); return o.find(b=>b.id==='stillYou') || o.filter(b=>b.id!=='ciBg').pop() || o[0]; };
+  const touring = () => !!document.querySelector('.tr:not([hidden])');           // the tutorial looks after its own
+  const usable = e => !e.disabled && e.tabIndex>=0 && e.getClientRects().length>0;
+  let last = null;
+  const note = e => { const up = []; for(let n=e; n; n=n.parentElement) if(n.id) up.push(n.id);
+    return { el:e, id:e.id, tag:e.tagName, act:e.getAttribute('onclick'), up, box:e.closest(BOX) }; };
+  const find = n => { if(!n) return null;
+    if(n.el.isConnected && usable(n.el)) return n.el;
+    const by = n.id ? document.getElementById(n.id) : null; if(by && usable(by)) return by;
+    const act = n.act && [...document.querySelectorAll(n.tag)].filter(e=>e.getAttribute('onclick')===n.act && usable(e));
+    if(act && act.length) return act.find(e=>n.up[0] && e.closest('#'+CSS.escape(n.up[0]))) || act[0];
+    for(const id of n.up){ const p = document.getElementById(id), e = p && [...p.querySelectorAll('button,[role=button],summary')].find(usable); if(e) return e; }
+    return null; };
+  const go = e => { if(e) e.focus({ preventScroll:true }); };
+  const lost = () => !document.activeElement || document.activeElement===document.body || !!(document.activeElement.closest(BOX) && !isOpen(document.activeElement.closest(BOX)));
+  document.addEventListener('focusin', e=>{
+    const n = note(e.target);
+    if(n.box && !opener[n.box.id]) opener[n.box.id] = last && last.box && last.box!==n.box && !isOpen(last.box) ? opener[last.box.id] || last : last;
+    last = n;
+  });
+  const settle = ()=>{
+    if(touring()) return;
+    let shut = null;
+    boxes.forEach(b=>{ const now = isOpen(b); if(now===was.get(b)) return; was.set(b, now);
+      if(!now){ shut = b; return; }
+      if(b.contains(document.activeElement)) return;
+      const d = b.matches('[role=dialog]') ? b : b.querySelector('[role=dialog]'); if(!d) return;
+      if(!d.hasAttribute('tabindex')) d.tabIndex = -1; go(d);
+    });
+    if(shut){ const back = opener[shut.id]; delete opener[shut.id]; if(lost()) go(find(back)); }
+    // redrawn under them. Not a text box: on a phone that would bring the keyboard up
+    else if(lost() && last && !last.el.isConnected && !/^(INPUT|TEXTAREA|SELECT)$/.test(last.tag)){
+      const t = top(), e = find(last); go(t ? (e && t.contains(e) ? e : t.querySelector('[role=dialog]')) : e); }
+  };
+  new MutationObserver(settle).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+  document.addEventListener('keydown', e=>{
+    const t = e.key==='Tab' && !touring() && top(); if(!t) return;
+    const all = [...t.querySelectorAll(FOCUS)].filter(usable); if(!all.length){ e.preventDefault(); return; }
+    const at = document.activeElement, end = e.shiftKey ? all[0] : all[all.length-1];
+    if(at===end || !t.contains(at) || (e.shiftKey && at.getAttribute('role')==='dialog')){ e.preventDefault(); (e.shiftKey ? all[all.length-1] : all[0]).focus(); }
+  });
+})();
 
 /* tabs */
 document.querySelectorAll('nav.tabs button').forEach(b=>{

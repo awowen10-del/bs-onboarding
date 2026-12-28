@@ -75,7 +75,7 @@
       c5:brief('Priya Practice',2,2,[],['Two sessions, same as the week before.','Food only logged on two days. Ask how it feels, no telling off.'],
         'Hi Priya, how was your week? Really good to see you in twice again. How are you finding the food tracking?','Hi Priya, how are you? Two more sessions done. How are you finding the tracking side of it?') } },
     'welcome-cards':{ cards:{ w1:{ contactId:'w1', name:'Ellie Example', email:'r1@pretend.test', address:['1 Pretend Street','Warrington','WA1 1AA'], personal:'Got her first pull-up in week 5', mentions:[{ coach:'Grace', day:'Tue 22 Dec', text:'Ellie got her first pull-up!' }], createdAt:at(0,8) } } },
-    'anniversary-cards':{ cards:{ a1:{ contactId:'a1', name:'Ann Iversary', email:'r11@pretend.test', address:['2 Pretend Street','Warrington','WA1 1AA'], date:ymd(-4), sessions:141, card:'Ann, a whole year! 141 sessions. We\'re so glad you walked in.', label:'Ann. One year. 141 sessions.', createdAt:at(3,8) } } },
+    'anniversary-cards':{ cards:{ a1:{ contactId:'a1', name:'Ann Iversary', email:'r11@pretend.test', address:['2 Pretend Street','Warrington','WA1 1AA'], date:ymd(-4), sessions:141, card:'Ann, a whole year! 141 sessions. We\'re so glad you walked in.', label:'Ann. One year. 141 sessions.', gift:'water bottle', createdAt:at(3,8) } } },
     'catchup-bookings':{ bookings:[
       { id:'b1', name:'Mia Member', email:'r4@pretend.test', who:'dan', date:ymd(0), time:'17:00', note:'Training for my 10k', createdAt:at(4,19), seen:true },
       { id:'b2', name:'Gus Goodman', email:'r2@pretend.test', who:'ash', date:ymd(-2), time:'18:00', note:'Food at weekends', createdAt:at(1,20) } ] },

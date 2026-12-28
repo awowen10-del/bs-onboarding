@@ -133,7 +133,7 @@
     { h:'Members have their own Today’s moves', p:'Voice notes first. Cards and gifts are tucked in one line lower down. Work down it until it’s empty.', go:()=>ret(), at:'#retTodayList' },
     { h:'Day one: a welcome card', p:'Their address is here, and something personal to write. The personal bit comes from your shift notes.', go:cards, at:text('#retTodayList .action','Ellie Example') },
     { h:'Day 30 and day 60: a voice note from Gaz', p:'“How are you finding it?” Send it on Trainerize, then press Done.', go:cards, at:text('#retTodayList .action','Gus Goodman') },
-    { h:'One year: a card and a bottle of fizz', p:'The card message and the bottle label are written for you. Copy them, order it, send it.', go:cards, at:text('#retTodayList .action','Ann Iversary') },
+    { h:'One year: a card and a water bottle', p:'The card message and the words for the bottle are written for you. Copy them, order it, send it.', go:cards, at:text('#retTodayList .action','Ann Iversary') },
     { h:'The Members list', p:'Everyone who’s with us now. If they’re paused or leaving, it says so next to their name.', go:()=>ret('ret-members'), at:'#retMemberList' },
     { h:'Tap a name to see how they’re doing', p:'How often they come, week by week. Two sessions a week is good.', go:profile('Mia Member'), at:'#taProfileBg .modal, #taProfileBg > div' },
     { h:'The little notes icon', p:'You’ll see this next to people’s names. If it’s filled in, there’s something to read.', go:()=>ret('ret-members'), at:()=>{ const c = text('#retMemberList .mcard','Ruby Risk')(); return c && c.querySelector('.notes-btn'); } },

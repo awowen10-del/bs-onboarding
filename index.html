@@ -3416,7 +3416,8 @@ function wcMarkSent(contactId){
   hold('wc', contactId, { word:'Sent', text:'Card sent: '+shortName(wcCards[contactId]), job:{ do:'card', row:WC_ROW_KEY, id:contactId } });
 }
 /* 1-year anniversary cards (v314, built on Ash's dashboard site next to the welcome card).
-   Ash: a card and a personalised bottle of fizz, "a year is a big deal". Every 5 minutes it looks
+   Ash: a card and a personalised water bottle (it replaced the fizz, 28 Dec 2026; a card with no `gift`
+   was made before that and still says fizz), "a year is a big deal". Every 5 minutes it looks
    at the TeamUp member list: 14 days before someone's first anniversary (up to 30 days after, for
    anyone it missed) it makes a GHL task for Ash and writes the card here: full name, address,
    sessions in their year, a message for the card and a line for the bottle. Sent here completes
@@ -3435,19 +3436,20 @@ function acLooseCards(){
   return Object.values(acCards).filter(c=>c && (isHeld('ac',c.contactId) || !c.closed && !c.sent && !c.ghlDone) && !acMemberFor(c))
     .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
+const acGift = c => (c && c.gift) || 'fizz';
 const acDay = d => new Date(String(d)+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function acDetailHtml(c){
   if(!c) return '';
   const addr = (c.address||[]).length ? esc(c.address.join(', ')) : '<b>Not on GHL.</b> Ask them for it.';
   return `<div class="wc-card" style="margin-top:8px" onclick="event.stopPropagation()">
-    <div><b>Send:</b> a card and a personalised bottle of fizz</div>
+    <div><b>Send:</b> a card and a personalised ${c.gift?esc(c.gift):'bottle of fizz'}</div>
     <div style="margin-top:4px"><b>Name:</b> ${esc(ciName(c.name))}</div>
     <div style="margin-top:4px"><b>Address:</b> ${addr}</div>
     <div style="margin-top:4px"><b>Their anniversary:</b> ${esc(acDay(c.date))}${c.sessions?` · ${c.sessions} sessions in their first year`:''}</div>
-    ${c.partner?`<div style="margin-top:4px"><b>Joined the same day as ${esc(c.partner)}.</b> One bottle for both?</div>`:''}
+    ${c.partner?`<div style="margin-top:4px"><b>Joined the same day as ${esc(c.partner)}.</b> ${c.gift?'Send both together?':'One bottle for both?'}</div>`:''}
     <div class="ac-copy"><div class="ac-copy-head"><b>For the card</b><button class="btn sm" onclick="acCopy('${esc(c.contactId)}','card',this)">Copy</button></div>
       <div class="ac-copy-text">${c.card?esc(c.card):'No message yet. Write your own.'}</div></div>
-    <div class="ac-copy"><div class="ac-copy-head"><b>For the bottle label</b><button class="btn sm" onclick="acCopy('${esc(c.contactId)}','label',this)">Copy</button></div>
+    <div class="ac-copy"><div class="ac-copy-head"><b>For the ${c.gift?esc(c.gift):'bottle label'}</b><button class="btn sm" onclick="acCopy('${esc(c.contactId)}','label',this)">Copy</button></div>
       <div class="ac-copy-text">${esc(c.label||'')}</div></div>
     <div style="margin-top:6px;font-size:12px;color:var(--muted)">Ticking this off also ticks Ash's GHL task.</div></div>`;
 }
@@ -3469,7 +3471,7 @@ function acApplyGhlTicks(){
 function acMarkSent(contactId){
   const who = taWho();
   if(!who) return;
-  hold('ac', contactId, { word:'Sent', text:'Card and fizz sent: '+shortName(acCards[contactId]), job:{ do:'card', row:AC_ROW_KEY, id:contactId } });
+  hold('ac', contactId, { word:'Sent', text:'Card and '+acGift(acCards[contactId])+' sent: '+shortName(acCards[contactId]), job:{ do:'card', row:AC_ROW_KEY, id:contactId } });
 }
 /* ---- Monthly catch-ups (booking page /catch-up, function catchup.js) ----
    Members book from their monthly email: in the gym with Dan or on Zoom with Ash, at one of the
@@ -4936,7 +4938,7 @@ function retJobs(withHeld){
   const risk = taRisk(), busy = new Set(out.filter(j=>j.kind==='touch').map(j=>{ const t = tuFor(j.m); return t && t.id; }).filter(Boolean));
   if(risk) risk.top.filter(r=>!busy.has(r.t.id)).forEach(r=>add('risk', r.t, 'risk', r.t.id, 'Check in: no sessions booked', null, { r }));
   wcLooseCards().forEach(c=>add('welcome', c, 'wc', c.contactId, 'Welcome card', new Date(c.createdAt).setHours(0,0,0,0), { c }));
-  acLooseCards().forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and fizz', parseDate(c.date), { c }));
+  acLooseCards().forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and '+acGift(c), parseDate(c.date), { c }));
   const cu = cuTodayRows();
   cu.today.forEach(b=>add('catchup', b, 'cu', b.id, 'Catch-up today at '+cuHour(b.time), today0(), { b }));
   cu.fresh.forEach(b=>add('booking', b, 'cu', b.id, 'New catch-up booking', null, { b }));
@@ -5021,7 +5023,7 @@ function jobSpec(j){
     detail:'They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.'+wcDetailHtml(j.c), done:done(`wcMarkSent(${q(j.c.contactId)})`) });
   if(j.kind==='anniversary'){ const t = tuMembers().find(x=>String(x.id)===String(j.c.contactId));
     return Object.assign(base, { act:'gift', why:`1 year as a member, ${esc(acDay(j.c.date))}`+(t?` <span class="job-day">${lastSeenWord(taInfo(t).daysSince)}</span>`:''),
-      detail:'A year with us. A full year is a genuine achievement, so mark it properly with a card and fizz.'+acDetailHtml(j.c), done:done(`acMarkSent(${q(j.c.contactId)})`) }); }
+      detail:'A year with us. A full year is a genuine achievement, so mark it properly with a card and '+esc(acGift(j.c))+'.'+acDetailHtml(j.c), done:done(`acMarkSent(${q(j.c.contactId)})`) }); }
   // a catch-up today, or a new booking to look at
   const b = j.b, z = b.who==='ash', note = b.note?`. Wants to talk about: ${esc(b.note)}`:'';
   return Object.assign(base, { act:z?'zoom':'person', who:(CU_LANES[b.who]||{}).short||ANYONE, open:`cuOpen('booking',${q(b.id)})`,

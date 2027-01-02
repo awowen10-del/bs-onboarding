@@ -280,31 +280,6 @@ const onRetToday = (app, name) => todayGroup(app).includes(name);
   assert.ok(!onTodayMoves.includes("Mo Member"), "…and no member on the challengers'");
 }
 
-/* ---------- 10: the demo props are challengers, and stay challengers ----------
-   The Birthdays tab is merged, so they appear on it from either door — carrying the CHALLENGE
-   tag, because that is what they are pretending to be. What they must never do is become
-   member work: no member task, no member record, no member count. */
-{
-  const app = boot({ retention: [member("r", "Mo Member", at(3, 30))] });
-  app.ctx.toggleBirthdayExamples();
-  assert.ok(app.html("birthdayList").includes("Jo Example"), "sanity: the toggle reveals them");
-  assert.ok(app.html("birthdayList").includes("Jo Example"), "…on the same merged tab either way");
-
-  const jo = app.html("birthdayList").split('<div class="bday-row').find((r) => r.includes("Jo Example"));
-  assert.ok(/bday-type challenge">Challenger</.test(jo), "tagged as a challenger, not a member");
-  assert.ok(/bday-example-tag">Example</.test(jo), "…and as an example");
-
-  // …and the CHALLENGER props never reach the member side's work. The member prop does — that
-  // is what it is for — and birthday-examples is where the split is nailed down.
-  assert.ok(!/Jo Example|Pat Example/.test(app.html("retTodayList")),
-    "no challenger prop reaches the member Today's moves");
-  assert.ok(!app.html("retMemberList").includes("Example"), "…and no prop reaches the member list");
-  assert.strictEqual(app.retention().length, 1, "no prop was added to the member list");
-  assert.ok(onRetToday(app, "Mo Member"), "the real member's task is unaffected");
-  assert.strictEqual(app.el("retTodayCount").textContent, "1",
-    "…and the badge counts only them: a prop is not work, however visible");
-}
-
 /* ---------- 11: the member journey and the rest of the tracker are untouched ---------- */
 {
   const app = boot({ retention: [

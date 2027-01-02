@@ -75,7 +75,7 @@
     --watch:#c98a12;
     --chat:#6a3fc0;
     --side:#0c0c0c; --side-2:#1c1c1d; --side-ink:#ffffff; --side-dim:#a5a29b; --side-line:#2c2c2d;
-    --side-w:252px; --side-rail:68px;
+    --side-w:252px; --side-rail:112px;
   }
   /* border-box on pseudo-elements too, not just real ones — the bare "*" selector never
      matched ::before/::after, so those were still sizing on content-box. (The one rule that
@@ -435,9 +435,6 @@
      Birthdays tab plus the same tag beside the name. Two marks, not one: the tag is what you
      read and the dashes are what you see from across the room. */
   .action.birthday.example{border-style:dashed}
-  .today-example-label{font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
-    color:var(--ink-faint);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
-  .today-example-label::after{content:"";flex:1;height:1px;background:var(--line)}
 
   .action.awaiting{background:var(--card-2);border-left-color:rgba(var(--green-rgb),.45)}
   .ch.awaiting{background:rgba(var(--green-rgb),.12);color:var(--green)}
@@ -626,9 +623,6 @@
   [role=dialog]:focus{outline:none}
   .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);max-width:460px;width:100%;padding:24px;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
   /* a challenger's card in a popup: the popup is the card's frame, so the card inside is flat */
-  .modal.person-modal{max-width:720px;padding:18px 24px 24px}
-  .person-bar{display:flex;justify-content:flex-end;margin-bottom:6px}
-  .person-modal .mcard{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
   /* a name that opens that card */
   .nm-link{cursor:pointer;border-radius:4px}
   .nm-link:hover{text-decoration:underline;text-underline-offset:3px}
@@ -990,17 +984,9 @@
   .conv{display:flex;gap:16px;align-items:stretch;margin-bottom:18px;flex-wrap:wrap}
   .conv-main{background:linear-gradient(135deg,var(--card),var(--card-2));border:1px solid var(--line);
     border-radius:var(--radius);padding:16px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:180px}
-  .conv-main::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ink-faint)}
-  .conv-main.good::before{background:var(--green)} .conv-main.warn::before{background:var(--amber)} .conv-main.low::before{background:var(--red)}
   .conv-pct{font-size:38px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--orange-soft)}
-  .conv-main.good .conv-pct{color:var(--green)} .conv-main.warn .conv-pct{color:var(--amber)} .conv-main.low .conv-pct{color:var(--red)}
   .conv-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-top:6px}
   .conv-split{display:flex;gap:10px;flex:1;flex-wrap:wrap}
-  .conv-split .cs{flex:1;min-width:90px;background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:14px 16px;display:flex;flex-direction:column;justify-content:center}
-  .cs .csn{font-size:24px;font-weight:800;line-height:1}
-  .cs .csn.stayed{color:var(--green)} .cs .csn.leftn{color:var(--red)} .cs .csn.pend{color:var(--amber)}
-  .cs .csl{font-size:11px;color:var(--ink-faint);font-weight:600;margin-top:4px;letter-spacing:.03em}
 
   /* ---------- Membership decision on card ---------- */
   .decision{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -1115,14 +1101,14 @@
   .bday-milestone{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.03em;
     color:var(--amber);background:rgba(var(--amber-rgb),.13);border:1px solid rgba(var(--amber-rgb),.32);
     border-radius:6px;padding:2px 8px;margin-left:8px;white-space:nowrap}
-  .bday-month .bday-row.milestone,.bday-examples .bday-row.milestone{--bd-accent:var(--amber)}
+  .bday-month .bday-row.milestone{--bd-accent:var(--amber)}
 
   /* ---- Actioned: handled for this year's birthday ----
      Muted, never hidden. The whole use of this tab is scanning the current month for "it is
      their birthday and we still have not done anything", and that reading needs the handled
      ones present and plainly quieter — a list you have to remember the length of is no good.
      The buttons keep their own colour so the row is still workable while it is parked. */
-  .bday-month .bday-row.actioned,.bday-examples .bday-row.actioned{--bd-accent:var(--green)}
+  .bday-month .bday-row.actioned{--bd-accent:var(--green)}
   .bday-row.actioned{background:var(--card-2)}
   .bday-row.actioned .bday-name{color:var(--ink-dim);font-weight:600}
   .bday-row.actioned .bday-day{color:var(--ink-faint);background:var(--navy-2);border-color:var(--line)}
@@ -1152,18 +1138,7 @@
      behind these to keep notes on. */
   /* The toggle is the only trace of the examples on an ordinary day, so it is as quiet as a
      control can be and still be findable: right-aligned, faint, and the size of a footnote. */
-  .bday-examples-toggle{display:flex;justify-content:flex-end;margin-bottom:10px}
-  .bday-examples-toggle button{appearance:none;background:none;border:none;padding:0;font:inherit;
-    font-size:11.5px;font-weight:700;color:var(--ink-faint);cursor:pointer;text-decoration:underline;
-    text-underline-offset:2px}
-  .bday-examples-toggle button:hover{color:var(--orange-soft)}
-  .bday-examples{margin-bottom:20px}
-  .bday-example-note{font-size:12px;color:var(--ink-faint);font-weight:600;line-height:1.55;
-    margin:-2px 0 10px;max-width:64ch}
   .bday-row.example{border-style:dashed}
-  .bday-example-tag{flex:0 0 auto;font-size:9px;font-weight:800;text-transform:uppercase;
-    letter-spacing:.5px;color:var(--ink-dim);background:var(--navy-2);border:1px solid var(--line);
-    border-radius:5px;padding:2px 7px;margin-left:8px}
 
   /* the undo for Ignore, and the only place ignored people are counted */
   .bday-ignored-note{font-size:12px;color:var(--ink-faint);font-weight:600;margin-top:18px;text-align:center}
@@ -1212,7 +1187,6 @@
   .gate-shared{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;color:var(--side-ink);cursor:pointer;min-height:44px}
   .gate-box .gate-shared input{flex:0 0 auto;width:20px;height:20px;padding:0;accent-color:var(--spark)}
   /* ---------- Post-session checklist and Shift notes ---------- */
-  #homeShift:not(:empty){margin:22px 0 26px}
   .sh-job{display:flex;align-items:center;gap:16px;width:100%;text-align:left;appearance:none;font:inherit;cursor:pointer;color:var(--on-accent);
     background:var(--ink);border:0;border-radius:16px;padding:18px 20px;margin-bottom:12px}
   .sh-job:hover{background:var(--ink-dim)}
@@ -1374,11 +1348,15 @@
   .find-tag.member{background:rgba(var(--green-rgb),.11);color:var(--green)}
   .find-hint{padding:16px 16px 18px;font-size:14px;color:var(--ink-faint)}
   /* the bar that confirms a tick and offers the way back */
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:120;display:flex;align-items:center;
+  .toast{position:fixed;left:0;top:0;z-index:120;display:flex;align-items:center;
     gap:12px;width:max-content;max-width:calc(100vw - 32px);background:var(--side);color:var(--side-ink);border-radius:14px;
     padding:10px 12px 10px 12px;font-size:14px;font-weight:500;box-shadow:0 18px 44px -12px rgba(var(--backdrop-rgb),.55);
     animation:toast .25s cubic-bezier(.2,.7,.2,1)}
-  @keyframes toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes toast{from{opacity:0}to{opacity:1}}
+  /* with a window open it has the strip above the window, or the space beside the check-in panel */
+  body.toast-top .modal-bg:not(#x){padding-top:76px}
+  body.toast-top .modal-bg:not(#x) > .modal{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);margin-top:0}
+  body.toast-top .ci-drawer{height:calc(100% - 76px);align-self:flex-end}
   .toast-tick{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--green);color:var(--on-green);
     display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
   .toast-tick.quiet{background:var(--side-line);color:var(--side-dim)}
@@ -1426,18 +1404,14 @@
   .home-day{font-size:15px;font-weight:600;color:var(--ink-dim);margin-bottom:2px}
   .home-date .is-late{color:var(--red)}
   .home-more{appearance:none;font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-  .sh-job.quiet{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:10px}
-  .sh-job.quiet:hover{background:var(--card);border-color:var(--ink)}
-  .decision-early{margin-top:12px}
-  .decision-early summary{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;font-weight:600;color:var(--ink-dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
-  .decision-early summary::-webkit-details-marker{display:none}
-  .decision-early .decision{margin-top:2px}
-  .ci-again{margin:16px 0 26px}
+  .ta-sum{margin:0 0 6px;font-size:18px;font-weight:600}
+  #retRisk{scroll-margin-top:84px}
   /* the home screen's overdue list */
   .urgent{display:flex;flex-direction:column;gap:8px}
   .urgent-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;appearance:none;font-family:inherit;
     background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--ink);
     cursor:pointer;transition:border-color .15s ease}
+  .urgent-row + .urgent-row,.action + .urgent-row,.sh-job + .urgent-row{margin-top:8px}
   .urgent-row:hover{border-color:var(--ink)}
   .urgent-who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;margin-right:auto;font-size:14.5px}
   .urgent-who b{font-weight:700}
@@ -1489,7 +1463,6 @@
     .pbx-toc-it.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
       background:var(--spark)}
   }
-  @media (min-width:1024px){ .toast{left:calc(50% + var(--side-w) / 2);max-width:calc(100vw - var(--side-w) - 32px)} }
 
   /* ---------- the house style on a phone ----------
      The old phone blocks further down still place and fold everything; these are the few
@@ -1524,10 +1497,9 @@
     .pbx-card{padding:24px 20px 26px}
     .pbx-title{font-size:20px}
     .pbx-why p{font-size:17px}
-    .modal,.modal.person-modal{padding:22px 18px}
+    .modal{padding:22px 18px}
     .pj-row{flex-wrap:wrap;gap:0 10px}
     .pj-when{flex:0 0 100%}
-    .toast{bottom:16px}
     .wins .win{border-radius:14px}
   }
   @media (pointer:coarse){
@@ -1682,9 +1654,17 @@
     padding:1px 7px;min-width:20px;text-align:center}
   .nav-label .tab-dot,.dock .tab-dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--spark)}
   .nav-label .tab-dot.on,.dock .tab-dot.on{display:block}
-  .dock{display:none}
+  /* the number, or the birthday dot if there's no number: never both */
+  :is(.nav-label,.dock-ic) .count:not(.hide) + .tab-dot.on{display:none}
+  .dock,.dock-who{display:none}
   @media (max-width:1023px){
     body{--dock:calc(62px + env(safe-area-inset-bottom));padding-bottom:var(--dock)}
+    /* the signed-in bar scrolls away and the tabs stay, so a strip in the coach's colour sits on the menu */
+    body.has-who{--dock:calc(78px + env(safe-area-inset-bottom))}
+    body.has-who .dock{--c:#33363d;padding-top:16px;border-top:0}
+    body.has-who .dock-who{display:block;position:absolute;left:0;right:0;top:0;height:16px;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;line-height:16px;text-align:center}
+    .who-bar{position:relative}
+    body.has-who.in-tracker header.mast{position:sticky;top:0;z-index:38}
     .dock{position:fixed;left:0;right:0;bottom:0;z-index:44;height:var(--dock);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
       padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));
       background:var(--side);border-top:1px solid var(--side-line)}
@@ -1701,7 +1681,6 @@
     .dock .tab-dot{position:absolute;right:-5px;top:-2px}
     header.mast .homebtn,header.mast .findbtn{display:none}
     .sh-foot{bottom:var(--dock);padding-bottom:12px}
-    body .toast{bottom:calc(var(--dock) + 12px)}
     header.mast nav.tabs button{min-height:44px}
   }
   @media (max-width:639px){
@@ -1813,37 +1792,22 @@
     .sync-banner{left:var(--side-w)}
   }
 
-  /* ---------- the board gets the room: the side menu folds to a rail ----------
-     Eight columns and a 252px menu do not both fit a laptop, and the board is the screen
-     somebody sits in. So on Check-ins the menu folds down to a narrow rail — the logo, the
-     search and home icons, and the lit marker for where you are — and opens again the moment
-     the pointer (or the keyboard) goes into it, laid OVER the board rather than shoving it
-     along. It is the same menu clipped, not a second one: clip-path hides everything right of
-     the rail, and what is hidden takes no clicks. Only where there is a pointer to hover with;
-     on a touch screen the menu stays as it is, because a menu you cannot open is no menu. */
-  @media (min-width:1024px) and (hover:hover){
-    body:has(#view-checkins.active){padding-left:var(--side-rail)}
-    body:has(#view-checkins.active) header.mast{clip-path:inset(0 calc(var(--side-w) - var(--side-rail)) 0 0);
-      transition:clip-path .22s cubic-bezier(.2,.7,.2,1) .12s,box-shadow .22s ease .12s}
-    body:has(#view-checkins.active) header.mast:hover,
-    body:has(#view-checkins.active) header.mast:has(:focus-visible){clip-path:inset(0 -80px 0 0);
-      box-shadow:30px 0 60px -24px rgba(var(--backdrop-rgb),.55);transition-delay:0s}
-    /* folded: the words go, the icons stay */
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.brand-fixed,.nav-label,.mast-meta,
-      .findbtn kbd,nav.tabs button > *){opacity:0}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,.homebtn,.tourbtn,nav.tabs button){
-      color:transparent;border-color:transparent}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,nav.tabs button){background:none}
-    body:has(#view-checkins.active) header.mast:not(:hover):not(:has(:focus-visible)) :is(.findbtn,.homebtn,.tourbtn) svg{color:var(--side-dim)}
-    body:has(#view-checkins.active) header.mast :is(.brand-fixed,.nav-label,.mast-meta,.findbtn kbd){transition:opacity .15s ease}
-    /* three short lines under the icons: there is a menu here */
-    body:has(#view-checkins.active) header.mast::after{content:"";order:2;flex:0 0 auto;width:18px;height:12px;
-      margin:22px 0 0 26px;border-top:2px solid var(--side-dim);border-bottom:2px solid var(--side-dim);
-      background:linear-gradient(var(--side-dim),var(--side-dim)) 0 50%/100% 2px no-repeat;transition:opacity .15s ease}
-    body:has(#view-checkins.active) header.mast:hover::after,
-    body:has(#view-checkins.active) header.mast:has(:focus-visible)::after{opacity:0;width:0;height:0;margin:0;border:0}
-    body:has(#view-checkins.active) .sync-banner{left:var(--side-rail)}
-    body:has(#view-checkins.active) .toast{left:calc(50% + var(--side-rail) / 2)}
+  /* ---------- the board gets the room: a slimmer side menu ----------
+     Seven columns and a 252px menu don't both fit a smaller laptop, so on Check-ins the menu is
+     narrow there, with every name still on it. From 1440px it's the same menu as everywhere else. */
+  @media (min-width:1024px) and (max-width:1439px){
+    body:has(#view-checkins.active){--side-w:var(--side-rail)}
+    body:has(#view-checkins.active) header.mast .wrap{padding-left:6px;padding-right:6px}
+    body:has(#view-checkins.active) .brand{padding:22px 0 16px;justify-content:center}
+    body:has(#view-checkins.active) .brand .brand-fixed,body:has(#view-checkins.active) .findbtn kbd,body:has(#view-checkins.active) header.mast .tab-star{display:none}
+    body:has(#view-checkins.active) header.mast :is(.findbtn,.homebtn,.tourbtn){flex-direction:column;justify-content:center;gap:5px;margin-left:6px;margin-right:6px;padding:9px 4px;font-size:13px;text-align:center;white-space:normal}
+    body:has(#view-checkins.active) .nav-label{justify-content:center;gap:5px;padding:0 2px}
+    body:has(#view-checkins.active) .nav-label b{font-size:14.5px;letter-spacing:.03em}
+    body:has(#view-checkins.active) .nav-label :is(.count,.tab-dot.on){margin-left:0;min-width:17px;padding:0 5px;font-size:11px}
+    body:has(#view-checkins.active) header.mast nav.tabs button[data-view]{justify-content:center;flex-wrap:wrap;gap:3px 0;padding:8px 3px;font-size:13px;line-height:1.25;text-align:center}
+    body:has(#view-checkins.active) header.mast nav.tabs button .count{margin:0 0 0 5px;min-width:17px;padding:0 5px;font-size:11px}
+    body:has(#view-checkins.active) header.mast div:not(.hide) > nav.tabs button[aria-selected="true"]::before{left:-6px}
+    body:has(#view-checkins.active) header.mast .mast-meta{flex-direction:column;align-items:center;gap:0;padding:20px 4px 0;font-size:12px;text-align:center}
   }
 
   /* ---------- buttons, chips, fields ---------- */
@@ -1870,7 +1834,7 @@
   .lbl-opt,.field-note{font-weight:500}
 
   /* ---------- words that used to be capitals ---------- */
-  .group-label,.sec-head h2,.cb-step,.status-day,.overdue-flag,.overdue,.cg-label,.wm-h,.seed-line .seed-label,.startblock .sb-label,.nut-grid label,.conv-lbl,.att-howto-head,.bday-now,.bday-today,.bday-type,.bday-example-tag,.today-example-label,.cu-heads,.ta-sec h4,table.ta th,table.journey thead th,.action .ch,.mcard .name .tag,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,.pbx-when,.pbx-tag,.pbx-edit-toggle,.pb-reset,.pbx-chapter-num,.pbx-eyebrow{text-transform:none;letter-spacing:0}
+  .group-label,.sec-head h2,.cb-step,.status-day,.overdue-flag,.overdue,.cg-label,.wm-h,.seed-line .seed-label,.startblock .sb-label,.nut-grid label,.att-howto-head,.bday-now,.bday-today,.bday-type,.cu-heads,.ta-sec h4,table.ta th,table.journey thead th,.action .ch,.mcard .name .tag,.pbx-owner,.pbx-flag,.pbx-sub,.pbx-substep,.pbx-why-label,.pbx-when,.pbx-tag,.pbx-edit-toggle,.pb-reset,.pbx-chapter-num,.pbx-eyebrow{text-transform:none;letter-spacing:0}
 
   /* ---------- section headings inside a screen ---------- */
   .group-label{margin:34px 0 12px;gap:10px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
@@ -2056,9 +2020,6 @@
     #memberList .mcard:not(.notstarted) > .rail .ticks{display:none}
     #memberList .mcard:not(.notstarted) > .mcard-facts{grid-column:2;grid-row:2;margin-top:15px}
     #memberList .mcard:not(.notstarted) .tag-day{display:none}
-    #memberList .mcard:not(.notstarted) > .decision:not(.prompt){grid-column:1 / span 2;margin-top:16px}
-    #memberList .mcard:not(.notstarted) > .decision:not(.prompt) + .controls{grid-column:2 / -1;justify-self:end;
-      margin-top:-32px;align-self:end}
   }
   .mcard-facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:13.5px;color:var(--ink-dim)}
   .mcard-facts > *{margin:0 !important}
@@ -2067,16 +2028,10 @@
   /* the conversion strip at the top of Challengers */
   .conv{gap:12px;margin-bottom:22px}
   .conv-main{border-radius:16px;box-shadow:none;background:var(--card);padding:18px 24px 16px;min-width:210px}
-  .conv-main::before{width:4px;top:16px;bottom:16px;left:0;border-radius:0 4px 4px 0}
   .conv-pct{font-family:var(--display);font-weight:400;font-size:54px;letter-spacing:.01em;color:var(--ink)}
   .conv-lbl{font-size:13px;font-weight:500;color:var(--ink-dim);margin-top:8px}
   .conv-split{gap:12px}
-  .conv-split .cs{border-radius:16px;padding:16px 20px}
-  .cs .csn{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.01em}
-  .cs .csl{font-size:13px;font-weight:500;color:var(--ink-dim);letter-spacing:0;margin-top:6px}
   @media (max-width:639px){
-    .conv-main{flex:1 1 100%}
-    .conv-split .cs{min-width:0;padding:14px 14px}
   }
   .filterbar{margin-top:0}
   .admin-strip{margin-top:34px}
@@ -2117,12 +2072,12 @@
   .bday-now{font-size:12px;font-weight:700;color:var(--side);background:var(--spark);border-radius:999px;padding:2px 10px}
   .bday-name{font-size:15px;font-weight:650;gap:2px 0}
   .bday-meta{font-size:13px;font-weight:500}
-  .bday-type,.bday-milestone,.bday-example-tag,.bday-today{font-size:12px;font-weight:650;border-radius:999px;padding:2px 10px;border:0}
+  .bday-type,.bday-milestone,.bday-today{font-size:12px;font-weight:650;border-radius:999px;padding:2px 10px;border:0}
   .bday-type.challenge{background:var(--navy-2);color:var(--ink-dim);border:0}
   .bday-type.member{border:0}
   .bday-act{font-size:13px;font-weight:650;border-radius:8px;padding:6px 12px}
   .bday-none{border-radius:12px;font-size:13.5px}
-  .bday-examples-toggle button,.bday-missing,.bday-ignored-note,.bday-example-note{font-size:13px;font-weight:500}
+  .bday-missing,.bday-ignored-note{font-size:13px;font-weight:500}
 
   /* ---------- the Playbook: the book the rest is run from ---------- */
   .pbx-hero{background:var(--side);border:0;border-radius:22px;box-shadow:none;padding:48px 48px 40px;margin-bottom:54px}
@@ -2221,7 +2176,6 @@
   @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
   .modal h3{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
   .modal p.note{font-size:14px;line-height:1.55;margin-bottom:20px}
-  .modal.person-modal{padding:22px 28px 26px}
   .modal-acts{margin-top:18px}
   .notes-btn{border-radius:8px}
   .notes-btn.has{color:var(--spark-deep);background:rgba(var(--spark-rgb),.12);border-color:rgba(var(--spark-rgb),.3)}
@@ -2422,7 +2376,6 @@
     .notes-btn{min-width:44px;min-height:44px}
     table.journey td.who .notes-btn{min-width:32px;min-height:32px}
     .pb-reset{padding:6px 11px}
-    .bday-examples-toggle button{padding:6px 0;min-height:44px}
     .btn,.filterbar button,.vt,.pbx-edit-toggle,.homebtn,.findbtn,.nav-label,nav.tabs button,.field input:not([type=checkbox]),.field select,.toolbar input{min-height:44px}
     .field label:has(input[type=checkbox]){min-height:44px}
 
@@ -2493,7 +2446,7 @@
     body.has-who.in-tracker header.mast{padding-top:10px;padding-bottom:0}
   }
   @media (max-width:1023px) and (max-height:480px){
-    body{--dock:calc(48px + env(safe-area-inset-bottom))}
+    body{--dock:calc(48px + env(safe-area-inset-bottom))} body.has-who{--dock:calc(64px + env(safe-area-inset-bottom))}
     .dock button{flex-direction:row;gap:10px}
     body.has-who .mast-inner{padding-top:10px;padding-bottom:10px}
     body.has-who.in-tracker header.mast{padding-top:6px}
@@ -2580,7 +2533,6 @@
     .notes-btn{min-width:44px;min-height:44px;margin:-6px 0}
     .mcard .name .ta-open{min-height:44px;margin:-6px 0}
     .pbx-edit-toggle{min-width:44px;min-height:44px}
-    .bday-examples-toggle button{min-height:44px}
     .att-mini-l,.cu-cell small{font-size:12px}
     .field-note{font-size:13px;line-height:1.45}
     .mcard{padding:16px;border-radius:14px}
@@ -2625,6 +2577,146 @@
     .field label,.field .lbl{font-size:15px}
     .field input,.field select{min-height:48px}
   }
+  /* ================= EVERYTHING FITS =================
+     A job is a grid, so its parts can't drop onto lines of their own. Where there's less room the
+     least useful things go first: a word beside an icon, a column nobody presses. */
+  .ta-line{display:none}
+  .ta-why{margin:0 0 12px}
+  .ta-fold{margin-top:22px}
+  .ta-fold > summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;margin-bottom:8px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+  .ta-fold > summary::-webkit-details-marker{display:none}
+  .ta-fold > summary .gcount{font-size:12.5px;font-weight:650;color:var(--ink-dim);background:var(--navy-2);border-radius:8px;padding:2px 9px}
+  .ta-fold > summary::after{content:"";width:8px;height:8px;margin-left:auto;margin-right:6px;border-right:2px solid var(--ink-dim);border-bottom:2px solid var(--ink-dim);transform:rotate(45deg)}
+  .ta-fold[open] > summary::after{transform:rotate(-135deg)}
+  @media (min-width:640px){
+    .action.job{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto 28px;align-items:center;gap:10px 14px}
+    .action.job > .ch{grid-area:1/1;width:116px}
+    .action.job .who{grid-area:1/2}
+    .action.job > .job-end{grid-area:1/3}
+    .action.job > .await-date{grid-area:1/4}
+    .action.job > .mark-btns{grid-area:1/5}
+    .action.job > :is(.chev,.chev-gap){grid-area:1/6}
+    .action.job .detail{grid-row:3;grid-column:1/-1;margin-top:0}
+  }
+  @media (min-width:640px) and (max-width:1279px){
+    .action.job{grid-template-columns:auto minmax(0,1fr) auto auto 28px}
+    .action.job > .job-end{flex-direction:column-reverse;align-items:flex-end;gap:4px}
+    .action.job > .mark-btns{grid-area:1/4;min-width:212px;flex-wrap:nowrap}
+    .action.job > :is(.chev,.chev-gap){grid-area:1/5}
+    .action.job > .await-date{grid-area:2/2/auto/-1;justify-self:start}
+    table.ta,table.journey,table.journey.member-journey{min-width:0}
+    table.ta th{white-space:normal;padding:10px 8px;vertical-align:bottom} table.ta td{padding:11px 8px}
+    table.ta :is(th,td):first-child{padding-left:16px} table.ta :is(th,td):last-child{padding-right:14px}
+    table.ta .lo{display:none}
+    table.ta td.ta-st{white-space:nowrap}
+    table.ta td.ta-st .btn + .btn{margin-left:2px}
+  }
+  @media (min-width:640px) and (max-width:1179px){
+    .action.job > .ch{width:38px;height:38px;justify-content:center;padding:0;gap:0;font-size:0}
+    .action.job > .ch svg{width:19px;height:19px}
+    /* check-ins: the weeks run down the page, as they do on a phone, with cards side by side */
+    .ci-board{display:flex;flex-direction:column;align-items:stretch;gap:14px;overflow:visible;padding-bottom:0}
+    .ci-board .ci-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0;align-content:start}
+    .ci-board .ci-col > .ci-colhead,.ci-board .ci-col > :not(.ci-card){grid-column:1/-1}
+    .ci-board .ci-col .ci-card{margin:0}
+    .ci-board .ci-col .ci-colhead{--tip:11px;height:52px;margin:0;padding:var(--tip) 16px;border-radius:0;
+      clip-path:polygon(0 0,50% var(--tip),100% 0,100% calc(100% - var(--tip)),50% 100%,0 calc(100% - var(--tip)))}
+    .ci-board .ci-col:first-child .ci-colhead{padding-top:6px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--tip)),50% 100%,0 calc(100% - var(--tip)))}
+    .ci-board .ci-col:last-child .ci-colhead{padding-bottom:6px;clip-path:polygon(0 0,50% var(--tip),100% 0,100% 100%,0 100%)}
+    .ci-board .ci-empty{display:none}
+    .ci-board .ci-col.none .ci-colhead::after{content:"Nobody";font-size:14px;font-weight:500;color:var(--ink-faint)}
+  }
+  @media (max-width:639px){
+    .toast{padding:4px 6px 4px 10px;gap:8px}
+    .toast-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .toast button{min-height:44px}
+    body.toast-top .modal-bg:not(#x) > .modal{max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px)}
+    body.toast-top .modal-bg:not(#x){padding-top:72px}
+    /* the At risk report: the numbers, then the people */
+    .on-risk #taStats{display:none}
+    .on-risk .sec-head{margin-bottom:10px}
+    .ta-bar .filterbar{display:grid;grid-template-columns:auto auto auto;gap:6px;width:100%}
+    .ta-bar .filterbar button{padding:0 6px;font-size:13.5px;white-space:nowrap}
+    .ta-bar .filterbar .count{margin-left:3px;padding:1px 6px}
+    .on-risk #taTable{display:flex;flex-direction:column}
+    .on-risk #taTable > *{order:0}
+    .on-risk #taTable > .ta-why{order:1;margin:22px 0 0}
+    .on-risk #taTable > .ta-foot{order:2}
+    .on-risk #taTable > .group-label{margin-top:8px}
+    .on-risk #taTable > .group-label .gcount{display:none}
+    .risk-list{border:0;background:none;border-radius:0;overflow:visible}
+    .risk-list table.ta,.risk-list table.ta tbody{display:block}
+    .risk-list table.ta tbody tr{display:block;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 20px;margin-bottom:10px}
+    .risk-list table.ta tbody tr::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--line)}
+    .risk-list table.ta td{display:none}
+    .risk-list table.ta td.ta-who{display:block;padding:0}
+    .risk-list table.ta td.ta-st{display:flex;gap:8px;margin-top:10px;padding:0}
+    .risk-list .ta-line .job-day{display:block} .risk-list .ta-line .job-day::before{display:none}
+    .risk-list table.ta td.ta-who .ta-name{font-size:17px}
+    .risk-list .ta-line{display:block;font-size:15px;line-height:1.45;color:var(--ink-dim)}
+    .risk-list .ta-plan{display:none}
+    .ta-fold{margin-top:10px}
+    .ta-fold > summary{padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+    /* the whole journey: each person's squares on their own line, so nothing runs off the side */
+    table.journey,table.journey.member-journey{display:block;min-width:0}
+    table.journey thead{display:none} table.journey tbody{display:block}
+    table.journey:not(.attend) tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 0;padding:12px 10px;border-bottom:1px solid var(--line)}
+    table.journey.member-journey tr{grid-template-columns:repeat(4,minmax(0,1fr))}
+    table.journey:not(.attend) tr:last-child{border-bottom:0}
+    table.journey:not(.attend) td{border:0;padding:0;min-width:0!important;display:flex;flex-direction:column;align-items:center;gap:8px}
+    table.journey:not(.attend) td[data-l]::before{content:attr(data-l);font-size:12px;color:var(--ink-dim)}
+    table.journey:not(.attend) td.who{position:static;grid-column:1/-2;display:block;min-width:0;max-width:none;box-shadow:none;border:0}
+    table.journey:not(.attend) td.day{grid-column:-2/-1;justify-content:center}
+  }
+  /* one window per person */
+  .ci-drawer{padding-bottom:0}
+  .ci-foot{position:sticky;bottom:0;z-index:3;margin:26px -30px 0;padding:12px 30px calc(14px + env(safe-area-inset-bottom));background:var(--navy);border-top:1px solid var(--line);align-items:center}
+  .ci-end{height:40px}
+  .ci-drawer .pj-head{margin-bottom:12px}
+  .ci-drawer .pj-list{margin-top:18px}
+  .ci-drawer .ci-why{margin-top:0}
+  .ci-drawer .pj-notes{background:var(--card)}
+  .ci-drawer .mcard-facts{margin-top:16px}
+  .ci-drawer .decision.prompt{margin-top:18px}
+  .ci-drawer .paybox{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(var(--amber-rgb),.12);border:1px solid rgba(var(--amber-rgb),.4);font-size:14px;line-height:1.55}
+  .ci-drawer .paybox .btn{margin:10px 8px 0 0}
+  .ci-more,.ci-more.decision{margin-top:0;padding-top:0;border-top:0;gap:8px}
+  .ci-manage .ci-more + :is(.pj-head,.ci-more){margin-top:22px}
+  .ci-more .danger{color:var(--red)}
+  .cb-step .cb-tz{margin-left:auto;text-decoration:none;text-transform:none;letter-spacing:0}
+  /* challengers: the list first */
+  .conv{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 14px;font-size:14px;color:var(--ink-dim)}
+  .conv b{color:var(--ink);font-weight:750}
+  #memberList .mcard{cursor:pointer}
+  #memberList .mcard .decision,#memberList .mcard .paybox{cursor:default}
+  .mcard-open{margin-left:auto !important;font-weight:650;color:var(--ink)}
+  /* birthdays */
+  .bday-note{margin:12px 0 0;max-width:none}
+  .job-fold.bday-missing{text-align:left;color:var(--ink)}
+  .job-fold.bday-missing > .sub{margin:12px 2px 10px}
+  .bday-add{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .bday-add:hover{border-color:var(--ink-faint)}
+  .bday-add b{font-weight:650} .bday-add span{font-size:13px;color:var(--ink-dim)}
+  /* the notes button keeps clear of the name beside it and the line under it */
+  .notes-btn,table.journey td.who .notes-btn{margin-left:8px}
+  .action .who .notes-btn,.ci-title .notes-btn,.mcard .name .notes-btn,.bday-name .notes-btn{margin-left:0}
+  .rail .stop{padding:0}
+  table.journey td.who .meta{margin-top:4px}
+  .bday-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px} .bday-name > *{margin-left:0;margin-right:0}
+  .ci-drawer .cb > .cb-step:first-child{margin-top:0}
+  @media (pointer:coarse),(max-width:639px){
+    .notes-btn,table.journey td.who .notes-btn{position:relative;min-width:32px;min-height:32px;margin-top:0;margin-bottom:0}
+    .notes-btn::after{content:"";position:absolute;inset:-6px}
+  }
+  @media (max-width:639px){
+    .ci-foot{margin-left:calc(var(--gut) * -1);margin-right:calc(var(--gut) * -1);padding-left:var(--gut);padding-right:var(--gut)}
+    .ci-foot .btn{flex:1 1 0;min-height:48px;font-size:15px;white-space:nowrap}
+    .ci-more .btn{min-height:44px}
+    .cb-step{flex-wrap:wrap}
+    .cb-step .cb-tz{flex:1 1 100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+    #memberList .mcard-facts .sub{display:none}
+    .conv{font-size:13.5px;gap:3px 14px}
+  }
   @media (max-width:374px){
     body{--gut:12px}
     header.mast nav.tabs{padding:0 3px}
@@ -2654,7 +2746,7 @@
 <script>
   // Ash only: his button leaves this mark in the tab, and any ordinary visit wipes it. Without it the address is just the tracker.
   if(!/[?&]tour\b/.test(location.search)) try{ sessionStorage.removeItem('bsj_tour_ok'); }catch(e){}
-  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css?v=7"><script src="tour/practice.js?v=7"><\/script><script defer src="tour/steps.js?v=8"><\/script><script defer src="tour/tour.js?v=7"><\/script>');
+  if(/[?&]tour\b/.test(location.search) && (()=>{ try{ return sessionStorage.getItem('bsj_tour_ok')==='1'; }catch(e){ return false; } })()) document.write('<link rel="stylesheet" href="tour/tour.css?v=7"><script src="tour/practice.js?v=7"><\/script><script defer src="tour/steps.js?v=10"><\/script><script defer src="tour/tour.js?v=8"><\/script>');
 </script>
 <!-- Supabase browser client (loaded from their CDN) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2775,10 +2867,8 @@
   <section class="home" id="homeScreen">
     <div class="home-day" id="homeDate"></div>
     <h1 class="home-date" id="homeLead"></h1>
-    <div id="homeShift"></div>
     <div id="homeUrgent"></div>
     <button type="button" class="sh-homelink" onclick="shiftNotes()">Shift notes and follow-ups</button>
-    <div id="homePractice"></div>
     <button type="button" class="tour-start" hidden onclick="startTour()"><span><b>How it all works</b><small>The team tutorial. Only you can see this</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>
   </section>
 
@@ -2799,7 +2889,7 @@
       <span class="admin-hint">From a GoTeamUp export. It fills in dates of birth for people already here. It never adds anyone.</span>
     </div>
     <details class="ta-manual" open>
-      <summary>Add a week by hand from a TeamUp export</summary>
+      <summary>Add a week by hand from a GoTeamUp export</summary>
     <div class="att-upload">
       <label class="att-file">
         <span class="att-file-label">⇪ Upload weekly attendance</span>
@@ -2855,7 +2945,6 @@
        first control on the screen, still above the list, and now beside the search and filter
        it belongs with rather than stranded on a row of its own. -->
   <section class="view" id="view-members" data-tracker="onboarding">
-    <div id="convBar"></div>
     <!-- The five states a challenger can be in, as five tabs rather than a dropdown. A select
          hides four of its five answers behind a tap and tells you nothing about the roster
          until you go looking; a row of tabs with counts on them IS a reading of the roster —
@@ -2869,6 +2958,7 @@
       <input type="search" id="search" placeholder="Search by name…" oninput="renderMembers()">
       <button class="btn primary toolbar-add" onclick="openAdd()">+ Add challenger</button>
     </div>
+    <div id="convBar"></div>
     <div id="memberList" role="tabpanel"></div>
   </section>
 
@@ -2980,7 +3070,8 @@
 <!-- ===== The phone's menu =====
      Phones and upright iPads get the sections along the bottom, by the thumb. The side menu does
      this job from 1024px up. -->
-<nav class="dock" aria-label="Main menu">
+<nav class="dock" id="dockBar" aria-label="Main menu">
+  <span class="dock-who" aria-hidden="true"><span class="me-name"></span></span>
   <button type="button" id="dock-home" onclick="navGo(null)"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.500 11 12 4l8.500 7"/><path d="M5.500 9.500V20h13V9.500"/><path d="M10 20v-5.500h4V20"/></svg><span class="count hide" id="dockN-home"></span><span class="tab-dot" id="dockDot-home"></span></span>Home</button>
   <button type="button" id="dock-onboarding" onclick="navGo('onboarding')"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21v-8.2"/><path d="M12 12.8C12 9.3 9.1 6.4 5.6 6.4c0 3.5 2.9 6.4 6.4 6.4Z"/><path d="M12 12.8c0-4.1 3.3-7.4 7.4-7.4 0 4.1-3.3 7.4-7.4 7.4Z"/></svg><span class="count hide" id="dockN-onboarding"></span><span class="tab-dot" id="dockDot-onboarding"></span></span>Onboarding</button>
   <button type="button" id="dock-retention" onclick="navGo('retention')"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 1 0-7.4 7.4l1 1L12 21.4l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"/></svg><span class="count hide" id="dockN-retention"></span><span class="tab-dot" id="dockDot-retention"></span></span>Retention</button>
@@ -2988,7 +3079,7 @@
   <button type="button" id="dock-find" onclick="openFind()"><span class="dock-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></svg><span class="count hide" id="dockN-find"></span><span class="tab-dot" id="dockDot-find"></span></span>Find</button>
 </nav>
 
-<!-- ===== A member's attendance profile (TeamUp) ===== -->
+<!-- ===== A member's attendance profile (GoTeamUp) ===== -->
 <div class="modal-bg" id="taProfileBg" onclick="if(event.target===this)closeTaProfile()">
   <div class="modal ta-profile" role="dialog" aria-modal="true" aria-labelledby="taProfileName">
     <div id="taProfileBody"></div>
@@ -3002,7 +3093,7 @@
 
 <!-- ===== One challenger's card, opened from a name on Today's moves ===== -->
 <div class="ci-bg" id="ciBg" onclick="if(event.target===this)ciClose()">
-  <aside class="ci-drawer" role="dialog" aria-modal="true" aria-label="Check-in" id="ciDrawer"></aside>
+  <aside class="ci-drawer" role="dialog" aria-modal="true" aria-label="Challenger" id="ciDrawer"></aside>
 </div>
 <div class="toast hide" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bg" id="findBg" onclick="if(event.target===this)closeFind()">
@@ -3012,13 +3103,6 @@
     <div class="find-list" id="findList"></div>
   </div>
 </div>
-<div class="modal-bg" id="personBg" onclick="if(event.target===this)closePerson()">
-  <div class="modal person-modal" role="dialog" aria-modal="true" aria-label="Challenger">
-    <div class="person-bar"><button type="button" class="btn sm ghost" onclick="closePerson()">Close</button></div>
-    <div id="personBody"></div>
-  </div>
-</div>
-
 <!-- ===== Add / Edit modal ===== -->
 <div class="modal-bg" id="modalBg">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -3368,7 +3452,7 @@ let retention = [];                        // full members
 const FLAGS_ROW_KEY = 'challenge-flags';     // written by the morning job only: who has paid through the memberships link
 const RET_ROW_KEY = 'retention';           // its row in the same `bodysculpt` table
 const RET_CACHE = 'bsj_retention_cache';   // its own offline cache
-const TU_ROW_KEY = 'attendance-teamup';    // written every morning by attendance-sync-background (TeamUp)
+const TU_ROW_KEY = 'attendance-teamup';    // written every morning by attendance-sync-background (GoTeamUp)
 /* Welcome cards (v312, built on Ash's dashboard site because it holds the Slack and Claude keys).
    Every 5 minutes it finds anyone newly tagged `member start` in GHL, makes a GHL task for Ash and
    writes the card here: name, address, a personal line from the coaches' shift notes. The card
@@ -3418,7 +3502,7 @@ function wcMarkSent(contactId){
 /* 1-year anniversary cards (v314, built on Ash's dashboard site next to the welcome card).
    Ash: a card and a personalised water bottle (it replaced the fizz, 28 Dec 2026; a card with no `gift`
    was made before that and still says fizz), "a year is a big deal". Every 5 minutes it looks
-   at the TeamUp member list: 14 days before someone's first anniversary (up to 30 days after, for
+   at the GoTeamUp member list: 14 days before someone's first anniversary (up to 30 days after, for
    anyone it missed) it makes a GHL task for Ash and writes the card here: full name, address,
    sessions in their year, a message for the card and a line for the bottle. Sent here completes
    the GHL task; completed in GHL clears it here. A member on the Members tab gets it inside their
@@ -3646,7 +3730,7 @@ function cbWhen(iso){
 function cbChips(b){
   const out = [];
   const s = b.sessions||{}, f = (b.app&&b.app.food)||{};
-  out.push(`<span class="cb-chip">${CB_ICON.gym}${s.found ? `${s.lastWeek} session${s.lastWeek===1?'':'s'} last week` : 'Not on TeamUp'}</span>`);
+  out.push(`<span class="cb-chip">${CB_ICON.gym}${s.found ? `${s.lastWeek} session${s.lastWeek===1?'':'s'} last week` : 'Not on GoTeamUp'}</span>`);
   out.push(`<span class="cb-chip">${CB_ICON.food}${!b.app||!b.app.found ? 'Not on Trainerize' : f.daysLogged ? `Food ${f.daysLogged}/7 days` : 'No food logged'}</span>`);
   if((b.slack||[]).length) out.push(`<span class="cb-chip">${CB_ICON.notes}${b.slack.length} coach note${b.slack.length===1?'':'s'}</span>`);
   return `<div class="cb-chips">${out.join('')}</div>`;
@@ -3663,7 +3747,7 @@ function cbTile(icon, label, big, sub, tone){
 /* `days` is only passed for the week we are still in: how many of its days have happened so
    far. A part-week is judged gently — nobody is "raise it" for one session by Tuesday. */
 function cbSessionsTile(s, days){
-  if(!s || !s.found) return cbTile(CB_ICON.gym,'Sessions','?','Not found on TeamUp','grey');
+  if(!s || !s.found) return cbTile(CB_ICON.gym,'Sessions','?','Not found on GoTeamUp','grey');
   const early = days && days<=3;
   const tone = s.lastWeek>=2 ? 'good' : (s.lastWeek===1 || early) ? 'watch' : 'flag';
   const next = s.booked ? `${s.booked} more booked this week` : `<b>Nothing${days?' more':''} booked</b> this week`;
@@ -3707,7 +3791,7 @@ function cbAppTile(a){
     a.bodyStats ? 'Body stats: logged' : a.bodyStatsMissed ? 'Body stats: <b>due, not logged</b>' : ''].filter(Boolean).join('<br>');
   return cbTile(CB_ICON.app,'Last opened the app', big, sub, tone);
 }
-function cbDetailHtml(m, item, doneAgain){
+function cbDetailHtml(m, item){
   const b = cbBriefs[m.id];
   const first = esc(String(m.name).split(' ')[0]);
   const asked = cbAsked[m.id] && Date.now()-cbAsked[m.id] < 4*60000;
@@ -3736,10 +3820,9 @@ function cbDetailHtml(m, item, doneAgain){
       ${pts ? `${step(1,'What to bring up')}
       <ol class="cb-points">${b.points.map(p=>`<li>${esc(p.replace(/^named win:\s*/i,'Win: '))}</li>`).join('')}</ol>` : ''}
 
-      ${step(pts?2:1,'Send one of these on Trainerize')}
+      ${step(pts?2:1,'Send one of these on Trainerize').replace('</div>', '<a class="btn sm cb-tz" href="https://bodysculpt4.trainerize.com" target="_blank" rel="noopener">Open Trainerize</a></div>')}
       ${send('voice','Voice note', item && item.seed ? 'Say it your way, then finish with the line above' : 'Say it your way, don’t read it word for word', b.voice)}
       ${send('message','Or a written message','Tweak it, then copy and send', b.message)}
-      ${doneAgain||''}
 
       <div class="cb-head">
         <div class="cb-head-txt"><span class="cb-title">${first}'s week at a glance</span>
@@ -4267,7 +4350,7 @@ const COACH_COLOURS = { Ash:'#b8410f', Dan:'#0a5fa8', Grace:'#b0186b', Gaz:'#137
 function showMe(){
   const c = (me && COACH_COLOURS[me.name]) || '#33363d';
   document.querySelectorAll('.me-name').forEach(e=>{ e.textContent = me ? me.name : ''; });
-  ['whoBar','stillYou'].forEach(id=>{ const e = document.getElementById(id); if(e && e.style.setProperty) e.style.setProperty('--c', c); });
+  ['whoBar','stillYou','dockBar'].forEach(id=>{ const e = document.getElementById(id); if(e && e.style.setProperty) e.style.setProperty('--c', c); });
   document.getElementById('whoBar').classList.toggle('hide', !me);
   const owner = !!me && me.role==='owner';       // the tutorial and the imports are Ash's to open
   const imp = document.getElementById('tabImports'); if(imp) imp.classList.toggle('hide', !owner);
@@ -4291,7 +4374,7 @@ async function switchCoach(){
   const { error } = await sb.auth.signOut({ scope:'local' });
   if(error){ leaving = false; oops("Couldn't sign out. Check the internet and try again."); return; }
   try{ localStorage.removeItem(ME_CACHE); }catch(e){}
-  location.reload();
+  navForget(); location.reload();
 }
 
 /* ---- The shared gym laptop and iPad ----------------
@@ -4332,7 +4415,7 @@ async function signOutIdle(){
   try{ await Promise.race([sb.auth.signOut({ scope:'local' }), new Promise(r=>setTimeout(r,3000))]); }catch(e){}
   // with no internet that can fail, and it still has to be signed out here
   try{ Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
-  location.reload();
+  navForget(); location.reload();
 }
 /* Any touch counts as use, but the first one after a long gap is stopped and asked about. */
 function touched(e){
@@ -4725,56 +4808,16 @@ function birthdayDaysAway(m){
   const d = new Date(nb.year, nb.m-1, nb.d); d.setHours(0,0,0,0);
   return Math.round((d.getTime()-today0())/86400000);
 }
-/* One birthday card, drawn once, for a real challenger and for a demo prop alike. The demo
-   is worth nothing if the thing being demonstrated is a lookalike built beside the real one —
-   they drift, and what the team is shown stops being what they will use. So this takes a
-   flag, and the flag changes exactly four things:
-
-     the Example tag beside the name;
-     the dashed edge on the row;
-     the notes icon and the "Remember:" line, which need a real person behind them;
-     and WHICH state the Done button writes — toggleBirthdayActioned for a real person, which
-     is their roster's own field, or toggleExampleActioned for a prop, which is a list of ids
-     in localStorage and cannot reach a roster at all.
-
-   That last one is the wall. A prop being marked done touches nothing a coach relies on.
-
-   `which` picks the roster: 'retention' for a member, anything else for a challenger. A
-   member's card is otherwise identical, and identical on purpose — a birthday is a birthday
-   whichever list somebody is on, and the four steps are the same four steps. */
-function birthdayDetailHtml(x, age, isExample){
-  if(!isExample && birthdayDaysAway(x)<0) return 'Their birthday’s been and gone, and nobody ticked it off. Say happy belated birthday when you see them, and give them a card. If it was done on the day, just press Done.'
+/* What to do for a birthday, inside its row on Today's moves. */
+function birthdayDetailHtml(x, age){
+  if(birthdayDaysAway(x)<0) return 'Their birthday’s been and gone, and nobody ticked it off. Say happy belated birthday when you see them, and give them a card. If it was done on the day, just press Done.'
     + (x.personal ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '');
   // the four steps, as the checklist a touchpoint uses. Not tickable: Done is the one thing that finishes this
   return (age ? `Their <b>${ordinal(age)}</b>. This is one to go above and beyond for — the card, the bar and the balloons are the floor, not the plan.`
               : `Get it ready before the day so it is waiting for them when they walk in.`)
     + `<div class="checklist">` + BIRTHDAY_STEPS.map(t=>`<div class="ci"><span class="box" aria-hidden="true"></span><span>${esc(t)}</span></div>`).join('') + `</div>`
-    + (!isExample && x.personal ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '');
+    + (x.personal ? `<div style="margin-top:8px">Remember: <b>${esc(x.personal)}</b></div>` : '');
 }
-function birthdayTaskHtml(x, which, isExample){
-  const nb = nextBirthday(x), days = birthdayDaysAway(x), age = birthdayMilestone(x);
-  const when = new Date(nb.year, nb.m-1, nb.d);
-  const dayName = when.toLocaleDateString('en-GB',{weekday:'long'});
-  const near = days===0 ? 'today' : days===1 ? 'tomorrow' : `in ${days} days`;
-  const done = isExample ? `toggleExampleActioned('${x.id}')`
-            : `birthdayTick('${x.id}'${which==='retention'?",'retention'":''})`;
-  return `<div class="action birthday${age?' milestone':''}${isExample?' example':heldCls(x.id,'birthday')}" id="act-${x.id}-birthday">
-    <span class="ch birthday">${days===0?'Today 🎂':'Birthday'}</span>
-    <div class="body" onclick="toggleExpand('${x.id}','birthday')">
-      <div class="who">
-        ${isExample?`<span class="nm">${esc(ciName(x.name))}</span>`:which==='retention'?memberLink(x):nameLink(x)}${isExample?'<span class="bday-example-tag">Example</span>':notesBtn(x)}
-        <span class="ttl">Birthday — ${dayName} ${ordinal(nb.d)}</span>
-        <span class="day">${near}</span>
-        ${age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}
-      </div>
-      <div class="detail">${birthdayDetailHtml(x, age, isExample)}
-      </div>
-    </div>
-    <span class="chev" onclick="toggleExpand('${x.id}','birthday')">▶</span>
-    ${markBtns(isExample?'example':x.id, 'birthday', `<button class="btn sm primary mark" onclick="event.stopPropagation();${done}">Done</button>`)}
-  </div>`;
-}
-
 function birthdayDue(m){
   if(!m || m.birthdayIgnored) return false;      // off the tab, so off the day too
   if(birthdayActioned(m)) return false;          // handled — the same flag the tab sets
@@ -4839,6 +4882,7 @@ function isHandled(m,key){ return isDone(m,key) || isMissed(m,key); }
    The week 2 to week 6 check-ins then run from the day the six weeks begin, as for anyone. */
 function hasFreeWeeks(m){ return hasStarted(m) && !!m.sixStart && m.sixStart > m.day0; }
 function realDay(m){ return Math.max(0, dayGap(m.day0, today0())); }
+const freeWord = m => 'Free weeks, day '+realDay(m);
 function usesRealDays(m,item){ return hasFreeWeeks(m) && !!item && (item.free===true || item.id==='d1_text'); }
 function freeWeekCheckIns(m){
   if(!hasFreeWeeks(m)) return [];
@@ -4927,18 +4971,27 @@ function onbJobs(withHeld){
   members.forEach(m=>{ if(!superseded.has(m) && or(m,'birthday',birthdayDue(m))) add('birthday', m, 'birthday', 'Birthday', addDays(today0(), birthdayDaysAway(m))); });
   return out;
 }
+/* No 1-year gift for someone who's stopped coming (Ash, 2 Jan 2027). If they're back while it's still
+   due, the job is too. Nobody GoTeamUp can't tell us about is hidden. */
+const GIFT_AWAY_DAYS = 60;
+function giftAway(t){
+  if(!t) return false;
+  const d = taInfo(t).daysSince;
+  return d===null ? !!t.since && dayGap(parseDate(t.since), today0())>=GIFT_AWAY_DAYS : d>=GIFT_AWAY_DAYS;
+}
+const memberJobsToday = (m,withHeld)=> memberDueToday(m,withHeld).filter(item=>item.id!=='anniversary' || !giftAway(tuFor(m)));
 function retJobs(withHeld){
   const out = [], add = (kind,m,id,key,what,due,more)=>{ if(withHeld || !isHeld(id,key)) out.push(Object.assign({ tk:'retention', kind, m, id, key, what, due, late:lateBy(due) }, more)); };
   retention.forEach(m=>{
-    memberDueToday(m,withHeld).forEach(item=>add('touch', m, m.id, item.id, item.title, addDays(m.joined,item.day), { item }));
+    memberJobsToday(m,withHeld).forEach(item=>add('touch', m, m.id, item.id, item.title, addDays(m.joined,item.day), { item }));
     const run = attendanceAlert(m); if(run) add('alert', m, m.id, run.key, 'Attendance dropping', null, { run });
     if(birthdayDue(m) || isHeld(m.id,'birthday')) add('birthday', m, m.id, 'birthday', 'Birthday', addDays(today0(), birthdayDaysAway(m)));
   });
-  // the At Risk ten from TeamUp, minus anyone who already has a journey job today
-  const risk = taRisk(), busy = new Set(out.filter(j=>j.kind==='touch').map(j=>{ const t = tuFor(j.m); return t && t.id; }).filter(Boolean));
-  if(risk) risk.top.filter(r=>!busy.has(r.t.id)).forEach(r=>add('risk', r.t, 'risk', r.t.id, 'Check in: no sessions booked', null, { r }));
+  // the At Risk ten from GoTeamUp (taRisk leaves out anyone who already has a journey job today)
+  const risk = taRisk();
+  if(risk) risk.top.forEach(r=>add('risk', r.t, 'risk', r.t.id, 'Check in: no sessions booked', null, { r }));
   wcLooseCards().forEach(c=>add('welcome', c, 'wc', c.contactId, 'Welcome card', new Date(c.createdAt).setHours(0,0,0,0), { c }));
-  acLooseCards().forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and '+acGift(c), parseDate(c.date), { c }));
+  acLooseCards().filter(c=>!giftAway(tuMembers().find(t=>String(t.id)===String(c.contactId)))).forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and '+acGift(c), parseDate(c.date), { c }));
   const cu = cuTodayRows();
   cu.today.forEach(b=>add('catchup', b, 'cu', b.id, 'Catch-up today at '+cuHour(b.time), today0(), { b }));
   cu.fresh.forEach(b=>add('booking', b, 'cu', b.id, 'New catch-up booking', null, { b }));
@@ -4987,7 +5040,7 @@ function jobSpec(j){
   if(j.kind==='intro' || j.kind==='touch'){
     const it = j.item, act = actOf(it), onb = j.tk==='onboarding', own = onb && pbOverrideFor(it,'title');
     const why = own || it.row || it.title;
-    const day = j.kind==='intro' ? '' : !onb ? '' : usesRealDays(m,it) ? 'Free weeks, day '+realDay(m) : 'Day '+currentDay(m);
+    const day = j.kind==='intro' ? '' : !onb ? '' : usesRealDays(m,it) ? freeWord(m) : 'Day '+currentDay(m);
     return Object.assign(base, { act, who:ownerOf(it,m), person:m,
       why:esc(it.id==='welcome_card' ? 'Joined '+fmt(m.joined) : why)+(day?` <span class="job-day">${day}</span>`:'')+(it.id==='anniversary' && tuFor(m) ? `<span class="job-day">${lastSeenWord(taInfo(tuFor(m)).daysSince)}</span>` : ''),
       detail: !onb ? esc(stripTags(it.what))+(it.id==='welcome_card'?wcDetailHtml(wcCardFor(m)):'')+(it.id==='anniversary'?acDetailHtml(acCardFor(m)):'')
@@ -5014,11 +5067,11 @@ function jobSpec(j){
   if(j.kind==='birthday'){ const nb = nextBirthday(m), age = birthdayMilestone(m), ret = j.tk==='retention';
     const day = new Date(nb.year, nb.m-1, nb.d).toLocaleDateString('en-GB',{weekday:'long'})+' '+ordinal(nb.d);
     return Object.assign(base, { act:'birthday', person:m, mile:!!age, why:day+(age?` <span class="bday-milestone">Turning ${age}</span>`:''),
-      detail:birthdayDetailHtml(m, age, false), done:done(`birthdayTick(${q(m.id)}${ret?`,'retention'`:''})`) }); }
+      detail:birthdayDetailHtml(m, age), done:done(`birthdayTick(${q(m.id)}${ret?`,'retention'`:''})`) }); }
   if(j.kind==='risk'){ const r = j.r;
-    return Object.assign(base, { why:`${r.quiet90?'Gone quiet in their first 90 days':taSessions(r.last4)+' in 4 weeks, was '+r.prev4} <span class="job-day">${lastSeenWord(r.i.daysSince)}</span>`,
+    return Object.assign(base, { why:taRiskLine(r),
       open:`openTaProfile(${q(r.t.id)})`, tid:r.t, extra:`<button class="btn sm" onclick="event.stopPropagation();taCopyMsg(${q(r.t.id)},this)">Copy message</button>`,
-      done:done(`taMarkCheckedIn(${q(r.t.id)})`) }); }
+      done:done(`taMarkCheckedIn(${q(r.t.id)})`,'Checked in') }); }
   if(j.kind==='welcome') return Object.assign(base, { act:'card', why:'Joined '+esc(new Date(j.c.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})),
     detail:'They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.'+wcDetailHtml(j.c), done:done(`wcMarkSent(${q(j.c.contactId)})`) });
   if(j.kind==='anniversary'){ const t = tuMembers().find(x=>String(x.id)===String(j.c.contactId));
@@ -5072,8 +5125,8 @@ function renderToday(){
   const list = document.getElementById('todayList');
   document.getElementById('todayBanner').innerHTML = `It’s <strong>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</strong>.`;
   document.getElementById('todayCount').textContent = onbJobs().filter(jobNow).length;
-  const jobs = onbJobs(true).sort(jobSort), egRows = birthdayExampleTasks('onboarding');
-  if(!jobs.length && !egRows.length){
+  const jobs = onbJobs(true).sort(jobSort);
+  if(!jobs.length){
     list.innerHTML = `<div class="empty"><div class="big">All caught up.</div>
       Nothing due right now. The Challengers tab shows where everyone is.</div>` + doneTodayHtml();
     return;
@@ -5082,17 +5135,10 @@ function renderToday(){
   list.innerHTML = jobGroup('Intro sessions to run', intro)
     + jobGroup('Late', rest.filter(j=>j.late>0 && j.kind!=='birthday'))
     + jobGroup('Due today', rest.filter(j=>!(j.late>0) && j.kind!=='birthday'))
-    + birthdayGroupHtml(rest.filter(j=>j.kind==='birthday'), egRows, 'onboarding')
+    + jobGroup('Birthdays this week', rest.filter(j=>j.kind==='birthday'))
     + jobGroup('Waiting on a first session', waiting)
     + doneTodayHtml();
 }
-/* Birthdays, with the examples (when somebody has asked to see them) under their own line and never counted. */
-function birthdayGroupHtml(jobs, egRows, which){
-  if(!jobs.length && !egRows.length) return '';
-  return (jobGroup('Birthdays this week', jobs) || `<div class="group-label">Birthdays this week<span class="gcount">0</span></div>`)
-    + (egRows.length ? `<div class="today-example-label">Example — for showing the team</div>`+egRows.map(x=>birthdayTaskHtml(x,which,true)).join('') : '');
-}
-
 /* What has been ticked off today, kept on the screen after the rows that asked for it have
    gone, so the day's wins can be seen and not just the work still to do. doneMeta stamps each
    tick with its date ("26 Nov"); it carries no year, so anyone whose challenge started more
@@ -5363,18 +5409,39 @@ function ciOpen(id){
   if(!members.find(x=>x.id===id)) return;
   ciTarget = id; renderCiDrawer();
   const bg = document.getElementById('ciBg'); if(bg && bg.classList) bg.classList.add('show');
+  const box = document.getElementById('ciDrawer'); if(box) box.scrollTop = 0;     // once it's on show: a hidden box can't be scrolled
 }
 function ciClose(){ ciTarget = null; const bg = document.getElementById('ciBg'); if(bg && bg.classList) bg.classList.remove('show'); }
+/* One window per challenger, always in this order: what needs doing now, then their journey, their
+   notes, and last the things you rarely press. Done stays at the foot of the window. */
 function renderCiDrawer(){
   const box = document.getElementById('ciDrawer');
   if(!box || !ciTarget) return;
   const m = members.find(x=>x.id===ciTarget);
-  if(!m || !hasStarted(m) || m.outcome){ ciClose(); return; }
-  const stale = ciStaleTicks(m);
-  const p = Object.assign({m, paused: status(m)==='paused', stale: stale.length>0}, ciNext(m));
-  const it = p.item, st = ciState(p), tot = totalDays(m), cd = currentDay(m);
-  const where = inFreeWeeks(m) ? 'Free weeks, day '+realDay(m) : 'Day '+cd+' of '+tot+' (week '+Math.min(6, Math.floor(cd/7)+1)+')';
-  // why this card is in this column: this week's check-in and where it stands, and the one before
+  if(!m){ ciClose(); return; }
+  const top = box.scrollTop, same = box.dataset && box.dataset.id===m.id;
+  box.innerHTML = personWindowHtml(m);
+  if(box.dataset) box.dataset.id = m.id;
+  box.scrollTop = same ? top : 0;
+}
+function personWindowHtml(m){
+  const s = status(m), started = hasStarted(m), live = started && !m.outcome, free = inFreeWeeks(m), tot = totalDays(m), cd = currentDay(m);
+  const stale = live ? ciStaleTicks(m) : [];
+  const p = live ? Object.assign({m, paused: s==='paused', stale: stale.length>0}, ciNext(m)) : {};
+  const it = p.item, st = live ? ciState(p) : '';
+  const where = m.outcome ? (m.outcome==='stayed' ? 'Stayed on' : m.dnf ? 'Didn’t finish' : 'Left')
+    : !started ? 'Not started yet' : free ? freeWord(m) : s==='done' ? 'Finished the 6 weeks' : 'Day '+cd+' of '+tot+' (week '+Math.min(6, Math.floor(cd/7)+1)+')';
+  const introPending = !isDone(m,'intro');
+  const kicker = m.outcome || s==='done' ? '6 Week Challenge' : !started ? 'Before they start' : it ? esc(tpTitle(it))+(p.done?' · done':'') : p.col==='free' ? 'Free weeks' : 'All six check-ins done';
+  // 1. this week's job
+  const seed = it && it.seed ? `<div class="seed-line"><div class="seed-label">End the voice note with this:</div>
+        <div class="seed-text">“${esc(tpSeed(it))}”</div></div>` : '';
+  const job = !started && !m.outcome ? `<div class="ci-for"><div class="ci-forhead">What to do</div><p>${introPending ? 'Run their intro, then start the clock. Their 6 weeks begin from there.' : 'The intro’s done. Start the clock when they come to their first session.'} First session: <b>${m.booked?fmt(m.booked):'not set yet'}</b>.</p>
+        <div class="ci-acts"><button type="button" class="btn start-btn" onclick="goToIntro('${m.id}')">${introPending?'Go to the intro on Today’s moves':'Go to start the clock'}</button></div></div>`
+    : !live || s==='done' ? ''
+    : it ? `<div class="ci-for"><div class="ci-forhead">What to do</div><p>${tpWhatHtml(it)}</p>${seed}</div>` + (isCheckinItem(it) ? cbDetailHtml(m, it) : '')
+    : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next.'}</p></div>`;
+  // 2. their journey: this week's check-in and where it stands, the one before, then all of it
   const had = ciSequence(m).filter(x=>isHandled(m,x.id) && (!it || x.id!==it.id)), last = had[had.length-1];
   const stampOf = x => { const t = (m.doneMeta||{})[x.id]; return t ? ' '+esc(/^\d/.test(t) ? t : '('+t.toLowerCase()+')') : ''; };
   const lastLine = !last ? 'No check-in before this one.'
@@ -5383,31 +5450,35 @@ function renderCiDrawer(){
     : esc(tpTitle(it)) + ', ' + (p.done ? (isMissed(m,it.id) ? 'couldn’t reach them' : 'done'+stampOf(it))
       : p.late>0 ? p.late+' day'+(p.late===1?'':'s')+' late (was due '+ciDay(p.due)+')'
       : 'due '+new Date(p.due).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}));
-  const whyHere = `<div class="ci-why"><div><span>${p.late>0 ? 'Still to do' : 'This week'}</span><b class="${st}">${nowLine}</b></div>
-      <div><span>Before that</span><b>${lastLine}</b></div></div>`
-    + (stale.length ? `<p class="ci-stale"><b>Check these ticks.</b> ${stale.length} of their check-ins ${stale.length===1?'is':'are'} dated before they started on ${fmt(m.day0)}, so ${stale.length===1?'it looks':'they look'} left over from an earlier challenge. If ${esc(shortName(m))} has started again, press <b>Untick the last one</b> until those are cleared.</p>` : '');
-  const hadOne = ciSequence(m).some(x=>isHandled(m,x.id));
-  const acts = (it && !p.done ? `<button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button>
-        <button type="button" class="btn" onclick="ciMissed('${m.id}')">Couldn’t reach them</button>` : '')
-      + (hadOne && it && p.done ? `<button type="button" class="btn ghost" onclick="ciBack('${m.id}')">Untick</button>` : '');
-  const untick = hadOne && !(it && p.done) ? `<button type="button" class="btn sm" onclick="ciBack('${m.id}')">Untick the last one</button>` : '';
-  const seed = it && it.seed ? `<div class="seed-line"><div class="seed-label">End the voice note with this:</div>
-        <div class="seed-text">“${esc(tpSeed(it))}”</div></div>` : '';
-  box.innerHTML = `<div class="ci-top"><span class="ci-kicker">${it ? esc(tpTitle(it))+(p.done?' · done':'') : (p.col==='free' ? 'Free weeks' : 'All six check-ins done')}</span>
+  const whyHere = live && s!=='done' ? `<div class="ci-why"><div><span>${p.late>0 ? 'Still to do' : 'This week'}</span><b class="${st}">${nowLine}</b></div>
+      <div><span>Before that</span><b>${lastLine}</b></div></div>` : '';
+  const staleNote = stale.length ? `<p class="ci-stale"><b>Check these ticks.</b> ${stale.length} of their check-ins ${stale.length===1?'is':'are'} dated before they started on ${fmt(m.day0)}, so ${stale.length===1?'it looks':'they look'} left over from an earlier challenge. If ${esc(shortName(m))} has started again, press <b>Untick the last one</b> until those are cleared.</p>` : '';
+  const rail = started ? `<div class="rail ci-rail"><div class="track"><div class="fill ${s==='paused'?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
+        <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div></div>` : '';
+  // 3. the rest: edit, pause, leaving
+  const hadOne = live && ciSequence(m).some(x=>isHandled(m,x.id)), can = !isInactive(m);
+  const b = (label, fn, cls='')=>`<button type="button" class="btn sm${cls}" onclick="${fn}('${m.id}')">${label}</button>`;
+  const manage = b('Edit details','openEdit')
+    + (s==='paused' && can ? b('Resume journey','resume') : s==='live' && can ? b('Pause','pause')+b('Add time','openExt') : '')
+    + (started && can ? b('Reset start','resetStart') : '')
+    + (hadOne && !(it && p.done) ? b('Untick the last one','ciBack') : '');
+  const leaving = m.outcome ? `<div class="ci-more"><button type="button" class="btn sm" onclick="setOutcome('${m.id}',null)">Undo decision (${m.outcome==='stayed'?'stayed':m.dnf?'didn’t finish':'left'})</button>
+        ${followUpPending(m)?`<button type="button" class="btn sm" onclick="openFollowUp('${m.id}')">Change follow-up date, ${fmt(m.followUpOn)}</button>`:''}${b('Remove','removeMember',' danger')}</div>`
+    : `${started && !chatDue(m) ? `<div class="pj-head">Leaving early, or already decided?</div><div class="ci-more decision">${choicesHtml(m)}</div>` : ''}<div class="ci-more">${b('Remove','removeMember',' danger')}</div>`;
+  const acts = it && s!=='done' ? (!p.done ? `<button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button>
+        <button type="button" class="btn" onclick="ciMissed('${m.id}')">Couldn’t reach them</button>`
+      : hadOne ? `<span class="held-word">${isMissed(m,it.id)?'Couldn’t reach them':'Done'}</span><button type="button" class="btn" onclick="ciBack('${m.id}')">Untick</button>` : '') : '';
+  return `<div class="ci-top"><span class="ci-kicker">${kicker}</span>
         <button type="button" class="btn sm ghost" onclick="ciClose()">Close</button></div>
       <h3 class="ci-title">${esc(ciName(m.name))}${notesBtn(m)}</h3>
-      <p class="ci-meta">Coach ${esc(m.coach)} · ${where}${p.paused ? ' · Paused' : ''}</p>
-      <div class="ci-acts">${acts}</div>
+      <p class="ci-meta">Coach ${esc(m.coach)} · ${where}${s==='paused' && !m.outcome ? ' · Paused' : ''}${memberFromChallenger(m.id) ? ' · Now a member' : ''}</p>
       ${m.personal ? `<p class="ci-remember"><b>Remember:</b> ${esc(m.personal)}</p>` : ''}
-      ${it ? `<div class="ci-for"><div class="ci-forhead">What to do</div><p>${tpWhatHtml(it)}</p>${seed}</div>` : `<div class="ci-for"><p>${p.col==='free' ? 'Their free-weeks check-ins are up to date. The next one comes due a week after the last.' : 'Every check-in is done. The membership conversation is next: open their whole journey to record what they decide.'}</p></div>`}
-      ${it && isCheckinItem(it) ? cbDetailHtml(m, it, !p.done ? `<div class="ci-acts ci-again"><button type="button" class="btn primary ci-go" onclick="ciDone('${m.id}')">✓ Done</button></div>` : '') : ''}
-      ${whyHere}
-      <div class="rail ci-rail"><div class="track"><div class="fill ${p.paused?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${railAt(cd,tot).toFixed(1)}%"></div>${railStops(m,tot)}</div>
-        <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div></div>
-      <div class="ci-acts"><button type="button" class="btn ghost ci-full" onclick="openPerson('${m.id}')">Their whole journey</button></div>
-      <div class="ci-more"><button type="button" class="btn sm" onclick="openEdit('${m.id}')">Edit details</button>${untick}
-        ${p.paused ? `<button type="button" class="btn sm" onclick="resume('${m.id}')">Resume</button>` : `<button type="button" class="btn sm" onclick="pause('${m.id}')">Pause</button>`}
-        <button type="button" class="btn sm leftbtn" onclick="didntFinish('${m.id}')">Didn’t finish</button></div>`;
+      ${startAskHtml(m)}${payBoxHtml(m)}${decisionHtml(m)}
+      ${job}${staleNote}
+      <div class="pj"><div class="pj-head">Their journey</div>${whyHere}${rail}<div class="mcard-facts">${cardFactsHtml(m)}</div></div>
+      ${personJourneyHtml(m)}
+      <div class="pj ci-manage"><div class="pj-head">Edit, pause or leaving</div><div class="ci-more">${manage}</div>${leaving}</div>
+      ${acts ? `<div class="ci-acts ci-foot">${acts}</div>` : '<div class="ci-end"></div>'}`;
 }
 if(typeof document.addEventListener==='function') document.addEventListener('keydown', e=>{
   if(e.key!=='Escape' || !ciTarget) return;
@@ -5424,12 +5495,14 @@ function findPeople(q){
   if(!needle) return [];
   const hit = name => normName(name||'').indexOf(needle)!==-1;
   const out = [];
-  members.filter(m=>hit(m.name)).forEach(m=>{
+  // somebody who finished and joined is on both lists: show the member
+  const joined = birthdaySupersededChallengers();
+  members.filter(m=>hit(m.name) && !joined.has(m) && !(m.outcome==='stayed' && tuFor(m))).forEach(m=>{
     const st = status(m);
     const where = m.outcome ? (m.outcome==='stayed' ? 'Stayed on' : m.dnf ? 'Didn’t finish' : 'Left')
       : st==='notstarted' ? 'Not started yet'
       : st==='paused' ? 'Paused'
-      : st==='live' ? (inFreeWeeks(m) ? 'Free weeks' : 'Day '+currentDay(m)+' of '+totalDays(m))
+      : st==='live' ? (inFreeWeeks(m) ? freeWord(m) : 'Day '+currentDay(m)+' of '+totalDays(m))
       : 'Finished the 6 weeks';
     // people on the clock first, then members, then those who have finished or left
     out.push({kind:'challenger', id:m.id, name:m.name, sub:where+(m.coach?' · Coach '+m.coach:''), tag:'Challenger',
@@ -5474,7 +5547,7 @@ function findGo(kind, id){
   if(kind==='gym') return openTaProfile(id);
   const m = retention.find(x=>x.id===id);
   if(m && tuFor(m)) return openTaFor(id);
-  // no TeamUp record to open: take them to the member's card on the Members screen instead
+  // no GoTeamUp record to open: take them to the member's card on the Members screen instead
   activeTab.retention = 'ret-members'; showTracker('retention');
   const box = document.getElementById('retSearch');
   if(box && m){ box.value = m.name; renderRetentionMembers(); }
@@ -5937,12 +6010,56 @@ function showToast(text, undo, quiet){
     if(toastTimer && typeof clearTimeout==='function') clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, UNDO_MS);
   }
+  if(el.style) el.style.maxWidth = '';
+  toastFit();
 }
 function hideToast(){
   const el = document.getElementById('toast');
   if(el && el.classList) el.classList.add('hide');
   toastUndo = null;
+  toastFit();
 }
+/* The Undo message never sits on a button, a box to type in, or an error. With a window open it goes
+   above it (or beside the check-in panel on a wide screen), and the window makes room. Otherwise it
+   takes the lowest gap on the screen, and moves only if something ends up underneath it. */
+const TOAST_KEEP_OFF = 'button,label,a[href],input,select,textarea,summary,[role=button],[role=alert],[role=status],.sh-why,.sh-foot,.tr-play', TOAST_SOFT = 'label,.nm-link,.nm-btn,.ci-card,.card-open';
+let toastTick = null;
+function toastFit(){
+  const el = document.getElementById('toast'), body = document.body;
+  if(!el || !el.getBoundingClientRect || !body || !body.classList || typeof innerWidth==='undefined') return;
+  const on = !el.classList.contains('hide'), W = innerWidth, H = innerHeight, open = on ? winList() : [];
+  if(on && !toastTick) toastTick = setInterval(toastFit, 200);
+  if(!on && toastTick){ clearInterval(toastTick); toastTick = null; }
+  const beside = open.length===1 && open[0]==='ciBg' && W>=1180;
+  body.classList.toggle('toast-top', open.length>0 && !beside);
+  if(!on) return;
+  const put = (x,y)=>{ el.style.left = Math.round(x)+'px'; el.style.top = Math.round(y)+'px'; };
+  const size = m=>{ el.style.maxWidth = m+'px'; w = el.offsetWidth; h = el.offsetHeight; };
+  let w, h; if(beside || open.length || !el.style.maxWidth) size(beside ? W-720-40 : W-24); else { w = el.offsetWidth; h = el.offsetHeight; }
+  if(beside) return put(20, H-h-20);
+  if(open.length) return put((W-w)/2, 12);
+  const main = document.querySelector('main').getBoundingClientRect(), dock = document.getElementById('dockBar').getBoundingClientRect(), head = document.querySelector('header.mast').getBoundingClientRect(), bar = document.getElementById('whoBar').getBoundingClientRect();
+  const wide = W>=1024, floor = (dock.height ? dock.top : H)-10, high = Math.max(bar.bottom, wide ? 0 : head.bottom, 0)+8, left = Math.max(12, wide ? main.left+12 : 12);
+  const hits = [...document.querySelectorAll(TOAST_KEEP_OFF)].filter(e=>!el.contains(e) && !e.closest('.dock,header.mast,.who-bar'))
+    .map(e=>({ r:e.getBoundingClientRect(), soft:e.matches(TOAST_SOFT) })).filter(x=>x.r.width && x.r.bottom>0 && x.r.top<H);
+  const cost = (x,y)=> hits.reduce((n,{r,soft})=>{ const a = Math.min(x+w+4,r.right)-Math.max(x-4,r.left), b = Math.min(y+h+4,r.bottom)-Math.max(y-4,r.top); return a>0 && b>0 ? n+a*b*(soft ? .01 : 1) : n; }, 0);
+  const now = el.getBoundingClientRect(); if(now.top>=high && now.bottom<=floor+1 && now.left>=left-1 && now.right<=W-11 && !cost(now.left, now.top)) return;
+  // full width first; on a packed list, narrower, so it fits beside a name
+  let best = null;
+  for(const m of [W-24, 250, 205]){
+    size(m); const right = W-w-12;
+    for(let y=floor-h; y>=high && !(best && !best.n); y-=4) for(let x=right; x>=left; x-=Math.max(8,(right-left)/8)){ const n = cost(x,y); if(!best || n<best.n) best = { x, y, n, m }; if(!n) break; }
+    if(best && !best.n) break;
+  }
+  // not a gap anywhere: the empty foot of the side menu
+  if(wide && best && best.n && main.left>240){
+    size(228); const end = Math.max(0, ...[...document.querySelectorAll('header.mast button')].map(e=>e.getBoundingClientRect().bottom));
+    if(H-h-90 > end+8) best = { x:12, y:H-h-90, n:0, m:228 };
+  }
+  if(best) size(best.m);
+  if(best) put(best.x, best.y);
+}
+if(typeof window!=='undefined' && typeof window.addEventListener==='function') ['scroll','resize'].forEach(e=>window.addEventListener(e, ()=>{ if(toastTick) toastFit(); }, { passive:true }));
 function toastUndoGo(){ const fn = toastUndo; hideToast(); if(fn) fn(); }
 
 /* ---------------- Today view toggle (moves vs whole-journey table) ---------------- */
@@ -5953,6 +6070,7 @@ function setTodayView(v){
   document.getElementById('todayMoves').classList.toggle('hide', v!=='moves');
   document.getElementById('todayTable').classList.toggle('hide', v!=='table');
   if(v==='table') renderMemberTable();
+  navSoon();
 }
 
 /* ---------------- MEMBERS view (cards only now) ---------------- */
@@ -6003,8 +6121,9 @@ const MEMBER_FILTERS = [
   // people you still have work to do about, they are just not counting days yet.
   {id:'notstarted', label:'Not started yet',
    match:m=> !!m && !m.outcome && status(m)==='notstarted'},
-  {id:'undecided', label:'Finished, no decision yet',
-   match:m=> !!m && !m.outcome && !onJourney(m) && status(m)!=='paused' && status(m)!=='notstarted'},
+  // week 5 onwards with nothing decided: the same people as Home's Decisions needed
+  {id:'undecided', label:'Decision needed',
+   match:m=> !!m && chatDue(m)},
   {id:'stayed', label:'Stayed on',
    match:m=> m.outcome==='stayed'},
   {id:'paused', label:'Paused',
@@ -6059,19 +6178,8 @@ function renderConvBar(){
   const dnf = members.filter(m=>m.outcome==='left' && m.dnf).length;
   const decided = stayed+left;
   const pct = decided ? Math.round(stayed/decided*100) : null;
-  const pending = members.filter(m=> !m.outcome && (status(m)==='done' || currentDay(m)>=35)).length;
-  const flag = pct==null ? '' : pct>=60?'good':pct>=40?'warn':'low';
-  host.innerHTML = `<div class="conv">
-    <div class="conv-main ${flag}">
-      <div class="conv-pct">${pct==null?'—':pct+'%'}</div>
-      <div class="conv-lbl">Membership conversion</div>
-    </div>
-    <div class="conv-split">
-      <div class="cs"><span class="csn stayed">${stayed}</span><span class="csl">stayed on</span></div>
-      <div class="cs"><span class="csn leftn">${left}</span><span class="csl">left${dnf?` (${dnf} didn’t finish)`:''}</span></div>
-      <div class="cs"><span class="csn pend">${pending}</span><span class="csl">awaiting decision</span></div>
-    </div>
-  </div>`;
+  const pending = decisionsDue().length;          // Home's rule and the filter's: this used to count paused people too
+  host.innerHTML = `<p class="conv"><span><b>${pct==null?'–':pct+'%'}</b> became members</span><span><b>${stayed}</b> stayed on</span><span><b>${left}</b> left${dnf?` (${dnf} didn’t finish)`:''}</span><span><b>${pending}</b> to decide</span></p>`;
 }
 
 function renderMembers(){
@@ -6094,24 +6202,41 @@ function renderMembers(){
 function chatDue(m){
   return hasStarted(m) && !m.outcome && !m.pausedAt && !inFreeWeeks(m) && currentDay(m) >= effectiveDay(JOURNEY.find(j=>j.id==='wk5'), m);
 }
-function memberCardHtml(m){
-    const cd = currentDay(m), tot = totalDays(m), s = status(m);
-    const started = hasStarted(m);
-    const pct = started ? Math.min(100, Math.round(cd/tot*100)) : 0;
+function payBoxHtml(m){
+    const endTs = hasStarted(m) ? challengeEnd(m) : null;
+    return needsPaymentMove(m)
+      ? `<div class="paybox"><b>Paid for a membership through the link.</b> Move their next payment to
+           <b>${endTs?fmt(monthAfter(endTs)):'a month after their challenge ends'}</b> in GHL: Payments, Subscriptions, their name, change the next payment date.
+           <button class="btn sm primary" onclick="paymentMoved('${m.id}')">Done, payment moved</button></div>` : '';
+}
+/* The quiet lines: when membership starts, free weeks, added days, how many jobs are done. */
+function cardFactsHtml(m){
+    const s = status(m), started = hasStarted(m);
     const ext = (started && m.extraDays) ? `<div class="ext-note">+${m.extraDays} days added · finishes ${fmt(finishDate(m))}</div>`:'';
     const endTs = started ? challengeEnd(m) : null;
     const startNote = (started && m.outcome!=='left' && endTs)
       ? `<div class="mstart-note">${endTs>=today0() ? 'Membership starts '+fmt(endTs)+(m.memberStart?' (set by hand)':s==='paused'?' if they come back today':'')
           : m.outcome==='stayed' ? 'Membership started '+fmt(endTs) : '6 weeks finished '+fmt(endTs)}</div>` : '';
-    const payBox = needsPaymentMove(m)
-      ? `<div class="paybox"><b>Paid for a membership through the link.</b> Move their next payment to
-           <b>${endTs?fmt(monthAfter(endTs)):'a month after their challenge ends'}</b> in GHL: Payments, Subscriptions, their name, change the next payment date.
-           <button class="btn sm primary" onclick="paymentMoved('${m.id}')">Done, payment moved</button></div>` : '';
     const free = inFreeWeeks(m);
     const sixNote = (m.sixStart && (free || !started) && m.outcome!=='left')
-      ? `<div class="mstart-note six-note">${free?'On their free weeks. ':''}Six weeks start ${fmt(m.sixStart)}</div>` : '';
+      ? `<div class="mstart-note six-note">Six weeks start ${fmt(m.sixStart)}</div>` : '';
+    const applicable = JOURNEY.filter(it=> !it.conditional || m[it.conditional]);
+    return `${startNote}${sixNote}${ext}<div class="sub">${applicable.filter(it=> isDone(m,it.id)).length} of ${applicable.length} touchpoints done</div>`;
+}
+const choicesHtml = m => `<button class="btn sm" onclick="setOutcome('${m.id}','stayed')">Stayed on</button>
+           <button class="btn sm" onclick="setOutcome('${m.id}','left')">Left</button>
+           <button class="btn sm" onclick="openFollowUp('${m.id}')">Left, follow up</button>
+           <button class="btn sm" onclick="didntFinish('${m.id}')">Didn’t finish</button>`;
+const decisionHtml = m => chatDue(m) ? `<div class="decision prompt"><span class="dlabel">Membership conversation: what did they decide?</span>${choicesHtml(m)}</div>` : '';
+/* Anywhere on a card opens that person, except the things on it you can press. */
+function cardOpen(e, id){ if(!e.target.closest('button,a,input,select,summary,[role=button]')) openPerson(id); }
+function memberCardHtml(m){
+    const cd = currentDay(m), tot = totalDays(m), s = status(m);
+    const started = hasStarted(m);
+    const pct = started ? Math.min(100, Math.round(cd/tot*100)) : 0;
+    const free = inFreeWeeks(m), payBox = payBoxHtml(m);
     const tag = s==='notstarted' ? `<span class="tag notstarted">Not started</span>`
-              : s==='live'?(free?`<span class="tag live">Free weeks</span>`:`<span class="tag live tag-day">Day ${cd} of ${tot}</span>`)
+              : s==='live'?(free?`<span class="tag live">${freeWord(m)}</span>`:`<span class="tag live tag-day">Day ${cd} of ${tot}</span>`)
               : s==='paused'?(m.outcome==='left'?'':`<span class="tag paused">Paused</span>`)
               : `<span class="tag done">Finished 6 weeks</span>`;
     const outcomeTag = m.outcome==='stayed' ? `<span class="tag member">Stayed ✓</span>`
@@ -6119,94 +6244,63 @@ function memberCardHtml(m){
                      : '';
     // they exist on the Retention tracker now — say so, on whichever card they render as
     const movedTag = memberFromChallenger(m.id) ? `<span class="tag moved">→ Member</span>` : '';
-    const applicable = JOURNEY.filter(it=> !it.conditional || m[it.conditional]);
-    const doneCount = applicable.filter(it=> isDone(m,it.id)).length;
     const introPending = !isDone(m,'intro');
 
     // ── Not started: the clock hasn't begun. Show the start action prominently. ──
     if(s==='notstarted'){
       const bookedTxt = m.booked ? fmt(m.booked) : 'not set yet';
-      return `<div class="mcard notstarted">
+      return `<div class="mcard notstarted" onclick="cardOpen(event,'${m.id}')">
         <div class="top">
           <div>
-            <div class="name">${esc(ciName(m.name))}${notesBtn(m)}${tag}${movedTag}</div>
+            <div class="name">${nameLink(m)}${notesBtn(m)}${tag}${movedTag}</div>
             <div class="sub">Coach ${esc(m.coach)} · 1st session ${bookedTxt}${m.personal?' · '+esc(m.personal):''}</div>
           </div>
           <div class="day-no"><div class="n">—</div><div class="l">not started</div></div>
         </div>
-        ${sixNote}${startAskHtml(m)}
+        ${startAskHtml(m)}
         <div class="start-box">
           <div class="start-txt">Their 6 weeks begin when you run the intro and start the clock. ${introPending?'The intro is still to run.':'Intro done — their start-the-clock task is waiting on Today\u2019s moves.'}</div>
           <button class="btn sm start-btn" onclick="goToIntro('${m.id}')">${introPending?'Go to the intro on Today\u2019s moves →':'Go to their start-the-clock task →'}</button>
         </div>
-        <div class="sub" style="margin-top:10px">${doneCount} of ${applicable.length} touchpoints done${introPending?' · <span style="color:var(--amber);font-weight:700">intro still to run</span>':''}</div>
-        <div class="controls">
-          <button class="btn sm ghost" onclick="openEdit('${m.id}')">Edit</button>
-          <button class="btn sm ghost danger" onclick="removeMember('${m.id}')">Remove</button>
-        </div>
+        <div class="mcard-facts">${cardFactsHtml(m)}<span class="mcard-open" aria-hidden="true">Open ›</span></div>
       </div>`;
     }
 
     // ── Started: normal journey card ──
-    const decisionDue = (cd >= 35 || s==='done' || chatDue(m)) && !m.outcome;
-    const choices = `<button class="btn sm" onclick="setOutcome('${m.id}','stayed')">Stayed on</button>
-           <button class="btn sm" onclick="setOutcome('${m.id}','left')">Left</button>
-           <button class="btn sm" onclick="openFollowUp('${m.id}')">Left, follow up</button>
-           <button class="btn sm" onclick="didntFinish('${m.id}')">Didn’t finish</button>`;
-    const decisionBlock = !m.outcome
-      ? (decisionDue ? `<div class="decision prompt"><span class="dlabel">Membership conversation — what did they decide?</span>${choices}</div>`
-                     : `<details class="decision-early"><summary>Leaving early, or already decided?</summary><div class="decision">${choices}</div></details>`)
-      : `<div class="decision">
-           <button class="btn sm ghost" onclick="setOutcome('${m.id}',null)">Undo decision (${m.outcome==='stayed'?'stayed':m.dnf?'didn’t finish':'left'})</button>
-           ${followUpPending(m)?`<button class="btn sm ghost" onclick="openFollowUp('${m.id}')">Change follow-up date</button>`:''}
-         </div>`;
+    const decisionBlock = decisionHtml(m);
     // A scheduled reconnection, shown wherever they show up
     const fuTag = followUpPending(m) ? `<span class="tag followup">Follow-up ${fmt(m.followUpOn)}</span>` : '';
-    return `<div class="mcard ${s==='paused'?'paused':''} ${m.outcome==='left'?'inactive':''}">
+    return `<div class="mcard ${s==='paused'?'paused':''} ${m.outcome==='left'?'inactive':''}" onclick="cardOpen(event,'${m.id}')">
       <div class="top">
         <div>
-          <div class="name">${esc(ciName(m.name))}${notesBtn(m)}${tag}${chatDue(m)?'<span class="tag chat">Membership chat due</span>':''}${outcomeTag}${movedTag}${fuTag}</div>
+          <div class="name">${nameLink(m)}${notesBtn(m)}${tag}${chatDue(m)?'<span class="tag chat">Membership chat due</span>':''}${outcomeTag}${movedTag}${fuTag}</div>
           <div class="sub">Coach ${esc(m.coach)} · started ${fmt(m.day0)}${m.personal?' · '+esc(m.personal):''}</div>
         </div>
-        <div class="day-no${s==='done'?' fin':''}"><div class="n">${s==='done'?'✓':cd}</div><div class="l">${s==='done'?'done':'of '+tot}</div></div>
+        <div class="day-no${s==='done'?' fin':''}"><div class="n">${s==='done'?'✓':free?'':cd}</div><div class="l">${s==='done'?'done':free?'':'of '+tot}</div></div>
       </div>
       <div class="rail">
         <div class="track"><div class="fill ${s==='paused'?'paused-fill':chatDue(m)?'chat-fill':''}" style="width:${started?railAt(cd,tot).toFixed(1):0}%"></div>${railStops(m,tot)}</div>
         <div class="ticks"><span>Day 0</span><span>Day ${tot}</span></div>
       </div>
-      <div class="mcard-facts">
-      ${startNote}
-      ${sixNote}
-      ${ext}
-      <div class="sub" style="margin-top:8px">${doneCount} of ${applicable.length} touchpoints done</div>
-      </div>
+      <div class="mcard-facts">${cardFactsHtml(m)}<span class="mcard-open" aria-hidden="true">Open ›</span></div>
       ${startAskHtml(m)}
       ${payBox}
       ${decisionBlock}
-      <div class="controls">
-        ${s==='paused' && !isInactive(m)
-          ? `<button class="btn sm primary" onclick="resume('${m.id}')">▶ Resume journey</button>`
-          : (s==='live' && !isInactive(m)) ? `<button class="btn sm" onclick="pause('${m.id}')">⏸ Pause</button>
-                          <button class="btn sm" onclick="openExt('${m.id}')">+ Add time</button>`
-          : ''}
-        ${started && !isInactive(m) ? `<button class="btn sm ghost" onclick="resetStart('${m.id}')">Reset start</button>`:''}
-        <button class="btn sm ghost" onclick="openEdit('${m.id}')">Edit</button>
-        <button class="btn sm ghost danger" onclick="removeMember('${m.id}')">Remove</button>
-      </div>
     </div>`;
 }
 
 /* The moments, marked on the person's line where they fall. The statuses are cellStatus's —
    the same ones the Whole journey grid paints — so the line and the grid cannot disagree. */
+/* A cross means different things on different jobs: an intro didn't happen, a card wasn't sent. */
+const cellWord = (st, key) => st==='missed' ? missWord(key).toLowerCase() : CELL_WORD[st]||st;
 const CELL_WORD = {done:'done', missed:'couldn’t reach them', due:'due now', overdue:'late', future:'still to come', na:'not needed'};
 function railAt(day, tot){ return Math.max(0, Math.min(100, (day+1)/(tot+1)*100)); }
 function railStops(m, tot){
-  const WORD = CELL_WORD;
   return JOURNEY.map(it=>{
     const st = cellStatus(m,it);
     if(st==='na') return '';
     const at = railAt(effectiveDay(it,m), tot);
-    return `<i class="stop ${st}" style="left:${at.toFixed(1)}%" title="${esc(tpTitle(it))}: ${WORD[st]||st}"></i>`;
+    return `<i class="stop ${st}" style="left:${at.toFixed(1)}%" title="${esc(tpTitle(it))}: ${cellWord(st,it.id)}"></i>`;
   }).join('');
 }
 
@@ -6234,13 +6328,12 @@ function personJourneyHtml(m){
   const notes = `<div class="pj"><div class="pj-head">Notes
       <button type="button" class="btn sm ghost" onclick="openNotes('${m.id}')">${hasNotes(m)?'Read notes':'Add a note'}</button></div>
       ${hasOldNotes(m)?`<div class="pj-notes">${sanitizeNotes(m.notes)}</div>`:''}</div>`;
-  return `<div class="pj"><div class="pj-head">Their 42 days</div><ol class="pj-list">${rows}</ol></div>` + notes;
+  return `<ol class="pj-list">${rows}</ol>` + notes;
 }
 
 /* A challenger's card in a popup, opened by clicking their name on Today's moves, so a coach
    doesn't have to go to Challengers and find them. It is re-drawn by renderAll, so Pause, Add
    time and the rest update it in place; if the person is removed it closes. */
-let personTarget=null;
 function nameLink(m, cls='nm nm-link'){
   return `<span class="${cls}" role="button" tabindex="0" title="Open ${esc(ciName(m.name))}"
     onclick="event.stopPropagation();openPerson('${m.id}')"
@@ -6256,24 +6349,9 @@ function memberLink(m){
     onclick="event.stopPropagation();openMember('${m.id}')"
     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openMember('${m.id}')}">${esc(ciName(m.name))}</span>`;
 }
-function openPerson(id){
-  if(!members.find(x=>x.id===id)) return;
-  personTarget=id; renderPerson();
-  document.getElementById('personBg').classList.add('show');
-}
-function closePerson(){ personTarget=null; document.getElementById('personBg').classList.remove('show'); }
-function renderPerson(){
-  if(!personTarget) return;
-  const m=members.find(x=>x.id===personTarget);
-  if(!m){ closePerson(); return; }
-  document.getElementById('personBody').innerHTML = memberCardHtml(m) + personJourneyHtml(m);
-}
-document.addEventListener('keydown',ev=>{
-  if(ev.key!=='Escape' || !personTarget) return;
-  // only when it's the popup on top: Edit, Add time and Notes open over it
-  const open=[...document.querySelectorAll('.modal-bg.show')];
-  if(open.length===1 && open[0].id==='personBg') closePerson();
-});
+/* One window per person, whichever way you came: a name, a row, the board or Find. */
+function openPerson(id){ ciOpen(id); }
+function closePerson(){ ciClose(); }
 
 /* status of a single touchpoint cell for a member */
 function cellStatus(m,it){
@@ -6315,16 +6393,16 @@ function renderMemberTable(){
   </thead>`;
   const rows = list => list.map(m=>{
     const s=status(m);
-    const dayCell = s==='notstarted'?'–':(s==='paused'?'⏸':(s==='done'?'✓':currentDay(m)));
+    const dayCell = s==='notstarted'?'–':(s==='paused'?'⏸':s==='done'?'✓':inFreeWeeks(m)?'–':currentDay(m));
     const cells = cols.map(c=>{
       const st = cellStatus(m,c);
       const glyph = st==='done'?'✓' : st==='missed'?'✕' : st==='overdue'?'!' : st==='due'?'•' : st==='na'?'·' : '–';
-      const title = `${ciName(m.name)}, ${tpTitle(c)}: ${CELL_WORD[st]||st}`;
+      const title = `${ciName(m.name)}, ${tpTitle(c)}: ${cellWord(st,c.id)}`;
       // clicking a cell toggles done (only meaningful if applicable)
       const click = st==='na' ? '' : `onclick="tableCellTap('${m.id}','${c.id}')"`;
-      return `<td>${click ? `<button type="button" class="cell ${st}" title="${esc(title)}" aria-label="${esc(title)}" ${click}>${glyph}</button>` : `<span class="cell ${st}" title="${esc(title)}">${glyph}</span>`}</td>`;
+      return `<td data-l="${COL_LABEL[c.id]}">${click ? `<button type="button" class="cell ${st}" title="${esc(title)}" aria-label="${esc(title)}" ${click}>${glyph}</button>` : `<span class="cell ${st}" title="${esc(title)}">${glyph}</span>`}</td>`;
     }).join('');
-    const meta = `Coach ${esc(m.coach)}${m.signedUp?' · Member':''}${m.extraDays?` · +${m.extraDays}d`:''}`
+    const meta = `Coach ${esc(m.coach)}${inFreeWeeks(m)?' · '+freeWord(m):''}${m.signedUp?' · Member':''}${m.extraDays?` · +${m.extraDays}d`:''}`
       + (followUpPending(m)?` · follow-up ${fmt(m.followUpOn)}`:'');
     return `<tr>
       <td class="who"><div class="nm">${nameLink(m,'nm-link')}${notesBtn(m)}</div><div class="meta">${meta}</div></td>
@@ -6339,11 +6417,11 @@ function renderMemberTable(){
     ${foldHtml('onboarding', 'Finished or left', past.length, ()=>table(past))}
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
-      <span><i class="missed"></i> Couldn’t reach them ✕</span>
+      <span><i class="missed"></i> ✕ Couldn’t reach them, or the intro didn’t happen</span>
       <span><i class="due"></i> Due today</span>
       <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
-      <span>· Tap a square to change it: done, couldn’t reach them, then empty</span>
+      <span>Tap a square to change it: done, ✕, then empty</span>
     </div>`;
 }
 /* One line you can open, and it stays how you left it when the screen redraws. */
@@ -7173,158 +7251,6 @@ function birthdayActionsHtml(m, which){
   return `<div class="bday-acts">${act}${ignore}</div>`;
 }
 
-/* ---------------- Birthday examples — a demo prop, and only that ----------------
-   A month with nobody's birthday in it is a hard thing to show a team. The tab is working
-   perfectly and it looks like nothing does, so there is no card to point at while explaining
-   what a milestone looks like or what Ignore is for. These are two people who do not exist,
-   at the top of the tab, one with an ordinary birthday coming up and one turning 50.
-
-   THEY ARE NOWHERE NEAR `members`, and that is the whole design. Not in the roster, not in
-   the blob that syncs, not in a month group, not in any count, and not in the dot on the tab.
-   A fake person in the real list would surface in the conversion bar, the Challengers tabs
-   and the whole-journey table, and the first coach to find one there would be right to stop
-   trusting every number on the screen. They live in this function and nowhere else.
-
-   What IS real about them is the rules: their dates of birth are generated so that
-   nextBirthday and birthdayMilestone actually run on them, so the milestone treatment being
-   demonstrated is the treatment, not a mock-up of it.
-
-   The one honest limit is where the dismissal is kept. There are exactly two synced blobs in
-   this app — the roster and the member list — and neither is a place for "Ash has finished
-   his team meeting", so it goes in localStorage. Clearing the examples clears them from the
-   device you are holding; Dan's phone will still have them until he clears his. For a prop
-   that exists to be shown once and then swept away, that is the right trade rather than a
-   third synced key and a merge rule to go with it. */
-const BDAY_EXAMPLE_KEY = 'bsj_bday_examples';   // {dismissed:[id], actioned:[id]} on this device
-
-/* Always a birthday that is still to come, however long after this was written the meeting
-   happens: the dates are built forward from today and the year is worked back from the age. */
-function birthdayExamples(){
-  const dob = (daysAhead, age)=>{
-    const d = new Date(addDays(today0(), daysAhead)), p = n=>String(n).padStart(2,'0');
-    return (d.getFullYear()-age)+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
-  };
-  /* All three inside BIRTHDAY_LEAD_DAYS, because they have to raise a task on Today's moves
-     as well as sit on the tab — the demo is the whole flow, nudge to done, not one screen of
-     it. Their days are 3, 4 and 6 so they interleave on the merged tab and the sort is
-     visibly by date rather than by which list they came from.
-
-     `scope` is the whole reason the third one exists. Two challengers demonstrate the
-     features; a member beside them demonstrates the SCOPING — that a member's birthday task
-     lands on the retention tracker's day and a challenger's on the onboarding one, and that
-     neither shows up on the other. That is a rule you cannot point at with one kind of person
-     on the screen, and it is the rule most likely to be got wrong later.
-
-     `meta` is the line under the name on the tab, and it differs the way a real person's
-     does: a challenger's is their journey status, a member's is their coach. */
-  return [
-    {id:'eg-soon',      name:'Jo Example',  scope:'onboarding', meta:'on the journey',
-     dob:dob(3,34), at:addDays(today0(),3)},
-    {id:'eg-member',    name:'Mel Example', scope:'retention',  meta:'Coach Dan',
-     dob:dob(4,38), at:addDays(today0(),4)},
-    {id:'eg-milestone', name:'Pat Example', scope:'onboarding', meta:'on the journey',
-     dob:dob(6,50), at:addDays(today0(),6)}
-  ];
-}
-function birthdayExampleScope(x){ return (x && x.scope==='retention') ? 'retention' : 'onboarding'; }
-function readBdayExampleState(){
-  try{
-    const r = JSON.parse(localStorage.getItem(BDAY_EXAMPLE_KEY));
-    return { dismissed: Array.isArray(r&&r.dismissed)?r.dismissed:[],
-             actioned:  Array.isArray(r&&r.actioned) ?r.actioned :[] };
-  }catch(e){ return {dismissed:[], actioned:[]}; }
-}
-function writeBdayExampleState(st){
-  try{ localStorage.setItem(BDAY_EXAMPLE_KEY, JSON.stringify(st)); }catch(e){}
-}
-/* Ignore, on an example: gone for good rather than hidden behind the "N ignored — show"
-   toggle. That toggle is a safety net for real people, and there is nothing to undo here. */
-function dismissBirthdayExample(id){
-  const st = readBdayExampleState();
-  if(st.dismissed.indexOf(id)===-1) st.dismissed.push(id);
-  writeBdayExampleState(st); renderExampleScreens();
-}
-function toggleExampleActioned(id){
-  const st = readBdayExampleState();
-  const i = st.actioned.indexOf(id);
-  if(i===-1) st.actioned.push(id); else st.actioned.splice(i,1);
-  writeBdayExampleState(st); renderExampleScreens();
-}
-/* Off by default. They earn their place during a team meeting and nowhere else, and a
-   permanent pair of made-up people at the top of a working screen is a small tax paid every
-   day for something used twice a year. In-memory and per-visit, like every other "what am I
-   looking at" state here: the tab opens on the real months, and closing the app forgets you
-   ever asked. Dismissal is the separate, permanent thing — see BDAY_EXAMPLE_KEY. */
-let showBirthdayExamples = false;
-function toggleBirthdayExamples(){ showBirthdayExamples = !showBirthdayExamples; renderExampleScreens(); }
-/* One toggle, two screens. The examples are on the Birthdays tab AND on Today's moves, and a
-   coach demonstrating the flow walks between the two, so anything that changes them has to
-   redraw both or the second screen is showing the state before the click. Not renderAll():
-   nothing about a prop concerns the roster, the conversion bar or the retention tracker. */
-// renderBirthdays paints both merged tabs; the two Today's moves each hold their own props
-function renderExampleScreens(){ renderBirthdays(); renderToday(); renderRetentionToday(); }
-
-/* The examples that raise a task on Today's moves. Three gates, and they are the SAME three
-   the real rule uses, read off the example's own per-device state instead of the roster's
-   fields: showing at all, not dismissed, not already actioned. The window check is here too
-   rather than assumed, so BIRTHDAY_LEAD_DAYS stays the one place the week is defined. */
-function birthdayExampleTasks(which){
-  if(!showBirthdayExamples) return [];
-  const want = which==='retention' ? 'retention' : 'onboarding';
-  const st = readBdayExampleState();
-  return birthdayExamples().filter(x=>{
-    if(birthdayExampleScope(x)!==want) return false;   // a prop belongs to one tracker's day
-    if(st.dismissed.indexOf(x.id)!==-1) return false;
-    if(st.actioned.indexOf(x.id)!==-1) return false;
-    const days = birthdayDaysAway(x);
-    return days!==null && days>=0 && days<=BIRTHDAY_LEAD_DAYS;
-  });
-}
-
-/* Their own block above the months, not rows smuggled into August. Two reasons: no month
-   group's count has to lie to accommodate them, and a heading that says "example" sits over
-   the thing being demonstrated instead of a chip having to carry that alone.
-
-   The toggle sits at the top with them rather than down in the footer beside the ignored
-   line, so the thing you press and the thing it reveals are next to each other — a control
-   at the bottom of a twelve-month list that opens something above the fold is a control that
-   looks broken. It disappears entirely once both examples have been dismissed: that is
-   permanent, so there is nothing left for it to show. */
-function birthdayExamplesHtml(){
-  const st = readBdayExampleState();
-  const rows = birthdayExamples().filter(x=> st.dismissed.indexOf(x.id)===-1);
-  if(!rows.length) return '';
-  const toggle = `<div class="bday-examples-toggle"><button type="button" onclick="toggleBirthdayExamples()"
-    aria-expanded="${showBirthdayExamples?'true':'false'}" aria-controls="bdayExamples"
-    >${showBirthdayExamples?'Hide examples':'Show examples'}</button></div>`;
-  if(!showBirthdayExamples) return toggle;
-  return toggle + `<div class="bday-examples" id="bdayExamples">
-    <div class="group-label">Example — for showing the team<span class="gcount">${rows.length}</span></div>
-    <div class="bday-example-note">Two people who do not exist, so a card can be pointed at rather
-      than described. They are not on the roster, they count towards nothing, and they never light
-      the dot on the tab. <b>Ignore</b> clears one away for good when you are done with it.</div>`
-    + rows.map(x=>{
-      const nb = nextBirthday(x), age = birthdayMilestone(x);
-      const done = st.actioned.indexOf(x.id)!==-1;
-      return `<div class="bday-row example${age?' milestone':''}${done?' actioned':''}">
-        <span class="bday-day">${ordinal(nb.d)}</span>
-        <div class="bday-who">
-          <div class="bday-name">${esc(ciName(x.name))}<span class="bday-example-tag">Example</span>${
-            birthdayTypeTag(birthdayExampleScope(x))}${
-            age?`<span class="bday-milestone">🎉 Turning ${age}</span>`:''}</div>
-          <div class="bday-meta">${esc(x.meta||'')} · ${fmt(x.at)}</div>
-        </div>
-        <div class="bday-acts">
-          <button type="button" class="bday-act${done?' done':''}" onclick="toggleExampleActioned('${x.id}')"
-            aria-pressed="${done?'true':'false'}"
-            title="${done?'Handled — tap to undo':'What Done looks like on a real card'}">${done?'✓ Done':'Done'}</button>
-          <button type="button" class="bday-act ghost" onclick="dismissBirthdayExample('${x.id}')"
-            title="Clear this example away for good">Ignore</button>
-        </div>
-      </div>`;
-    }).join('') + `</div>`;
-}
-
 /* ---------------- The Birthdays tab, merged ----------------
    ONE tab, everybody on it, and the same tab from either tracker. A birthday does not belong
    to Onboarding or to Retention — it belongs to a person, and the question a coach is asking
@@ -7471,11 +7397,10 @@ function birthdaysMergedHtml(){
   const shown = everyone.filter(birthdayFilterMatch(birthdayFilter));
   // counted off people with a dob: somebody with no date of birth is not on this tab to hide
   const ignored = shown.filter(m=>m.birthdayIgnored && dobParts(m.dob)).length;
-  /* The demo props sit out the Left list. They are two people who do not exist, invented to
-     demonstrate what a routine birthday card looks like — and a list whose whole point is that
-     everybody on it has gone is not a place to put somebody who has not. */
-  const examples = birthdayFilter==='left' ? '' : birthdayExamplesHtml();
-  return birthdayFiltersHtml(everyone) + examples + birthdaysHtml(shown, {
+  return birthdayFiltersHtml(everyone)
+    + `<p class="sub bday-note">Challengers and members on our lists who have a date of birth. Anyone who’s only on Attendance isn’t here.</p>` + birthdaysHtml(shown, {
+    due:m=> birthdayDue(m) || (hasLeft(m) && !m.birthdayIgnored && birthdayDaysAway(m)!==null && birthdayDaysAway(m)<=BIRTHDAY_LEAD_DAYS),
+    edit:m=> `${scope(m)==='retention'?'openRetEdit':'openEdit'}('${m.id}')`,
     noun:'person', nounPlural:'people',
     /* Three empty states, because there are three different things "nothing here" can mean on
        this tab and only one of them is a job to go and do. Nobody on file at all is the one
@@ -7521,7 +7446,8 @@ function birthdaysMergedHtml(){
         + (age ? `<span class="bday-milestone">🎉 Turning ${age}</span>` : '');
     },
     // the scope goes into the onclick, so a row always writes back to its own record
-    rowExtra:m=>birthdayActionsHtml(m, scope(m)),
+    // nothing to press until it's close, unless it's been pressed and might want undoing
+    rowExtra:(m,due)=> due || birthdayActioned(m) || m.birthdayIgnored ? birthdayActionsHtml(m, scope(m)) : '',
     footer: ignored ? `<div class="bday-ignored-note">${ignored} ignored — `
       + `<button type="button" onclick="toggleIgnoredBirthdays()">${showIgnoredBirthdays?'hide':'show'}</button></div>` : ''
   });
@@ -7541,6 +7467,7 @@ function renderBirthdays(){
      nameExtra(m)  — markup beside the name
      rowExtra(m)   — markup at the far end of the row, after the Today chip
      footer        — a line under the whole thing */
+let bdayYear = false, bdayMissing = false;
 function birthdaysHtml(roster, opts){
   const o = opts||{};
   const noun = o.noun || 'challenger';
@@ -7560,10 +7487,13 @@ function birthdaysHtml(roster, opts){
   Object.keys(byMonth).forEach(k=>
     byMonth[k].sort((a,b)=> a.p.d-b.p.d || a.m.name.localeCompare(b.m.name)));
 
-  let html='';
-  for(let i=0;i<12;i++){
-    const mo=((curM-1+i)%12)+1;         // this month, then round the year
-    const list=byMonth[mo]||[];
+  /* This month and next; the rest of the year when asked. Early in a month, anyone from the end of
+     the last one who still needs something comes first. */
+  let html='', later=0; const year = bdayYear || !o.due, prev = (curM+10)%12+1;
+  for(let i=year?0:-1;i<12;i++){
+    const mo=((curM-1+i+12)%12)+1;         // this month, then round the year
+    const list=i<0 ? (byMonth[prev]||[]).filter(x=>o.due(x.m)) : byMonth[mo]||[];
+    if(!year && i>1){ later+=list.filter(x=>!(mo===prev && o.due(x.m))).length; continue; }
     const isNow = mo===curM;
     if(!list.length && !isNow) continue;
     html += `<div class="bday-month${isNow?' now':''}">
@@ -7581,18 +7511,21 @@ function birthdaysHtml(roster, opts){
             <div class="bday-meta">${o.meta ? o.meta(m) : 'Coach '+esc(m.coach)}</div>
           </div>
           ${(isNow && p.d===curD)?'<span class="bday-today">Today 🎂</span>':''}
-          ${o.rowExtra?o.rowExtra(m):''}
+          ${o.rowExtra?o.rowExtra(m, !o.due || o.due(m)):''}
         </div>`;
       }).join('');
     }
     html += `</div>`;
   }
 
+  if(!year || bdayYear) html += `<button type="button" class="home-more" aria-expanded="${bdayYear}" onclick="bdayYear=!bdayYear;renderBirthdays()">${bdayYear?'Show just this month and next':`Show the whole year${later?` (${later} more)`:''}`}</button>`;
+
   // who we still can't plan for
-  const missing = people.length - all.length;
+  const without = people.filter(m=>!dobParts(m.dob)), missing = without.length;
   if(missing>0){
-    html += `<div class="bday-missing">${missing} ${missing===1?noun:nounPlural} `
-      + `${missing===1?'has':'have'} no date of birth yet — add one from Edit on their card.</div>`;
+    const line = `${missing} ${missing===1?noun:nounPlural} ${missing===1?'has':'have'} no date of birth`;
+    html += !o.edit ? `<div class="bday-missing">${line}</div>` : `<details class="job-fold bday-missing"${bdayMissing?' open':''} ontoggle="bdayMissing=this.open"><summary><span>${line}</span></summary>
+      <p class="sub">Tap a name to add theirs.</p>${without.sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<button type="button" class="bday-add" onclick="${o.edit(m)}"><b>${esc(ciName(m.name))}</b><span>${o.meta?o.meta(m):''}</span></button>`).join('')}</details>`;
   }
   return html + (o.footer||'');
 }
@@ -7964,7 +7897,7 @@ function memberWeekNumber(m, wk){
    come through here. */
 function attendanceWeeks(m){
   const t = tuFor(m);
-  if(t && t.tid) return memberWeekKeys(m);     // TeamUp is complete: every week of theirs has a number, zeros included
+  if(t && t.tid) return memberWeekKeys(m);     // GoTeamUp is complete: every week of theirs has a number, zeros included
   const one = memberWeekOneKey(m);
   return Object.keys((m && m.attendance) || {})
     .filter(k=>/^\d{4}-W\d{2}$/.test(k) && (!one || k >= one))
@@ -8052,7 +7985,7 @@ function lastHandledDropWeek(m){
    actioned is the same slide, not a new one, so it stays quiet until a decline begins
    entirely after the last one we handled. */
 function attendanceAlert(m){
-  if(tuAtt && tuAtt.upcomingRead && tuFor(m)) return null;   // TeamUp's At Risk list covers them now: one check-in prompt per person
+  if(tuAtt && tuAtt.upcomingRead && tuFor(m)) return null;   // GoTeamUp's At Risk list covers them now: one check-in prompt per person
   if(!withinFirstMonths(m, ATT_WATCH_MONTHS)) return null;
   const run = attendanceDropRun(m);
   if(!run) return null;
@@ -8073,6 +8006,7 @@ function setRetTodayView(v){
   document.getElementById('retTodayMoves').classList.toggle('hide', v!=='moves');
   document.getElementById('retTodayTable').classList.toggle('hide', v!=='table');
   if(v==='table') renderRetentionTable();
+  navSoon();
 }
 
 function renderRetentionToday(){
@@ -8086,8 +8020,8 @@ function renderRetentionToday(){
 
   const tally = document.getElementById('retTodayCount');
   if(tally) tally.textContent = retJobs().filter(jobNow).length;
-  const jobs = retJobs(true), of = (...kinds)=> jobs.filter(j=>kinds.includes(j.kind)), egRows = birthdayExampleTasks('retention');
-  if(!jobs.length && !egRows.length){
+  const jobs = retJobs(true), of = (...kinds)=> jobs.filter(j=>kinds.includes(j.kind));
+  if(!jobs.length){
     list.innerHTML = `<div class="empty"><div class="big">All caught up.</div>
       Nothing due for a member right now. The quiet weeks are the ones that keep people — check the Members tab to see where everyone sits.</div>` + retDoneTodayHtml();
     return;
@@ -8097,8 +8031,8 @@ function renderRetentionToday(){
   const cards = of('touch','welcome','anniversary').filter(isCard).sort(jobSort), left = cards.filter(j=>!isHeld(jobId(j),j.key)), late = left.filter(j=>j.late>0).length;
   list.innerHTML = jobGroup('Voice notes', of('touch').filter(j=>!isCard(j)).sort(jobSort))
     + jobGroup('Catch-ups', of('catchup','booking'))
-    + jobGroup('At risk: check in with them', of('risk','alert'), false, taQuietWeeksHtml())
-    + birthdayGroupHtml(of('birthday').sort(jobSort), egRows, 'retention')
+    + (of('risk','alert').length ? `<div id="retRisk">${jobGroup('At risk: check in with them', of('risk','alert'), false, taQuietWeeksHtml())}</div>` : '')
+    + jobGroup('Birthdays this week', of('birthday').sort(jobSort))
     + (cards.length ? `<details class="job-fold"${retCardsOpen?' open':''} ontoggle="retCardsOpen=this.open"><summary><span>Cards and gifts to send</span><span class="gcount">${left.length}</span>${late?`<span class="overdue-flag">${late} late</span>`:''}</summary>${cards.map(j=>jobRow(j)).join('')}</details>` : '')
     + retDoneTodayHtml();
 }
@@ -8122,8 +8056,8 @@ function renderRetentionTable(){
     const cells = MEMBER_JOURNEY.map(c=>{
       const st = memberCellStatus(m,c);
       const glyph = st==='done'?'✓' : st==='missed'?'✕' : st==='overdue'?'!' : st==='due'?'•' : '–';
-      const title = esc(ciName(m.name)+', '+c.title+': '+(CELL_WORD[st]||st));
-      return `<td><button type="button" class="cell ${st}" title="${title}" aria-label="${title}" onclick="retTableCellTap('${m.id}','${c.id}')">${glyph}</button></td>`;
+      const title = esc(ciName(m.name)+', '+c.title+': '+cellWord(st,c.id));
+      return `<td data-l="${MEMBER_COL_LABEL[c.id]}"><button type="button" class="cell ${st}" title="${title}" aria-label="${title}" onclick="retTableCellTap('${m.id}','${c.id}')">${glyph}</button></td>`;
     }).join('');
     const meta = (m.coach?'Coach '+esc(m.coach):'') + (m.joined?` · joined ${fmt(m.joined)}`:'');
     return `<tr>
@@ -8137,11 +8071,11 @@ function renderRetentionTable(){
   host.innerHTML = `${now.length ? table(now) : ''}${foldHtml('retention', 'Left', past.length, ()=>table(past))}
     <div class="tbl-legend">
       <span><i class="done"></i> Done ✓</span>
-      <span><i class="missed"></i> Couldn’t reach them ✕</span>
+      <span><i class="missed"></i> ✕ Card or gift not sent. Under Day 30 and Day 60, couldn’t reach them</span>
       <span><i class="due"></i> Due today</span>
       <span><i class="overdue"></i> Late</span>
       <span><i class="future"></i> Not yet due</span>
-      <span>· Tap a square to change it: done, couldn’t reach them, then empty</span>
+      <span>Tap a square to change it: done, ✕, then empty</span>
     </div>`;
 }
 
@@ -8262,7 +8196,7 @@ function attendanceSpark(m, n){
 
 /* ======================= ATTENDANCE FROM TEAMUP =======================
    The morning job (attendance-sync-background) writes who our members are (GHL `member`), when
-   their membership started (TeamUp), and how many sessions they attended each week. Everything
+   their membership started (GoTeamUp), and how many sessions they attended each week. Everything
    below only reads it. A member's weeks start on the Monday after they join, the same way the
    rest of the tracker counts them, and their first 90 days is their first 13 of those weeks.
    The week we are in is shown but never averaged: it isn't over. */
@@ -8270,13 +8204,14 @@ const TA_FIRST_WEEKS = 13, TA_QUIET_DAYS = 14;
 let taView = 'first90';
 function setTaView(v){
   taView = v;
+  const sec = document.getElementById('view-ret-attendance'); if(sec) sec.classList.toggle('on-risk', v==='risk');
   document.querySelectorAll('[data-ta]').forEach(b=>b.setAttribute('aria-selected', b.dataset.ta===v ? 'true':'false'));
-  renderAttendance();
+  renderAttendance(); navSoon();
 }
 function tuMembers(){ return (tuAtt && Array.isArray(tuAtt.members)) ? tuAtt.members : []; }
 /* Attended sessions that week. (Rows written before 25 Nov held [attended, missed]; only the first is ever read.) */
 function tuCount(tid, wk){ const w = tuAtt && tuAtt.weeks && tuAtt.weeks[tid]; const v = w && w[wk]; return Array.isArray(v) ? (+v[0]||0) : (+v||0); }
-/* A tracker member's TeamUp record: by email, else by name. */
+/* A tracker member's GoTeamUp record: by email, else by name. */
 function tuFor(m){
   if(!m || !tuAtt) return null;
   const em = m.email ? normName(m.email) : '', nm = normName(m.name);
@@ -8329,7 +8264,7 @@ function taInfo(t){
 }
 const TA_STATUS = {
   ok:{cls:'ok',label:'On track'}, new:{cls:'new',label:'Just started'}, quiet:{cls:'quiet',label:'Gone quiet'},
-  dropping:{cls:'slip',label:'Dropping'}, low:{cls:'slip',label:'Under 2 a week'}, unknown:{cls:'new',label:'Not on TeamUp'},
+  dropping:{cls:'slip',label:'Dropping'}, low:{cls:'slip',label:'Under 2 a week'}, unknown:{cls:'new',label:'Not on GoTeamUp'},
   risk:{cls:'slip',label:'At risk'}, nobook:{cls:'slip',label:'Nothing booked'}, check:{cls:'quiet',label:'Check their membership'}, staff:{cls:'new',label:'Staff'},
   paused:{cls:'paused',label:'Paused'}, left:{cls:'new',label:'Left'}, leaving:{cls:'new',label:'Leaving'}
 };
@@ -8349,14 +8284,14 @@ function renderAttendance(){
   const host = document.getElementById('taTable'); if(!host) return;
   const upd = document.getElementById('taUpdated');
   if(!tuAtt){
-    host.innerHTML = `<div class="tbl-scroll"><div class="ta-empty">Attendance comes from TeamUp every morning. The first load hasn't happened yet.</div></div>`;
+    host.innerHTML = `<div class="tbl-scroll"><div class="ta-empty">Attendance comes from GoTeamUp every morning. The first load hasn't happened yet.</div></div>`;
     document.getElementById('taStats').innerHTML=''; if(upd) upd.textContent=''; return;
   }
-  if(upd) upd.textContent = 'From TeamUp · updated '+new Date(tuAtt.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+  if(upd) upd.textContent = 'From GoTeamUp · updated '+new Date(tuAtt.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'});
   if(!taExtrasLoaded) taLoadExtras();
   const rows = tuMembers().map(t=>({t, i:taInfo(t)})).filter(r=>r.i.status!=='left');
   const first = rows.filter(r=>r.i.inFirst && !r.t.staff), risk = taRisk(), riskMap = taRiskMap();
-  const riskN = risk ? ['top','open','long','rest','fresh','check'].reduce((n,g)=>n+risk[g].length,0) : 0;
+  const riskN = taRiskCount(risk);
   // headline: new members (joined in the last 12 months), their average over their first 90 days so far
   const yearAgo = today0() - 365*86400000;
   const cohort = rows.filter(r=>!r.t.staff && r.t.since && Date.parse(r.t.since)>=yearAgo && r.i.avgFirst!==null && r.i.first.filter(w=>w!==thisWeekKey()).length>=2);
@@ -8364,7 +8299,7 @@ function renderAttendance(){
   document.getElementById('taStats').innerHTML = `<div class="ta-stats">
     <div class="ta-stat"><div class="v">${cohortAvg===null?'–':cohortAvg.toFixed(1)} <small>a week</small></div><div class="l" title="${cohort.length} members who joined in the last 12 months">New members, first 90 days</div></div>
     <div class="ta-stat"><div class="v">${first.length}</div><div class="l">In their first 90 days now</div></div>
-    <div class="ta-stat${risk && risk.top.length?' warn':''}"><div class="v">${risk?risk.top.length:'–'}</div><div class="l">To check in with (nothing booked, and gone quiet or coming less)</div></div>
+    <div class="ta-stat${risk && risk.top.length?' warn':''}"><div class="v">${risk?risk.top.length:'–'}</div><div class="l" title="Nothing booked, and gone quiet or coming less">To check in with</div></div>
   </div>`;
   document.getElementById('taN1').textContent = first.length;
   document.getElementById('taN2').textContent = riskN;
@@ -8380,7 +8315,7 @@ function renderAttendance(){
     return;
   }
   const isFirst = taView==='first90';
-  const head = `<thead><tr><th>Member</th><th>${isFirst?'Week':'Member since'}</th><th>${isFirst?'Average a week':'Average, last 8 weeks'}</th><th>Last 4 weeks</th><th>Last session</th><th>How they're doing</th></tr></thead>`;
+  const head = `<thead><tr><th>Member</th><th${isFirst?'':' class="lo"'}>${isFirst?'Week':'Member since'}</th><th>${isFirst?'Average a week':'Average, last 8 weeks'}</th><th>Last 4 weeks</th><th>Last session</th><th>How they're doing</th></tr></thead>`;
   const body = list.map(({t,i})=>{
     const second = (isFirst || i.inFirst)
       ? `<div class="ta-wk">Week ${i.weekNo} of ${TA_FIRST_WEEKS}</div><div class="ta-prog" aria-hidden="true"><i style="width:${Math.round(i.weekNo/TA_FIRST_WEEKS*100)}%"></i></div>`
@@ -8388,7 +8323,7 @@ function renderAttendance(){
     const wks = i.recent4.length ? `<span class="ta-weeks" aria-label="Last ${i.recent4.length} weeks: ${i.recent4.join(', ')}">${i.recent4.map(n=>`<span${n===0?' class="z"':''}>${n}</span>`).join('')}</span>` : '<span class="ta-last">–</span>';
     return `<tr tabindex="0" onclick="openTaProfile('${esc(t.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaProfile('${esc(t.id)}')}" aria-label="Open ${esc(ciName(t.name))}">
       <td class="ta-who"><div class="ta-name">${esc(ciName(t.name))}${taNoteBtn(t)}</div><div class="ta-plan">${esc(t.plan||'')}${t.paused?' · on hold':''}</div></td>
-      <td data-l="${isFirst||i.inFirst?'Week':'Member since'}">${second}</td><td data-l="${isFirst?'Average a week':'Average, last 8 weeks'}">${taAvgHtml(i)}</td><td data-l="Last 4 weeks">${wks}</td><td data-l="Last session">${taLastHtml(i)}</td><td class="ta-st">${taChip(i, riskMap[t.id])}</td></tr>`;
+      <td${isFirst?'':' class="lo"'} data-l="${isFirst||i.inFirst?'Week':'Member since'}">${second}</td><td data-l="${isFirst?'Average a week':'Average, last 8 weeks'}">${taAvgHtml(i)}</td><td data-l="Last 4 weeks">${wks}</td><td data-l="Last session">${taLastHtml(i)}</td><td class="ta-st">${taChip(i, riskMap[t.id])}</td></tr>`;
   }).join('');
   host.innerHTML = `<div class="tbl-scroll"><table class="ta">${head}<tbody>${body}</tbody></table></div>
     <p class="ta-foot">Counts sessions they <b>attended</b> (PT, BUILD, SWEAT, Capacity): not intros or reviews, and never no-shows or late cancels. <b>2 a week</b> is what we're looking for. <b>Gone quiet</b>: no session in ${TA_QUIET_DAYS} days. <b>Dropping</b>: three weeks each lower than the last, and now under 2. <b>Under 2 a week</b>: averaging less than 1.5. Who to message is on <b>At risk</b>. Tap a name for their weeks.</p>`;
@@ -8412,7 +8347,7 @@ function taChartHtml(t, keys, opts){
 
 /* ===== Actions (left / pause / resume) and notes, per member =====
    Actions: the request goes into the 'member-actions' row and member-actions.js does it in GHL,
-   TeamUp and Trainerize, then puts a "check payment" task on Ash. Money is never moved from here.
+   GoTeamUp and Trainerize, then puts a "check payment" task on Ash. Money is never moved from here.
    Notes live in GHL (see notesShow). The 'member-notes' row now only logs "Checked in" ticks,
    plus any older notes not copied to GHL yet. */
 let taActions = { items: [] }, taNotes = {}, taExtrasLoaded = false, taPanel = null, taResult = null, taMenu = false;
@@ -8447,10 +8382,10 @@ function taPanelHtml(t){
   if(!taPanel) return '';
   const first = esc(t.name.split(' ')[0]);
   const what = {
-    left: { h:`Mark ${first} as left?`, li:["Takes <b>member</b> off in GHL and stops their member emails","Ends their TeamUp membership today so they can't book (not if TeamUp bills them, that's left for Ash)","Switches off their Trainerize","Puts a task on Ash to check and stop any payment"], btn:'Yes, mark as left', cls:'warn' },
-    pause30: { h:`Pause ${first} for 30 days?`, li:["Starts the pause in GHL (the usual 30-day pause)","Puts their TeamUp membership on hold for 30 days","Puts a task on Ash to move their next payment"], btn:'Pause 30 days', cls:'primary' },
-    pause60: { h:`Pause ${first} for 60 days?`, li:["Starts the pause in GHL (the usual 60-day pause)","Puts their TeamUp membership on hold for 60 days","Puts a task on Ash to move their next payment"], btn:'Pause 60 days', cls:'primary' },
-    resume: { h:`Bring ${first} back now?`, li:["Ends the pause in GHL straight away","Ends their TeamUp hold today","Puts a task on Ash to move their payment back if it was moved"], btn:'Yes, resume now', cls:'primary' }
+    left: { h:`Mark ${first} as left?`, li:["Takes <b>member</b> off in GHL and stops their member emails","Ends their GoTeamUp membership today so they can't book (not if GoTeamUp bills them, that's left for Ash)","Switches off their Trainerize","Puts a task on Ash to check and stop any payment"], btn:'Yes, mark as left', cls:'warn' },
+    pause30: { h:`Pause ${first} for 30 days?`, li:["Starts the pause in GHL (the usual 30-day pause)","Puts their GoTeamUp membership on hold for 30 days","Puts a task on Ash to move their next payment"], btn:'Pause 30 days', cls:'primary' },
+    pause60: { h:`Pause ${first} for 60 days?`, li:["Starts the pause in GHL (the usual 60-day pause)","Puts their GoTeamUp membership on hold for 60 days","Puts a task on Ash to move their next payment"], btn:'Pause 60 days', cls:'primary' },
+    resume: { h:`Bring ${first} back now?`, li:["Ends the pause in GHL straight away","Ends their GoTeamUp hold today","Puts a task on Ash to move their payment back if it was moved"], btn:'Yes, resume now', cls:'primary' }
   }[taPanel];
   return `<div class="ta-confirm" role="group" aria-label="${what.h}"><h5>${what.h}</h5><ul>${what.li.map(x=>'<li>'+x+'</li>').join('')}</ul>
     <div class="row"><span style="flex:1"></span>
@@ -8532,7 +8467,10 @@ function taRisk(){
   });
   const longest = (a,b)=> b.away-a.away;
   out.top.sort((a,b)=> b.quiet90-a.quiet90 || (a.quiet90 ? longest(a,b) : b.drop-a.drop || longest(a,b)));
-  out.rest = out.rest.concat(out.top.splice(TA_RISK_TOP)).sort(longest);
+  // someone with a voice note or card due today is already being looked after: no second message
+  const busy = new Set(out.top.length ? retention.filter(m=>memberJobsToday(m,true).length).map(m=>(tuFor(m)||{}).id) : []), twice = out.top.filter(r=>busy.has(r.t.id));
+  out.top = out.top.filter(r=>!busy.has(r.t.id));
+  out.rest = out.rest.concat(twice, out.top.splice(Math.max(0, TA_RISK_TOP-riskDoneThisWeek()))).sort(longest);
   out.open.sort((a,b)=> b.openGym-a.openGym);
   out.long.sort((a,b)=> a.away-b.away);                                     // the ones easiest to win back first
   out.check.sort(longest); out.fresh.sort(longest);
@@ -8619,23 +8557,32 @@ function taSpan(keys){
   const f = t => new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   return f(isoWeekStart(keys[0])) + ' – ' + f(isoWeekStart(keys[keys.length-1]) + 6*86400000);
 }
+/* The one line a phone shows, the same words as Today's moves. */
+const taRiskLine = (r,opts={}) => `${opts.open?`Open gym ${r.openGym===1?'once':r.openGym+' times'} in 2 weeks`:opts.fresh?'Joined '+daysWord(r.joinedDays)+' ago':r.quiet90?'Gone quiet in their first 90 days':taSessions(r.last4)+' in 4 weeks, was '+r.prev4} <span class="job-day">${lastSeenWord(r.i.daysSince)}</span>`;
 function taRiskTable(list, opts){
   if(!list.length) return '';
-  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th>${opts.open?'Open gym, last 2 weeks':'Booked, next 7 days'}</th>${opts.top?'<th></th>':''}</tr></thead>`;
+  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th${opts.open?'':' class="lo"'}>${opts.open?'Open gym, last 2 weeks':'Booked, next 7 days'}</th>${opts.top?'<th></th>':''}</tr></thead>`;
   const body = list.map(r=>{
     const ch = r.drop>0 ? `<span class="ta-avg low">−${r.drop}</span>` : r.drop<0 ? `<span class="ta-avg good">+${-r.drop}</span>` : '<span class="ta-last">same</span>';
     const checked = r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS ? `<div class="ta-plan">Checked in ${r.checked===0?'today':r.checked===1?'yesterday':r.checked+' days ago'}</div>` : '';
     return `<tr tabindex="0" onclick="openTaProfile('${esc(r.t.id)}')" onkeydown="if(event.key==='Enter'){openTaProfile('${esc(r.t.id)}')}">
-      <td class="ta-who"><div class="ta-name">${esc(ciName(r.t.name))}${taNoteBtn(r.t)}</div><div class="ta-plan">${esc(r.t.plan||'')}${opts.fresh?' · joined '+r.joinedDays+' days ago':''}${opts.top&&r.quiet90?' · in their first 90 days':''}</div>${checked}</td>
+      <td class="ta-who"><div class="ta-name">${esc(ciName(r.t.name))}${taNoteBtn(r.t)}</div><div class="ta-line">${taRiskLine(r,opts)}</div><div class="ta-plan">${esc(r.t.plan||'')}${opts.fresh?' · joined '+r.joinedDays+' days ago':''}${opts.top&&r.quiet90?' · in their first 90 days':''}</div>${checked}</td>
       <td data-l="Last session">${taLastHtml(r.i)}</td>
       <td data-l="Last 4 weeks"><span class="ta-avg">${r.last4}</span></td>
       <td data-l="4 weeks before"><span class="ta-last">${r.prev4}</span></td>
       <td data-l="Change">${ch}</td>
-      ${opts.open?`<td data-l="Open gym, last 2 weeks"><span class="ta-avg">${r.openGym}</span></td>`:'<td data-l="Booked, next 7 days"><span class="ta-weeks"><span class="z">0</span></span></td>'}
-      ${opts.top?`<td class="ta-st" onclick="event.stopPropagation()"><button type="button" class="btn sm" onclick="taCopyMsg('${esc(r.t.id)}',this)">Copy message</button> <button type="button" class="btn sm ghost" onclick="taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button></td>`:''}
+      ${opts.open?`<td data-l="Open gym, last 2 weeks"><span class="ta-avg">${r.openGym}</span></td>`:'<td class="lo" data-l="Booked, next 7 days"><span class="ta-weeks"><span class="z">0</span></span></td>'}
+      ${opts.top?`<td class="ta-st" onclick="event.stopPropagation()"><button type="button" class="btn sm" onclick="taCopyMsg('${esc(r.t.id)}',this)">Copy message</button> <button type="button" class="btn sm primary" onclick="taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button></td>`:''}
     </tr>`;
   }).join('');
-  return `<div class="tbl-scroll"><table class="ta">${head}<tbody>${body}</tbody></table></div>`;
+  return `<div class="tbl-scroll risk-list"><table class="ta">${head}<tbody>${body}</tbody></table></div>`;
+}
+const taRiskCount = risk => risk ? ['top','open','long','rest','fresh','check'].reduce((n,g)=>n+risk[g].length,0) : 0;
+/* The groups under the ten. Open on a laptop; on a phone they're closed until somebody wants them, or searches. */
+const taFolds = {};
+function taFold(k, label, note, html, q){
+  const open = q ? true : k in taFolds ? taFolds[k] : !(typeof innerWidth!=='undefined' && innerWidth<640);
+  return `<details class="ta-fold"${open?' open':''}><summary onclick="taFolds['${k}']=!this.parentNode.open"><span>${label}</span><span class="gcount">${note}</span></summary>${html}</details>`;
 }
 function taRiskHtml(q){
   const risk = taRisk();
@@ -8643,18 +8590,18 @@ function taRiskHtml(q){
   const f = list => q ? list.filter(r=>normName(r.t.name).includes(q)) : list;
   const top = f(risk.top), open = f(risk.open), rest = f(risk.rest), fresh = f(risk.fresh), long = f(risk.long), check = f(risk.check);
   const sample = top[0] || rest[0];
-  return `<p class="sub" style="margin:0 0 12px">Members with <b>nothing booked in the next 7 days</b>, not counting staff or anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p>
+  const todo = riskJobLeft(), all = taRiskCount(risk);
+  return `<p class="ta-sum"><b>${todo}</b> to check in with, <b>${all}</b> with nothing booked</p>
+    <p class="sub ta-why">Members with <b>nothing booked in the next 7 days</b>, not counting staff or anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p>
     ${taQuietWeeksHtml()}
     <div class="group-label">Check in with these ${top.length}<span class="gcount">gone quiet in their first 90 days, then the biggest drops</span></div>
-    ${top.length ? taRiskTable(top, {top:true}) : `<div class="ta-empty">${q?'Nobody here matches that name.':'Nobody has gone quiet or dropped below 2 a week. 👍'}</div>`}
-    ${sample?`<div class="ta-confirm" style="margin-top:12px"><h5>The check-in message (tweak it for them before you send)</h5><p class="sub" style="margin:0;max-width:none">${esc(taCheckinMsg(sample.t)).replace(esc(String(sample.t.name).split(' ')[0]), '<b>[first name]</b>')}</p></div>`:''}
-    ${long.length?`<div class="group-label" style="margin-top:22px">Not been in for 8 weeks or more<span class="gcount">${long.length} · the message is different for these</span></div>${taRiskTable(long, {top:true})}`:''}
-    ${open.length?`<div class="group-label" style="margin-top:22px">Using open gym<span class="gcount">${open.length} · less of a worry, just see how they're getting on</span></div>${taRiskTable(open, {top:true, open:true})}`:''}
-    ${check.length?`<div class="group-label" style="margin-top:22px">Check their membership<span class="gcount">${check.length} · not seen for a year or more</span></div><p class="sub" style="margin:0 0 10px">Are they still paying? Tap a name to see their notes, or mark them as left.</p>${taRiskTable(check, {})}`:''}
-    <div class="group-label" style="margin-top:22px">Also no bookings<span class="gcount">${rest.length}</span></div>
-    ${rest.length ? taRiskTable(rest, {}) : '<div class="ta-empty">Nobody else.</div>'}
-    <div class="group-label" style="margin-top:22px">Joined in the last 30 days<span class="gcount">${fresh.length} · the onboarding journey looks after these</span></div>
-    ${fresh.length ? taRiskTable(fresh, {fresh:true}) : '<div class="ta-empty">Nobody new without a booking.</div>'}
+    ${top.length ? taRiskTable(top, {top:true}) : `<div class="ta-empty">${q?'Nobody here matches that name.':todo?'':'Nobody left to check in with this week. 👍'}</div>`}
+    ${sample?taFold('msg','The check-in message','tweak it for them before you send',`<div class="ta-confirm"><p class="sub" style="margin:0;max-width:none">${esc(taCheckinMsg(sample.t)).replace(esc(String(sample.t.name).split(' ')[0]), '<b>[first name]</b>')}</p></div>`,q):''}
+    ${long.length?taFold('long','Not been in for 8 weeks or more',`${long.length} · the message is different for these`,taRiskTable(long, {top:true}),q):''}
+    ${open.length?taFold('open','Using open gym',`${open.length} · less of a worry, just see how they're getting on`,taRiskTable(open, {top:true, open:true}),q):''}
+    ${check.length?taFold('check','Check their membership',`${check.length} · not seen for a year or more`,`<p class="sub" style="margin:0 0 10px">Are they still paying? Tap a name to see their notes, or mark them as left.</p>${taRiskTable(check, {})}`,q):''}
+    ${rest.length?taFold('rest','Also no bookings',String(rest.length),taRiskTable(rest, {}),q):''}
+    ${fresh.length?taFold('fresh','Joined in the last 30 days',`${fresh.length} · the onboarding journey looks after these`,taRiskTable(fresh, {fresh:true}),q):''}
     <p class="ta-foot">“Last 4 weeks” and “4 weeks before” count finished weeks only. Marking someone <b>Checked in</b> adds an Attendance note and takes them off the ten for 7 days.</p>`;
 }
 
@@ -8664,9 +8611,9 @@ function openTaProfile(id, keep){
   if(!keep){ taPanel = null; taResult = null; taMenu = false; }
   taOpen = id;
   const i = taInfo(t), now = thisWeekKey(), st = taState(t.id);
-  const since = t.since ? new Date(t.since).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'start date not in TeamUp';
+  const since = t.since ? new Date(t.since).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'start date not in GoTeamUp';
   let html = `<div class="ta-ph"><div><h3 id="taProfileName">${esc(ciName(t.name))}</h3>
-      <div class="meta">${esc(t.plan||'No plan on TeamUp')}${t.paused?' · on hold':''} · Member since ${esc(since)}</div></div>
+      <div class="meta">${esc(t.plan||'No plan on GoTeamUp')}${t.paused?' · on hold':''} · Member since ${esc(since)}</div></div>
       <button type="button" class="btn sm ghost" onclick="closeTaProfile()">Close</button></div>
     <div style="margin-top:10px">${taChip(i, taRiskMap()[t.id])}${st.pausedUntil?` <span class="ta-last" style="margin-left:6px">until ${esc(new Date(st.pausedUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div>`;
   const card = retention.find(m=>!m.left && tuFor(m)===t);
@@ -8684,7 +8631,7 @@ function openTaProfile(id, keep){
   if(taResult) html += `<div class="ta-result ${taResult.ok?'ok':'bad'}" role="status"><b>${taResult.ok?'Done':'That didn\'t work'}</b>${taResult.lines.map(esc).join('<br>')}${taResult.ok?'<br>Ash has a task to check the payment.':''}</div>`;
   if(st.left) html += `<div class="ta-result ok" role="status"><b>Marked as left</b>They'll drop off this list after tomorrow morning's update.</div>`;
   if(!t.tid){
-    html += `<div class="ta-sec"><p class="sub" style="margin:0">We couldn't find ${esc(t.name.split(' ')[0])} on TeamUp with the email in GHL${t.email?' ('+esc(t.email)+')':''}. Once the emails match, their weeks show up here the next morning.</p></div>`;
+    html += `<div class="ta-sec"><p class="sub" style="margin:0">We couldn't find ${esc(t.name.split(' ')[0])} on GoTeamUp with the email in GHL${t.email?' ('+esc(t.email)+')':''}. Once the emails match, their weeks show up here the next morning.</p></div>`;
   } else {
     // first 90 days: always 13 columns, the ones still to come drawn as dashed outlines
     const firstKeys = i.first.concat(Array(Math.max(0, TA_FIRST_WEEKS - i.first.length)).fill(null));
@@ -8705,7 +8652,7 @@ function openTaProfile(id, keep){
       <div>Sessions in first 90 days<b>${total}</b></div></div>`;
   }
   html += taNotesHtml();
-  html += `<p class="ta-foot">From TeamUp, updated ${esc(new Date(tuAtt.updated).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}. Sessions attended only, never no-shows or late cancels. The week in progress is shown lighter and isn't in any average.</p>`;
+  html += `<p class="ta-foot">From GoTeamUp, updated ${esc(new Date(tuAtt.updated).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}. Sessions attended only, never no-shows or late cancels. The week in progress is shown lighter and isn't in any average.</p>`;
   document.getElementById('taProfileBody').innerHTML = html;
   document.getElementById('taProfileBg').classList.add('show');
   taNotesMount(t);
@@ -9205,32 +9152,36 @@ async function shiftHomeLoad(force){
 /* The week's At Risk check-ins: a job for the whole team, on home from Monday until ten people have
    been checked in with, or nobody's left. "Checked in" on the report is what counts them off. */
 let riskReadAt = 0;
-function riskJobLeft(){
-  const risk = taRisk(); if(!risk) return 0;
+function riskDoneThisWeek(){
   const mon = new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
-  const did = tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && !/open gym|been away a while/i.test(x.text) && Date.parse(x.at)>=+mon)).length;
-  return Math.max(0, Math.min(risk.top.length, TA_RISK_TOP-did));
+  return tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && !/open gym|been away a while/i.test(x.text) && Date.parse(x.at)>=+mon)).length;
 }
+/* How many are left: the ones listed on Today's moves and on the At risk report, so all three agree. */
+function riskJobLeft(){ return retJobs().filter(j=>j.kind==='risk').length; }
 /* It's a Monday job, done by the end of Tuesday. */
 function riskJobLate(d=new Date()){ return d.getDay()!==1 && d.getDay()!==2; }
 function riskJobHtml(){
   // who's been checked in with is read fresh now and then, so another coach's ticks count here too
   if(me && Date.now()-riskReadAt > 5*60000){ riskReadAt = Date.now(); taLoadExtras(true).then(()=>{ if(taExtrasLoaded) renderAll(); }); }
   const n = me && taExtrasLoaded ? riskJobLeft() : 0, late = riskJobLate();
-  return n ? `<button type="button" class="sh-job${late?' late':''}" onclick="shGo('risk')"><span><b>${late?'Overdue: check':'Check'} in with ${n} at risk member${n===1?'':'s'}</b><small>${late?'This was due by the end of Tuesday':'Every Monday, done by the end of Tuesday'}</small></span><span class="go">Open <span aria-hidden="true">→</span></span></button>` : '';
+  return n ? `<button type="button" class="sh-job${late?' late':''}" onclick="riskGo()"><span><b>${late?'Overdue: check':'Check'} in with ${n} at risk member${n===1?'':'s'}</b><small>${late?'This was due by the end of Tuesday':'Every Monday, done by the end of Tuesday'}</small></span><span class="go">Open <span aria-hidden="true">→</span></span></button>` : '';
+}
+/* The checklists for your own shifts, and one card for everyone else's that were missed. */
+function shiftMineRow(s){
+  return `<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span>
+      <b>${s.late?'Overdue: complete':'Complete'} your post-session checklist</b>
+      <small>${esc(shTitle(s))}, ${shDay(s,{day:'numeric',month:'short'})}${s.coaches.length>1?' · one between '+esc(shNames(s.coaches)):''}</small></span>
+      <span class="go">Start <span aria-hidden="true">→</span></span></button>`;
+}
+function shiftMissedHtml(){
+  const l = shHome.missed||[]; if(!l.length) return '';
+  const who = [...new Set(l.flatMap(s=>s.coaches||[]))];
+  return `<button type="button" class="sh-job late" onclick="shiftNotes();window.scrollTo&&window.scrollTo(0,0)"><span>
+      <b>${l.length} checklist${l.length===1?'':'s'} missed</b><small>${esc(l.map(shTitle).slice(0,3).join(', '))}${l.length>3?' and '+(l.length-3)+' more':''}${who.length?' · '+esc(shNames(who)):''}</small></span>
+      <span class="go">Open <span aria-hidden="true">→</span></span></button>`;
 }
 function renderShiftHome(){
-  const el = document.getElementById('homeShift'); if(!el) return;
-  const row = (s, mine) => `<button type="button" class="sh-job${s.late?' late':''}" onclick="shiftOpen('${esc(s.id)}')"><span>
-      <b>${mine?(s.late?'Overdue: complete':'Complete')+' your post-session checklist':'Checklist missed: '+esc(shTitle(s))}</b>
-      <small>${mine ? esc(shTitle(s))+', '+shDay(s,{day:'numeric',month:'short'})+(s.coaches.length>1?' · one between '+esc(shNames(s.coaches)):'') : shDay(s,{day:'numeric',month:'short'})+' · '+esc(shNames(s.coaches))}</small></span>
-      <span class="go">${mine?'Start':'Open'} <span aria-hidden="true">→</span></span></button>`;
-  let tried = false; try{ tried = !!localStorage.getItem('bsj_practised'); }catch(e){}
-  const practice = me && me.role==='owner' ? `<button type="button" class="sh-job" onclick="shiftOpen('practice')"><span><b>Complete your post-session checklist</b><small>Practice. Only you can see this, and nothing gets sent</small></span><span class="go">Start <span aria-hidden="true">→</span></span></button>` : '';
-  // once it's been done, it moves out of the way to the bottom
-  const low = document.getElementById('homePractice'); if(low) low.innerHTML = tried ? practice.replace('class="sh-job"','class="sh-job quiet"') : '';
-  el.innerHTML = (tried?'':practice) + shHome.mine.map(s=>row(s,true)).join('') + shHome.missed.map(s=>row(s,false)).join('') + riskJobHtml();
-  homeLeadShow();
+  homeListShow(); homeLeadShow();
   const n = document.getElementById('shiftCount');
   if(n){ n.textContent = shHome.mine.length; n.classList.toggle('hide', !shHome.mine.length); navPaint(); }
 }
@@ -9319,10 +9270,15 @@ function shFollowHtml(ref, n){
   return `<div class="sh-follow"><label><input type="checkbox" ${n.follow?'checked':''} onchange="shFollow(${r},this.checked)"> Needs following up</label>
     ${n.follow?`<select aria-label="Who's following it up" onchange="shWho(${r},this.value)">${sf.team.map(t=>`<option${t===n.who?' selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</div>`;
 }
+/* Home's card: straight to the people it's counting. */
+function riskGo(){
+  homeGo('retention'); renderRetentionToday();
+  const el = document.getElementById('retRisk'); if(el && el.scrollIntoView) el.scrollIntoView({ block:'start' });
+}
 function shGo(where){
   shDraftSave();
   if(where==='today'){ activeTab.onboarding='today'; showTracker('onboarding'); return; }
-  activeTab.retention='ret-attendance'; showTracker('retention'); setTaView(where==='risk'?'risk':'first90');
+  activeTab.retention='ret-attendance'; showTracker('retention'); setTaView('first90');
 }
 function shQuestionHtml(it){
   const a = sf.a[it.id]||{}, why = (sf.bad||{})[it.id], bad = why ? ' bad' : '', whyHtml = why ? `<div class="sh-why">${esc(why)}</div>` : '';
@@ -9437,6 +9393,7 @@ function shiftListHtml(){
 function renderShifts(){
   const el = document.getElementById('shiftBody'); if(!el) return;
   el.innerHTML = sh.mode==='form' && sf ? shiftFormHtml() : shiftListHtml();
+  navSoon();
 }
 
 /* ---------------- shared ---------------- */
@@ -9444,7 +9401,7 @@ function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp
 function stripTags(s){ return (s==null?'':String(s)).replace(/<[^>]*>/g,''); }
 
 function renderAll(){
-  renderConvBar(); renderToday(); renderCheckins(); renderMembers(); renderPerson(); renderBirthdays(); renderPlaybook();
+  renderConvBar(); renderToday(); renderCheckins(); renderMembers(); renderBirthdays(); renderPlaybook();
   renderRetentionToday(); renderRetentionMembers(); renderAttendance(); renderCatchups();
   if(todayView==='table') renderMemberTable();
   if(retTodayView==='table') renderRetentionTable();
@@ -9476,13 +9433,15 @@ function homeJobs(){
 }
 /* From week 5 on, nobody has said what they decided yet. */
 function decisionsDue(){ return members.filter(chatDue).sort((a,b)=> (a.day0||0)-(b.day0||0)); }
-const HOME_ROWS = { start:8, mine:8, team:5, chat:5 };
+const HOME_ROWS = { start:8, mine:10, team:5, chat:5 };
 const homeAll = new Set();
 function homeMore(k){ homeAll.add(k); renderHome(); }
-function homeGroup(k, label, rows, html){
+/* `rows` are things to draw, each { html, todo }: a row ticked a moment ago is still there with its
+   Undo, but it's off the number. */
+function homeGroup(k, label, rows){
   if(!rows.length) return '';
-  const show = homeAll.has(k) ? rows : rows.slice(0, HOME_ROWS[k]), more = rows.length-show.length;
-  return `<div class="group-label">${label}<span class="gcount">${rows.length}</span></div>` + show.map(html).join('')
+  const show = homeAll.has(k) ? rows : rows.slice(0, HOME_ROWS[k]+rows.filter(r=>r.card).length), more = rows.length-show.length;
+  return `<div class="group-label">${label}<span class="gcount">${rows.filter(r=>r.todo).length}</span></div>` + show.map(r=>r.html()).join('')
     + (more ? `<button type="button" class="home-more" onclick="homeMore('${k}')">Show ${more} more</button>` : '');
 }
 function decisionRow(m){
@@ -9496,16 +9455,29 @@ function startAskRow(m){
       <span class="urgent-who"><b>${esc(ciName(m.name))}</b><span class="ttl">Do their six weeks start now or on ${fmt(ASK_SIX)}?</span></span>
       <span class="job-who${isMine(m.coach)?' me':''}">${esc(m.coach||ANYONE)}</span></button>`;
 }
-function homeUrgentHtml(){
-  const jobs = homeJobs(), row = j=>jobRow(j,true), who = j=>jobSpec(j).who;
-  const mine = me ? jobs.filter(j=>isMine(who(j))) : [], team = jobs.filter(j=>!mine.includes(j));
-  return homeGroup('start','Start date needed',members.filter(needsStartAnswer),startAskRow) + homeGroup('mine','Yours',mine,row) + homeGroup('team', mine.length?'Rest of the team':'For the team',team,row) + homeGroup('chat','Decisions needed',decisionsDue(),decisionRow);
+/* Who each thing on Home belongs to, worked out once. The headline counts `mine` and nothing else, so
+   it's always the number of things under "Yours". */
+function homeLists(){
+  const row = j=>({ html:()=>jobRow(j,true), todo:!isHeld(jobId(j),j.key), late:j.late>0 }), card = html=>({ html:()=>html, todo:true, card:true });      // the big cards are on top of the five
+  const ask = html=>m=>({ html:()=>html(m), todo:true }), own = m=>isMine(m.coach);
+  const jobs = homeJobs(), mineJobs = me ? jobs.filter(j=>isMine(jobSpec(j).who)) : [];
+  const starts = members.filter(needsStartAnswer), chats = decisionsDue();
+  return {
+    mine: (shHome.mine||[]).map(s=>({ html:()=>shiftMineRow(s), todo:true, late:s.late })).concat(mineJobs.map(row), starts.filter(own).map(ask(startAskRow)), chats.filter(own).map(ask(decisionRow))),
+    team: [riskJobHtml(), shiftMissedHtml()].filter(Boolean).map(card).concat(jobs.filter(j=>!mineJobs.includes(j)).map(row)),
+    start: starts.filter(m=>!own(m)).map(ask(startAskRow)), chat: chats.filter(m=>!own(m)).map(ask(decisionRow))
+  };
 }
+function homeUrgentHtml(){
+  const l = homeLists();
+  return homeGroup('mine','Yours',l.mine) + homeGroup('team', l.mine.length?'Rest of the team':'For the team',l.team)
+    + homeGroup('start','Start date needed',l.start) + homeGroup('chat','Decisions needed',l.chat);
+}
+function homeListShow(){ const el = document.getElementById('homeUrgent'); if(el) el.innerHTML = homeUrgentHtml(); }
 function homeLeadShow(){ const lead = document.getElementById('homeLead'); if(lead) lead.innerHTML = homeLead(); }
-/* "Dan, 4 to do today, 2 late": your own jobs, and your own checklists. */
+/* "Dan, 4 to do today, 2 late": everything under "Yours". */
 function homeLead(){
-  const mine = homeJobs().filter(j=>!isHeld(jobId(j),j.key) && isMine(jobSpec(j).who)), shifts = (shHome.mine||[]);
-  const n = mine.length+shifts.length, late = mine.filter(j=>j.late>0).length+shifts.filter(x=>x.late).length;
+  const mine = homeLists().mine.filter(r=>r.todo), n = mine.length, late = mine.filter(r=>r.late).length;
   const who = me && me.name ? me.name+', ' : '';
   return !n ? (who ? who+'nothing with your name on it today' : 'Today') : `${who}${n} to do today${late?`, <span class="is-late">${late} late</span>`:''}`;
 }
@@ -9518,9 +9490,6 @@ function renderHome(){
   const d = document.getElementById('homeDate');
   if(d) d.textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   renderShiftHome();
-  homeLeadShow();
-  const urgent = document.getElementById('homeUrgent');
-  if(urgent) urgent.innerHTML = homeUrgentHtml();
 }
 
 /* The Birthdays dot, on both trackers. Present in the markup either way; .on is what makes
@@ -9550,20 +9519,21 @@ const TRACKER_LABEL = {
 };
 let tracker = null;                                          // null = the home screen
 const activeTab = { onboarding:'today', retention:'ret-today', shifts:'shifts' };
+let winStack = [], navAt = null, navWait = false, navTimer = null, navReady = false, navY = 0;     // navAt: the step of the browser's history we're on (see navSync)
 
 /* Go into a tracker, and come back out. Which tab you were on inside each one survives the
    round trip — leaving Onboarding on the Playbook and coming back puts you on the Playbook —
    because that is per-visit convenience, not a remembered preference. */
-/* The menu: a section's name in the side menu, or its button along the bottom of a phone. It takes
-   you to wherever you last were in there. */
+/* The menu: a section's name in the side menu, or its button along the bottom of a phone. It opens
+   where its number is: Today's moves, or Shift notes in Team. Back returns to the tab you were on. */
 function movesFirst(view){
   if(view==='today') setTodayView('moves');
   if(view==='ret-today') setRetTodayView('moves');
 }
 function navGo(which){
   if(!which) goHome();
-  else if(which==='shifts' && activeTab.shifts==='shifts') shiftNotes();
-  else { movesFirst(activeTab[which]); showTracker(which); }
+  else if(which==='shifts') shiftNotes();
+  else homeGo(which);
   if(window.scrollTo) window.scrollTo(0,0);
 }
 /* What's waiting in each section, on its name and on the phone bar: the same number its Today shows. */
@@ -9645,6 +9615,7 @@ function setTab(which, view){
         b.setAttribute('aria-selected', b.dataset.view===view ? 'true' : 'false'));
     }
   }
+  navSoon();
   return tk ? view : null;
 }
 
@@ -9726,6 +9697,97 @@ document.querySelectorAll('nav.tabs button').forEach(b=>{
 goHome();
 renderHome();
 
+/* ---------------- Back, and an address for every screen ----------------
+   Each screen has its own address after the #, so Back and a phone's swipe back go to the screen
+   before instead of leaving. An open window adds one step of its own, at the same address, so Back
+   closes that first. Nobody's name or id ever goes in an address.
+
+   Nothing else has to know about this: screens and windows open and close as they always did, and
+   navSync() looks at what's showing a moment later and brings the history into line. */
+const SCREENS = [                                            // address, section, tab, and which half of it
+  ['onboarding/today','onboarding','today','moves'], ['onboarding/whole-journey','onboarding','today','table'],
+  ['onboarding/check-ins','onboarding','checkins'], ['onboarding/challengers','onboarding','members'], ['onboarding/playbook','onboarding','playbook'],
+  ['retention/today','retention','ret-today','moves'], ['retention/whole-journey','retention','ret-today','table'], ['retention/members','retention','ret-members'],
+  ['retention/attendance','retention','ret-attendance','first90'], ['retention/at-risk','retention','ret-attendance','risk'], ['retention/all-members','retention','ret-attendance','all'],
+  ['retention/catch-ups','retention','ret-catchups'],
+  ['team/shift-notes','shifts','shifts','list'], ['team/checklist','shifts','shifts','form'], ['team/birthdays','shifts','birthdays'], ['team/imports','shifts','imports']
+];
+const OLD_ADDRESS = [[/^check-?ins$/i,'onboarding/check-ins'], [/^shift-notes$/i,'team/shift-notes']];      // people have these bookmarked
+function navHalf(tab){ return tab==='today' ? todayView : tab==='ret-today' ? retTodayView : tab==='ret-attendance' ? taView : tab==='shifts' ? (sh.mode==='form' && sf ? 'form' : 'list') : undefined; }
+/* The address of what's on screen now. Home is the plain address. */
+function navAddress(){
+  if(!tracker) return '';
+  const tab = activeTab[tracker], half = navHalf(tab);
+  return (SCREENS.find(x=>x[1]===tracker && x[2]===tab && x[3]===half)||SCREENS.find(x=>x[2]===tab))[0];
+}
+function navRead(hash){
+  const h = String(hash||'').replace(/^#/,''), old = OLD_ADDRESS.find(x=>x[0].test(h)), a = old ? old[1] : h.toLowerCase();
+  return SCREENS.some(x=>x[0]===a) ? a : '';
+}
+/* Put the screen at this address up. */
+function navShow(a){
+  const x = SCREENS.find(y=>y[0]===a);
+  if(!x){ goHome(); return; }
+  const [, tk, tab, half] = x;
+  if(tab==='shifts'){                                        // a checklist half filled in is still there; a sent one isn't
+    if(half==='form' && sf){ sh.mode='form'; activeTab.shifts='shifts'; showTracker('shifts'); renderShifts(); }
+    else shiftNotes();
+    return;
+  }
+  if(tab==='today') setTodayView(half); if(tab==='ret-today') setRetTodayView(half); if(tab==='ret-attendance') setTaView(half);
+  activeTab[tk] = tab; showTracker(tk);
+}
+const WINDOWS = {                                            // what Back does to each: the forms and notes ask first if something's unsaved
+  ciBg:()=>ciClose(), findBg:()=>closeFind(), taProfileBg:()=>closeTaProfile(), cuModalBg:()=>cuClose(), importBg:()=>closeImport(),
+  notesBg:()=>closeNotes(), modalBg:()=>formLeave('modalBg'), extBg:()=>formLeave('extBg'), fuBg:()=>formLeave('fuBg'), retModalBg:()=>formLeave('retModalBg')
+};
+const winOpen = id => { const e = document.getElementById(id); return !!e && e.classList.contains('show'); };
+function winList(){
+  winStack = winStack.filter(winOpen);
+  Object.keys(WINDOWS).forEach(id=>{ if(winOpen(id) && !winStack.includes(id)) winStack.push(id); });
+  return winStack;
+}
+const navOff = () => !navReady || leaving || typeof history==='undefined' || !history.pushState || /^#step-/.test(location.hash||'') || !!(document.body && document.body.classList.contains('touring'));
+function navPut(how, a, win, y){
+  navAt = { bsj:1, a, win, y:y||0 };
+  history[how==='push'?'pushState':'replaceState'](navAt, '', location.pathname+(location.search||'')+(a?'#'+a:''));
+}
+function navSoon(){ if(navTimer===null && navReady && typeof setTimeout==='function') navTimer = setTimeout(()=>{ navTimer = null; navSync(); }, 0); }
+function navSync(){
+  if(navOff()){ if(navReady) navAt = null; return; }
+  if(navWait) return;                                        // a step back is on its way; navPop carries on from there
+  const a = navAddress(), open = winList().length;
+  if(!navAt){ const st = history.state; navAt = st && st.bsj ? st : null; if(!navAt) navPut('replace', a, 0); else if(navAt.a!==a) navPut('replace', a, navAt.win, navAt.y); }
+  if(navAt.a!==a){
+    if(navAt.win>1) return navStep(1-navAt.win);             // windows that were open when they moved on: their steps go
+    if(navAt.win) navPut('replace', a, 0);
+    else{ navPut('replace', navAt.a, 0, navY); navPut('push', a, 0); }
+  }
+  if(open<navAt.win) return navStep(open-navAt.win);         // closed with its own button
+  while(navAt.win<open) navPut('push', a, navAt.win+1, navAt.y);
+}
+function navStep(n){ navWait = true; history.go(n); }
+function navPop(e){
+  const was = navAt, st = e && e.state;
+  if(navOff()){ navAt = null; navWait = false; return; }
+  navAt = st && st.bsj ? st : { bsj:1, a:navRead(location.hash), win:0, y:0 };
+  if(navWait){ navWait = false; navSync(); return; }
+  if(!(st && st.bsj)) navPut('replace', navAt.a, 0);         // an address typed in, or an old bookmark
+  let keep = false;
+  for(let n = winList().length; n>navAt.win || (n && was && navAt.a!==was.a); n--){ const id = winList().pop(); if(!id) break; WINDOWS[id](); if(winOpen(id)){ keep = true; break; } }
+  if(!keep && navAt.a!==navAddress()){ navShow(navAt.a); if(window.scrollTo) window.scrollTo(0, navAt.y||0); }
+  navSync();                                                 // anything they chose to keep open gets its step back
+}
+function navStart(){ navReady = true; navAt = null; navSync(); }
+(function(){
+  if(typeof window==='undefined' || typeof window.addEventListener!=='function' || typeof MutationObserver!=='function') return;
+  window.addEventListener('popstate', navPop);
+  ['click','keydown'].forEach(t=>document.addEventListener(t, ()=>{ navY = Math.round(window.scrollY||0); }, true));   // before the next screen goes back to the top
+  const watch = new MutationObserver(navSoon);
+  Object.keys(WINDOWS).forEach(id=>{ const e = document.getElementById(id); if(e) watch.observe(e, { attributes:true, attributeFilter:['class'] }); });
+  if(document.body) watch.observe(document.body, { attributes:true, attributeFilter:['class'] });      // the tutorial handing over to practice
+})();
+
 /* ---------------- Back where you were ----------------
    A refresh lands on the same screen: tab, filters, search, the checklist being filled in, an open
    client window, a half-typed note, and how far down the page. Saved as the page goes away, in
@@ -9739,11 +9801,13 @@ function placeSave(){
   const place = { by:me?me.name:'', hash:location.hash||'', tracker, tabs:Object.assign({}, activeTab),
     todayView, retTodayView, taView, memberFilter, birthdayFilter, cbWeekView,
     boxes:PLACE_BOXES.map(val), form, card:card?card.dataset.id:'',
-    person:personTarget, checkin:ciTarget, profile:taOpen, notes:notesTarget,
+    checkin:ciTarget, profile:taOpen, notes:notesTarget,
     draft:nt && nt.draft ? { id:nt.person.id, text:nt.draft, type:nt.type } : null, y:Math.round(window.scrollY||0) };
   try{ sessionStorage.setItem(PLACE, JSON.stringify(place)); }catch(e){}
 }
 function placeForget(){ try{ sessionStorage.removeItem(PLACE); }catch(e){} }
+/* The next coach starts on home, so the address goes back to home's as well. */
+function navForget(){ try{ history.replaceState(null, '', location.pathname+(location.search||'')); }catch(e){} }
 function placeRead(){
   try{
     const p = JSON.parse(sessionStorage.getItem(PLACE)||'null');
@@ -9770,7 +9834,7 @@ async function placeFinish(p, loading){
     step(()=>setMemberFilter(p.memberFilter)); step(()=>setBirthdayFilter(p.birthdayFilter));
     step(()=>setTodayView(p.todayView==='table'?'table':'moves')); step(()=>setRetTodayView(p.retTodayView==='table'?'table':'moves'));
     step(()=>setTaView(['first90','risk','all'].includes(p.taView)?p.taView:'first90'));
-    step(()=>{ if(p.checkin) ciOpen(p.checkin); }); step(()=>{ if(p.person) openPerson(p.person); });
+    step(()=>{ if(p.checkin) ciOpen(p.checkin); });
     step(()=>{ if(p.profile) openTaProfile(p.profile); }); step(()=>{ if(p.notes) openNotes(p.notes); });
     step(()=>{ if(p.draft && nt && nt.person.id===p.draft.id){ nt.draft = p.draft.text; nt.type = p.draft.type; notesDraw(); } });
     await loading;
@@ -9778,6 +9842,7 @@ async function placeFinish(p, loading){
   }
   document.body.classList.remove('placing');
   placeReady = true;
+  navStart();
   if(p && p.y) placeScroll(p.y);
 }
 /* The page can still be growing, so keep trying for a few seconds, unless they've started to move. */
@@ -9828,13 +9893,8 @@ function seedIfEmpty(pushAfter){
   const em=document.getElementById('gateEmail');
   try{ localStorage.removeItem('bsj_gate'); localStorage.removeItem('bsj_ta_who'); }catch(e){}   // the old gate's
   let inside=false;
-  // a bookmark ending #check-ins opens straight on the board, for whoever lives on it
-  function followHash(){
-    if(typeof location!=='undefined' && /^#check-?ins$/i.test(location.hash||'')){
-      activeTab.onboarding = 'checkins'; showTracker('onboarding');
-    }
-    if(typeof location!=='undefined' && /^#shift-notes$/i.test(location.hash||'')) shiftNotes();
-  }
+  // an address with a screen on it opens there: #check-ins is the board, for whoever lives on it
+  function followHash(){ const a = typeof location!=='undefined' ? navRead(location.hash) : ''; if(a) navShow(a); }
   function enter(){
     if(inside) return;
     inside=true;
@@ -9846,10 +9906,6 @@ function seedIfEmpty(pushAfter){
     if(back) setTimeout(()=>document.body.classList.remove('placing'), 4000);
     Promise.resolve(bootData()).catch(()=>{}).then(()=>placeFinish(back, loading));   // only load data once they're in
     if(!back) followHash();
-  }
-  // …and if the page is already open when the bookmark is used, it goes there too
-  if(typeof window!=='undefined' && typeof window.addEventListener==='function'){
-    window.addEventListener('hashchange', ()=>{ if(gate.classList.contains('hide')) followHash(); });
   }
   function say(msg, box){ err.textContent=msg; (box||pw).focus(); }
   const shared=document.getElementById('gateShared');

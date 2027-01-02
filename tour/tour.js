@@ -109,7 +109,7 @@
   }
   window.tourGo = go; window.tourFind = find;      // for the tests
   const act = { next, back, levels:()=>{ mode = 'levels'; draw(); }, exit:()=>{ location.href = location.pathname; },
-    play:()=>{ tidy(); mode = 'play'; goHome(); scrollTo(0,0); draw(); }, back2:()=>{ mode = at<0 ? 'welcome' : 'levels'; draw(); }, resume:()=>go(tourRealStore.get()) };
+    play:()=>{ tidy(); mode = 'play'; try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){} goHome(); scrollTo(0,0); draw(); }, back2:()=>{ mode = at<0 ? 'welcome' : 'levels'; draw(); }, resume:()=>go(tourRealStore.get()) };
   const press = e => { const b = e.target.closest('button'); if(!b) return false; e.stopPropagation(); if(b.dataset.lv!==undefined) go(flat.findIndex(s=>s.lv===Number(b.dataset.lv))); else if(act[b.dataset.do]) act[b.dataset.do](); return true; };
   ui.addEventListener('click', e=>{ if(press(e)) return; if(e.target.closest('.tr-box,.tr-nav') || mode==='levels' || mode==='end') return; next(); });
   bar.addEventListener('click', press);

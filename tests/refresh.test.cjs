@@ -16,8 +16,8 @@ const reopen = async (store, who) => { const a = await start(who); a.ctx.session
   const store = tab(); let a = await start(); a.ctx.sessionStorage = store;
   assert.equal(a.ctx.placeRead(), null, "a new tab has nowhere to go back to");
   a.ctx.enterTracker("onboarding"); a.ctx.setTab("onboarding", "members"); a.el("search").value = "sa"; a.ctx.openPerson("sam"); a.ctx.placeSave();
-  let b = await reopen(store); assert.ok(b.el("personBg").classList.contains("show"), "their window is open again"); assert.equal(b.el("search").value, "sa");
-  b = await reopen(store, "grace@x"); assert.deepEqual(shown(b), [], "another coach starts on home"); assert.ok(!b.el("personBg").classList.contains("show"));
+  let b = await reopen(store); assert.ok(b.el("ciBg").classList.contains("show"), "their window is open again"); assert.equal(b.el("search").value, "sa");
+  b = await reopen(store, "grace@x"); assert.deepEqual(shown(b), [], "another coach starts on home"); assert.ok(!b.el("ciBg").classList.contains("show"));
   a.ctx.goHome(); a.ctx.closePerson(); a.ctx.placeSave(); assert.deepEqual(shown(await reopen(store)), [], "home comes back as home");
   store.m.bsj_place = "{broken"; assert.equal(a.ctx.placeRead(), null);
   console.log("refresh.test.cjs: OK");

@@ -240,9 +240,8 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
   assert.ok(/id="search"/.test(members), "the search box stays in the toolbar");
   assert.ok(!/<select id="filter"/.test(members), "the filter dropdown is gone, not hidden");
   assert.ok(/id="memberFilters"/.test(members), "…replaced by the filter row");
-  assert.ok(members.indexOf('id="convBar"') < members.indexOf('id="memberFilters"')
-    && members.indexOf('id="memberFilters"') < members.indexOf('id="search"'),
-    "…which sits between the conversion stats and the search box");
+  const at = ['id="memberFilters"', 'id="search"', 'id="convBar"', 'id="memberList"'].map((x) => members.indexOf(x));
+  assert.ok(at.every((n, i) => n > 0 && (!i || n > at[i - 1])), "who, search, one line of numbers, the list");
 }
 
 /* ---------- 10: one job, one row ----------

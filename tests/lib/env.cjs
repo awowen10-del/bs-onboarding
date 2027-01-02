@@ -282,7 +282,7 @@ function boot(opts = {}) {
   get BIRTHDAY_STEPS(){ return BIRTHDAY_STEPS; },
   get BIRTHDAY_LEAD_DAYS(){ return BIRTHDAY_LEAD_DAYS; },
   get showIgnoredBirthdays(){ return showIgnoredBirthdays; },
-  get showBirthdayExamples(){ return showBirthdayExamples; },
+  get bdayYear(){ return bdayYear; }, set bdayYear(v){ bdayYear = v; },
   get notesTarget(){ return notesTarget; },
   get nt(){ return nt; },
   get asking(){ return asking; },
@@ -331,6 +331,8 @@ function boot(opts = {}) {
   // same way, through the app's own migration, so a test boots the state a real device has.
   const retSeed = opts.retention || [];
   ctx.__t.retention = opts.raw ? retSeed : ctx.migrateRetentionList(JSON.parse(JSON.stringify(retSeed)));
+  // Birthdays opens on two months; most tests are about the rows, so they get the whole year
+  ctx.__t.bdayYear = !opts.twoMonths;
   if (opts.render !== false) ctx.renderAll();
 
   return {

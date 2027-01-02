@@ -130,9 +130,9 @@ function person(id, name, dob, extra) {
     name + " has no birthdays and is not this month — it should be hidden"));
 
   // nobody without a dob leaks in, but we are told they are missing
-  assert.ok(!h.includes("Eve NoDob"), "a challenger with no dob is not listed");
+  assert.ok(h.indexOf("Eve NoDob") > h.indexOf("no date of birth<"), "a challenger with no dob is only on the list of who's missing one");
   // "person", not "challenger": the tab is merged now and counts everybody on it
-  assert.ok(/1 person has no date of birth yet/.test(h), "…but is counted as missing");
+  assert.ok(/1 person has no date of birth</.test(h), "…but is counted as missing");
 
   // the notes icon travels with the name here too
   assert.ok(h.includes("notes-btn"), "the notes icon is on the birthdays tab");

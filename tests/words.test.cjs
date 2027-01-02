@@ -26,7 +26,7 @@ const M = (id, name, more) => ({ id, name, joined: daysFromToday(-50), coach: "D
   for (const [a, b] of [["SARAH O'BRIEN", "Sarah O'Brien"], ["sarah Jones", "Sarah Jones"], ["Sarah JONES", "Sarah Jones"], ["Ian McHugh", "Ian McHugh"], ["Jan van der Berg", "Jan van der Berg"], ["JJ Smith", "JJ Smith"], ["anne-marie cole", "Anne-Marie Cole"], ["", ""]]) assert.equal(c.ciName(a), b);
   const app = boot({ members: [C("c", "WENDY WOOD", 9)] });
   app.ctx.setTodayView("table"); app.ctx.openPerson("c");
-  assert.ok(![app.html("todayList"), app.html("todayTable"), app.html("memberList"), app.html("personBody")].join().includes("WENDY"), "tidy on every screen");
+  assert.ok(![app.html("todayList"), app.html("todayTable"), app.html("memberList"), app.html("ciDrawer")].join().includes("WENDY"), "tidy on every screen");
   assert.equal(app.find("c").name, "WENDY WOOD", "and never in the record");
 }
 

@@ -278,16 +278,6 @@ const gym = () => boot({
   app.ctx.setBirthdayFilter("everyone");
   assert.strictEqual(names(app).filter((n) => n === "Sam Doyle").length, 1,
     "and still once on Everyone — the dedup is untouched by any of this");
-
-  // the demo props demonstrate a routine card, so they sit the Left list out
-  const eg = boot({ members: [] });
-  eg.ctx.toggleBirthdayExamples();
-  assert.ok(/bday-examples/.test(eg.html("birthdayList")), "the examples show on Active");
-  eg.ctx.setBirthdayFilter("everyone");
-  assert.ok(/bday-examples/.test(eg.html("birthdayList")), "…and on Everyone");
-  eg.ctx.setBirthdayFilter("left");
-  assert.ok(!/bday-examples/.test(eg.html("birthdayList")),
-    "…but not on Left: two people who do not exist have not left anywhere");
 }
 
 /* ---------- 9: an empty list says which kind of empty it is ----------

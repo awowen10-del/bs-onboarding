@@ -60,7 +60,9 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
   // a check-in opens the same panel as the Check-ins board: what to do, the message, then the numbers
   assert.ok(/onclick="ciOpen\(&#39;a&#39;\)"/.test(rowOf(h, "act-a-wk2")));
   app.ctx.ciOpen("a"); const d = app.html("ciDrawer");
-  assert.ok(d.indexOf("ciDone(") < d.indexOf("What to do") && d.indexOf("What to do") < d.indexOf("Their whole journey"));
+  assert.equal(d.split("ciDone(").length, 2, "one Done");
+  const order = ["What to do", "Their journey", "Notes\n", "Edit, pause or leaving", "ciDone("].map((x) => d.indexOf(x));
+  assert.ok(order.every((n, i) => n > 0 && (!i || n > order[i - 1])), "the job, their journey, notes, then the rest: " + order);
   // an opened row stays open when somebody else's change redraws the screen
   app.el("act-p-intro").classList.add("x"); app.ctx.toggleExpand("p", "intro"); app.ctx.renderAll();
   assert.ok(/class="action job[^"]* open"[^>]*id="act-p-intro"/.test(app.html("todayList")));
@@ -97,9 +99,10 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
   assert.strictEqual(lead(), "Dan, 1 to do today"); assert.ok(/undoHeld/.test(rowOf(app.html("homeUrgent"), "home-act-c-wk4")));
   app.ctx.undoHeld("c|wk4"); assert.ok(/1 late/.test(lead()));
 
-  /* ---------- 5: decisions: four plain buttons, tucked away until the chat is due ---------- */
+  /* ---------- 5: decisions: four plain buttons, in the window until the chat is due, then on the card ---------- */
   const early = app.ctx.memberCardHtml(app.find("a")), due = app.ctx.memberCardHtml(app.find("k"));
-  assert.ok(/<details class="decision-early">/.test(early) && !/<details/.test(due));
+  assert.ok(!/setOutcome|pause\(|openExt|resetStart|openEdit|removeMember/.test(early) && !/pause\(|openEdit|removeMember/.test(due), "a card is for reading");
+  app.ctx.openPerson("a"); assert.ok(/Leaving early, or already decided\?/.test(app.html("ciDrawer")) && ["pause(", "openExt(", "resetStart(", "openEdit(", "removeMember(", "didntFinish("].every((x) => app.html("ciDrawer").includes(x))); app.ctx.closePerson();
   assert.deepStrictEqual([...due.matchAll(/<button class="([^"]*)"[^>]*>(Stayed on|Left|Left, follow up|Didn’t finish)</g)].map((m) => m[1] + ":" + m[2]), ["btn sm:Stayed on", "btn sm:Left", "btn sm:Left, follow up", "btn sm:Didn’t finish"]);
   app.ctx.setTodayView("table"); app.ctx.navGo("onboarding"); assert.ok(app.el("todayTable").classList.contains("hide"), "the menu always opens the list, not the table");
   console.log("board.test.cjs: OK"); process.exit(0);

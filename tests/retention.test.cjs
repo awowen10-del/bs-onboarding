@@ -402,7 +402,7 @@ function member(id, name, extra) {
   assert.ok(/on the journey/.test(ret), "while a challenger still reports the journey");
 
   // whoever we still cannot plan for is counted, in the right noun
-  assert.ok(/1 person has no date of birth yet/.test(ret));
+  assert.ok(/1 person has no date of birth</.test(ret));
   assert.ok(!/challenger/.test(ret.slice(ret.indexOf("bday-missing"))), "counted as members, not challengers");
 
   // the notes icon opens THAT person's notes

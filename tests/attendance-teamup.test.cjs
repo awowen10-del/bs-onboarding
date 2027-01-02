@@ -27,7 +27,7 @@ assert.ok(table.indexOf("Mark Lee") < table.indexOf("Sarah Doyle"), "whoever nee
 assert.ok(/Gone quiet/.test(table), "16 days without a session reads as gone quiet");
 assert.ok(/of 2/.test(table) && !/of 3/.test(table), "two a week is enough on any plan");
 c.setTaView("all");
-assert.ok(app.html("taTable").includes("Long Timer") && app.html("taTable").includes("Not on TeamUp"));
+assert.ok(app.html("taTable").includes("Long Timer") && app.html("taTable").includes("Not on GoTeamUp"));
 c.setTaView("risk");
 assert.ok(/Upcoming bookings come in/.test(app.html("taTable")), "no upcoming data yet: says when it arrives");
 // profile

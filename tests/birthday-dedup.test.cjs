@@ -61,7 +61,7 @@ const retGroup = (app) => {
   const shown = rowsNamed(app, "Sam Doyle");
   assert.strictEqual(shown.length, 1, "one card, not two");
   assert.strictEqual(tagOf(shown[0]), "Full member", "…and it is the member's");
-  assert.ok(!/Challenger/.test(tab(app)), "the challenger's card is gone from the tab");
+  assert.ok(!/bday-type challenge/.test(tab(app)), "the challenger's card is gone from the tab");
 
   // the member's own line and actions are what show
   assert.ok(/<div class="bday-meta">Coach Grace<\/div>/.test(shown[0]), "the member's line");
@@ -209,7 +209,7 @@ const retGroup = (app) => {
     retention: [member("r1", "Sam Doyle", null, { fromChallenger: "c1" }),
       member("r2", "Dated Dee", at(3, 30))],
   });
-  assert.ok(/1 person has no date of birth yet/.test(tab(missing)),
+  assert.ok(/1 person has no date of birth/.test(tab(missing)),
     "one person without a dob, not two");
 }
 

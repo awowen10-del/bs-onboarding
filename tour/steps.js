@@ -28,7 +28,7 @@
   const sam = () => { board(); ciOpen('c4'); };
   const profile = (name, panel) => () => { ret('ret-attendance'); taMenu = !!panel; taPanel = panel && panel!=='menu' ? panel : null; taResult = null; openTaProfile(tuMembers().find(t=>t.name===name).id, true); };
   const risk = () => { ret('ret-attendance'); setTaView('risk'); };
-  const riskRow = n => text('#taTable tbody tr', n);
+  const riskRow = n => text('#taTable tbody tr', n), riskJobs = () => ret(), riskJob = n => text('#retRisk .action', n);
 
   window.TOUR = [
   { name:'Your own key', line:'How to get in, and why it needs to be you.', steps:[
@@ -57,9 +57,9 @@
   ]},
 
   { name:'Your home page', line:'Open it at the start of your shift. Check it at the end.', steps:[
-    { h:'Your checklist is waiting', p:'If you’re coaching today, this is here. The tracker reads the timetable on GoTeamUp, so it knows it’s your shift.', go:()=>{ goHome(); renderShiftHome(); }, at:'#homeShift .sh-job' },
-    { h:'Red means late', p:'If a checklist isn’t in 24 hours after the last session, this box goes red and Ash can see it’s missing.', go:()=>{ goHome(); shHome.mine.forEach(s=>{ s.late = true; }); renderShiftHome(); shHome.mine.forEach(s=>{ s.late = false; }); }, at:'#homeShift .sh-job' },
-    { h:'Every Monday: the At Risk members', p:'Members who’ve gone quiet. We check in with them by the end of Tuesday. It goes red on Wednesday.', go:goHome, at:text('#homeShift .sh-job','at risk') },
+    { h:'Your checklist is waiting', p:'If you’re coaching today, this is here. The tracker reads the timetable on GoTeamUp, so it knows it’s your shift.', go:()=>{ goHome(); renderShiftHome(); }, at:'#homeUrgent .sh-job' },
+    { h:'Red means late', p:'If a checklist isn’t in 24 hours after the last session, this box goes red and Ash can see it’s missing.', go:()=>{ goHome(); shHome.mine.forEach(s=>{ s.late = true; }); renderShiftHome(); shHome.mine.forEach(s=>{ s.late = false; }); }, at:'#homeUrgent .sh-job' },
+    { h:'Every Monday: the At Risk members', p:'Members who’ve gone quiet. Press it to see who. We check in with them by the end of Tuesday. It goes red on Wednesday.', go:goHome, at:text('#homeUrgent .sh-job','at risk') },
     { h:'Your jobs, then everyone else’s', p:'Yours come first, with the latest at the top. Each one says what to do, who it’s for and how late it is. Tap one to open it.', go:goHome, at:'#homeUrgent' },
     { h:'What did the last shift say?', p:'Tap here to read everyone’s shift notes before you start.', go:goHome, at:'.sh-homelink[onclick*="shiftNotes"]' },
   ]},
@@ -122,9 +122,9 @@
     { h:'Purple means it’s time for the chat', p:'From week 5, it’s time to talk about membership. Ask how they’ve found it, and what they’d like next.', go:()=>list(), at:text('#memberList .mcard','Pete Pretend') },
     { h:'They’re staying? Press Stayed on', p:'They move over to Members by themselves, with their notes.', go:()=>list(), at:()=>{ const c = text('#memberList .mcard','Pete Pretend')(); return c && [...c.querySelectorAll('button')].find(b=>/Stayed/.test(b.textContent)); } },
     { h:'They’re not? Press Left', p:'It can remind you to get back in touch later. No hard feelings.', go:()=>list(), at:()=>{ const c = text('#memberList .mcard','Pete Pretend')(); return c && [...c.querySelectorAll('button')].find(b=>/^\W*Left/.test(b.textContent.trim())); } },
-    { h:'Poorly, or on holiday? Pause them', p:'Open their check-in card and press Pause. Their days stop counting, and so do their 6 week emails. Press Resume when they’re back.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','Pause') },
-    { h:'Stopped coming for good?', p:'Press “Didn’t finish”. They come off the board, and we can still see what happened.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','finish') },
-    { h:'Something wrong? Edit it', p:'Name, email, start date, birthday. It’s in “Edit details” on their card.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','Edit') },
+    { h:'Poorly, or on holiday? Pause them', p:'Tap their name, scroll to the bottom and press Pause. Their days stop counting, and so do their 6 week emails. Press Resume when they’re back.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','Pause') },
+    { h:'Stopped coming for good?', p:'It’s at the bottom of the same window. Press “Didn’t finish”. They come off the board, and we can still see what happened.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','finish') },
+    { h:'Something wrong? Edit it', p:'Name, email, start date, birthday. Tap their name, scroll to the bottom and press “Edit details”.', go:()=>{ board(); ciOpen('c4'); }, at:text('#ciDrawer button','Edit') },
     { h:'Adding someone by hand', p:'You won’t need this often. People who pay online add themselves.', go:()=>list(), at:'.toolbar-add' },
     { k:'quiz', h:'Pete’s line has turned purple. What does that mean?', a:'He’s in week 5. It’s time to talk about membership.' },
   ]},
@@ -144,12 +144,12 @@
   { name:'The At Risk report', line:'Every Monday. Finished by the end of Tuesday.', steps:[
     { h:'Attendance: our early warning', p:'People don’t leave overnight. They come a bit less, then a bit less again. We can spot it here.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taStats' },
     { h:'First 90 days', p:'Our newest members, week by week. Two sessions a week is what we’re after.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taTable' },
-    { h:'At risk', p:'Nothing booked for the next 7 days. New members who’ve gone quiet come first, then anyone coming a lot less than they used to.', go:risk, at:'#taTable .tbl-scroll' },
-    { h:'Here’s Ruby', p:'She used to come three times a week. She hasn’t been for nearly two weeks, and she’s got nothing booked.', go:risk, at:riskRow('Ruby Risk') },
-    { h:'Copy the message', p:'It’s a friendly hello to start you off. Change it so it sounds like you.', go:risk, at:()=>{ const r = riskRow('Ruby Risk')(); return r && r.querySelector('button.btn'); } },
+    { h:'At risk', p:'The full report: everyone with nothing booked for the next 7 days. The ones to check in with come first, and the same people are on Today’s moves.', go:risk, at:'#taTable .tbl-scroll' },
+    { h:'Here’s Ruby, on Today’s moves', p:'She used to come three times a week. She hasn’t been for nearly two weeks, and she’s got nothing booked.', go:riskJobs, at:riskJob('Ruby Risk') },
+    { h:'Copy the message', p:'It’s a friendly hello to start you off. Change it so it sounds like you.', go:riskJobs, at:()=>{ const r = riskJob('Ruby Risk')(); return r && r.querySelector('button.btn'); } },
     { k:'flow', h:'Now go to GHL to text or ring her', n:[['ghl','Find Ruby by her name.'],['ghl','Send her a text, or press call and ring her from there.'],['ghl','Write a note about what she said.'],['tracker','Your note shows up on Ruby here, by itself.']] },
-    { h:'Here’s that note', p:'The next coach can see you rang, and what she said. Nobody asks her the same thing twice.', go:()=>{ risk(); openNotes('r5'); }, at:'#notesBg .nt-list' },
-    { h:'Then come back and press Checked in', p:'GHL can’t do this bit for you. It takes Ruby off the list for a week and counts towards Monday’s job.', go:risk, at:()=>{ const r = riskRow('Ruby Risk')(); return r && [...r.querySelectorAll('button')].find(b=>/Checked in/.test(b.textContent)); } },
+    { h:'Here’s that note', p:'The next coach can see you rang, and what she said. Nobody asks her the same thing twice.', go:()=>{ riskJobs(); openNotes('r5'); }, at:'#notesBg .nt-list' },
+    { h:'Then come back and press Checked in', p:'GHL can’t do this bit for you. It takes Ruby off the list for a week and counts towards Monday’s job.', go:riskJobs, at:()=>{ const r = riskJob('Ruby Risk')(); return r && [...r.querySelectorAll('button')].find(b=>/Checked in/.test(b.textContent)); } },
     { h:'Using open gym?', p:'Less of a worry. They’re still coming in, just not to sessions. Ask how they’re getting on.', go:risk, at:riskRow('Olly Open') },
     { h:'Everyone', p:'The full list, if you want to look someone up.', go:()=>{ ret('ret-attendance'); setTaView('all'); }, at:'.ta-bar' },
     { k:'quiz', h:'You’ve rung Ruby and written a note in GHL. What’s left to do?', a:'Press Checked in on the tracker, so nobody rings her again.' },
@@ -188,12 +188,12 @@
   { name:'The Team pages', line:'Things that are just for us.', steps:[
     { h:'Shift notes', p:'Every checklist, and every follow-up. You’ve seen this one.', go:()=>shiftNotes(), at:'#shiftBody' },
     { h:'Birthdays', p:'Everyone in one place. An orange dot shows up when one’s coming.', go:()=>team('birthdays'), at:'#birthdayList' },
-    { h:'Done something for them? Press Actioned', p:'A card, a message, a song. Ignore hides someone for good, so only use it if they don’t want a fuss.', go:()=>team('birthdays'), at:'.bday-acts' },
+    { h:'Done something for them? Press Done', p:'A card, a message, a song. Ignore hides someone for good, so only use it if they don’t want a fuss.', go:()=>team('birthdays'), at:'.bday-acts' },
   ]},
 
   { name:'Your shift, start to finish', line:'If you only remember one part, remember this one.', steps:[
     { k:'flow', h:'Every shift', n:[['1','Check the bar says your name.'],['2','Open Home. Do the red ones first.'],['3','Work down Today’s moves.'],['4','Coach. Tick everyone off on GoTeamUp.'],['5','Do the checklist. Go home.']] },
-    { k:'flow', h:'Every Monday', n:[['1','Open the At Risk report.'],['2','Text or ring them from GHL.'],['3','Write a note in GHL.'],['4','Press Checked in on the tracker.'],['5','All done by the end of Tuesday.']] },
+    { k:'flow', h:'Every Monday', n:[['1','Press the at risk box on Home.'],['2','Text or ring them from GHL.'],['3','Write a note in GHL.'],['4','Press Checked in on the tracker.'],['5','All done by the end of Tuesday.']] },
     { k:'say', h:'You can’t break it', p:'Nearly everything has an undo. If you’re not sure, ask. We’d much rather you asked.' },
   ]},
   ];

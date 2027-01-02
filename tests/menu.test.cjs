@@ -9,7 +9,9 @@ const n = a.el("todayCount").textContent; assert.ok(+n > 0); assert.equal(+a.el(
 assert.ok(!hid("dockN-onboarding") && hid("dockN-shifts"), "nothing waiting, no badge");
 c.navGo("onboarding"); assert.ok(!hid("nav-onboarding") && hid("nav-retention") && on("dock-onboarding") && on("navHead-onboarding") && !on("dock-home"));
 c.showTracker("shifts"); c.setTab("shifts", "birthdays"); c.navGo("retention"); assert.ok(hid("nav-shifts") && on("dock-retention"));
-c.navGo("shifts"); assert.ok(a.el("view-birthdays").classList.contains("active"), "Team goes back to where you were in it");
+c.navGo("shifts"); assert.ok(a.el("view-shifts").classList.contains("active"), "Team opens on Shift notes, where its number is");
+for (const [k, tab, lands] of [["onboarding", "playbook", "today"], ["onboarding", "checkins", "today"], ["retention", "ret-attendance", "ret-today"], ["retention", "ret-members", "ret-today"]]) {
+  c.showTracker(k); c.setTab(k, tab); c.navGo(null); c.navGo(k); assert.ok(a.el("view-" + lands).classList.contains("active"), k + " opens on Today's moves, not " + tab); }
 c.navGo(null); assert.ok(on("dock-home") && !a.el("view-birthdays").classList.contains("active"));
 for (const v of ["shifts", "birthdays", "imports"]) { assert.equal(HTML.split('data-view="' + v + '"').length, 2, v + " is in the menu once"); assert.ok(HTML.includes('id="view-' + v + '" data-tracker="shifts"')); }
 assert.equal((HTML.slice(HTML.indexOf('<nav class="dock"')).split("</nav>")[0].match(/<button/g) || []).length, 5, "five on the phone bar");

@@ -95,12 +95,16 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   assert.strictEqual(nb(today).year, CUR_Y, "today's birthday is still this year's");
   assert.strictEqual(nb(today).age, 40, "…and it is the one they turn today");
 
-  // one that has already been rolls to next year, and the age with it
-  if (CUR_D > 1) {
-    const gone = String(CUR_Y - 40) + "-" + String(CUR_M).padStart(2, "0") + "-01";
-    assert.strictEqual(nb(gone).year, CUR_Y + 1, "a birthday that has been is next year's");
-    assert.strictEqual(nb(gone).age, 41, "…and they will be a year older on it");
+  // one that's been missed stays up for 7 days, then rolls to next year, and the age with it.
+  // Counted in days from today, so it's true on the 1st of a month and in January too.
+  const ago = (n) => { const d = new Date(daysFromToday(-n)); return { y: d.getFullYear(),
+    dob: (d.getFullYear() - 40) + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }; };
+  for (const n of [1, 7]) {
+    assert.strictEqual(nb(ago(n).dob).year, ago(n).y, n + " days ago: still about the one just gone");
+    assert.strictEqual(nb(ago(n).dob).age, 40);
   }
+  assert.strictEqual(nb(ago(8).dob).year, ago(8).y + 1, "8 days ago: a birthday that has been is next year's");
+  assert.strictEqual(nb(ago(8).dob).age, 41, "…and they will be a year older on it");
   // one later this month is this year's
   if (CUR_D < DAYS_IN_CUR_M) {
     assert.strictEqual(nb(turning(30)).year, CUR_Y, "later this month is this year's");
@@ -245,13 +249,14 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   assert.strictEqual(app.ctx.birthdayActioned(ann), false,
     "…and a year that is not this birthday's does not count either, whichever side it is on");
 
-  // the same challenger, seen from a birthday that has already been this year: the card is now
-  // about NEXT year's, so this year's tick no longer applies to it
-  if (CUR_D > 1) {
-    const past = person("p", "Pete Past", String(CUR_Y - 30) + "-"
-      + String(CUR_M).padStart(2, "0") + "-01", { birthdayActionedYear: CUR_Y });
+  // the same challenger, once their birthday is more than the belated 7 days ago: the card is now
+  // about the NEXT one, so the last one's tick no longer applies to it
+  {
+    const d = new Date(daysFromToday(-8));
+    const past = person("p", "Pete Past", String(d.getFullYear() - 30) + "-" + String(d.getMonth() + 1).padStart(2, "0")
+      + "-" + String(d.getDate()).padStart(2, "0"), { birthdayActionedYear: d.getFullYear() });
     const b = bootTab({ members: [past] });
-    assert.strictEqual(b.ctx.nextBirthday(b.find("p")).year, CUR_Y + 1, "their next one is next year");
+    assert.strictEqual(b.ctx.nextBirthday(b.find("p")).year, d.getFullYear() + 1, "their next one is a year on");
     assert.strictEqual(b.ctx.birthdayActioned(b.find("p")), false,
       "…so this year's tick has already lapsed, with nothing having to reset it");
   }
@@ -314,18 +319,6 @@ const onTab = (app, name) => app.html("birthdayList").includes(name);
   assert.ok(/bday-acts/.test(app.html("birthdayList")) && /🎉 Turning 50/.test(app.html("birthdayList")),
     "sanity: the onboarding tab still has them");
 
-  // …and the demo props are two made-up CHALLENGERS, so the toggle that reveals them must do
-  // nothing at all on the member side. Booted without this file's usual dismissal, so the
-  // toggle has something to reveal and "nothing happened" means something.
-  const demo = boot({ retention: [{ id: "r1", name: "Mo Member", coach: "Dan", dob: turning(50),
-    email: "", personal: "", notes: "", joined: daysFromToday(-90) }] });
-  demo.ctx.toggleBirthdayExamples();
-  // the Birthdays tab is merged, so all three props appear on it from either side. On the two
-  // Today's moves they split the way real people do — see birthday-examples for that.
-  assert.ok(/Example/.test(demo.html("birthdayList")), "sanity: the toggle did reveal them");
-  assert.ok(!/Jo Example|Pat Example/.test(demo.html("retTodayList")),
-    "the CHALLENGER props never reach the member Today's moves");
-  assert.ok(!/Example/.test(demo.html("retMemberList")), "…and no prop reaches the member list");
 }
 
 console.log("birthday-actions.test.cjs: OK");

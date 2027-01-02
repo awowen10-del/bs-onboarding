@@ -100,7 +100,8 @@ const json = JSON.stringify;
   const found = (n) => a.ctx.findPeople(n)[0].sub;
   assert.ok(/^Left/.test(found("Gil"))); assert.ok(/^Stayed on/.test(found("Fay"))); assert.ok(/^Paused/.test(found("Eve")));
   a.find("g").dnf = { at: ymd(0) }; assert.ok(/^Didn’t finish/.test(found("Gil")));
-  assert.ok(!/Resume journey/.test(a.ctx.memberCardHtml(a.find("g")))); assert.ok(/Resume journey/.test(a.ctx.memberCardHtml(a.find("e"))));
+  const win = (id) => { a.ctx.openPerson(id); return a.html("ciDrawer"); };
+  assert.ok(!/Resume journey/.test(win("g"))); assert.ok(/Resume journey/.test(win("e"))); a.ctx.closePerson();
 
   /* 8. days are counted by the calendar, across both clock changes */
   const at = (s) => new Date(s + "T00:00:00").getTime();

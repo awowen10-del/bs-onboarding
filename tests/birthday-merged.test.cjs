@@ -193,13 +193,13 @@ const onbGroup = (app) => {
     members: [challenger("c", "No Dob Chris", null), challenger("d", "Dated Dan", at(3, 30))],
     retention: [member("r", "No Dob Mo", null)],
   });
-  assert.ok(/2 people have no date of birth yet/.test(tab(missing)),
+  assert.ok(/2 people have no date of birth</.test(tab(missing)),
     "two people, not two persons and not two challengers");
   const one = boot({
     members: [challenger("d", "Dated Dan", at(3, 30))],
     retention: [member("r", "No Dob Mo", null)],
   });
-  assert.ok(/1 person has no date of birth yet/.test(tab(one)), "…and one person, singular");
+  assert.ok(/1 person has no date of birth</.test(tab(one)), "…and one person, singular");
 }
 
 /* ---------- 7: Today's moves stays SPLIT, and that is deliberate ----------

@@ -83,8 +83,8 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
       "the old option “" + gone + "” is gone from the Challengers screen");
   }
   assert.ok(/<div class="filterbar" id="memberFilters"/.test(SECTION), "the filter row replaces it");
-  assert.ok(SECTION.indexOf('id="convBar"') < SECTION.indexOf('id="memberFilters"'),
-    "…below the conversion stats");
+  assert.ok(SECTION.indexOf('id="convBar"') > SECTION.indexOf('id="search"'),
+    "…with the numbers as one line under the search");
   assert.ok(SECTION.indexOf('id="memberFilters"') < SECTION.indexOf('id="search"'),
     "…and above the search box");
   // the two controls that were asked to stay, stayed
@@ -101,7 +101,7 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
   assert.strictEqual(row.length, 7, "seven tabs");
   assert.deepStrictEqual(row.map((t) => /data-filter="([^"]+)"/.exec(t)[1]), ALL,
     "in order, the open cases first");
-  const labels = ["Active now", "Not started yet", "Finished, no decision yet", "Stayed on", "Paused",
+  const labels = ["Active now", "Not started yet", "Decision needed", "Stayed on", "Paused",
     "Left, follow up", "Left"];
   row.forEach((t, i) => assert.ok(t.includes(labels[i]), "tab " + i + " reads “" + labels[i] + "”"));
 

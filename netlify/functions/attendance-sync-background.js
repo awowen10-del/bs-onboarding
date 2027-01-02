@@ -353,7 +353,9 @@ exports.handler = async (event) => {
   const h = event.headers || {};
   if (!process.env.WEBHOOK_SECRET || h['x-webhook-secret'] !== process.env.WEBHOOK_SECRET) return { statusCode: 401, body: 'Unauthorized' };
   let body = {}; try { body = JSON.parse(event.body || '{}'); } catch (e) { /* empty */ }
-  if (body.bookings) { try { await refreshBookings(); } catch (e) { console.error('BOOKINGS failed: ' + e.message); } return { statusCode: 202 }; }
+  if (body.bookings) { try { await refreshBookings(); } catch (e) { console.error('BOOKINGS failed: ' + e.message); }
+    try { await require('../lib/first-session').run({ tu, tuAll, tick: require('./challenge-tick') }); } catch (e) { console.error('FIRST SESSIONS failed: ' + e.message); }
+    return { statusCode: 202 }; }
   try { await run({ full: !!body.full }); } catch (e) { console.error('ATTENDANCE failed: ' + e.message); await status('failed', { error: String(e.message).slice(0, 500) }); }
   return { statusCode: 202 };
 };

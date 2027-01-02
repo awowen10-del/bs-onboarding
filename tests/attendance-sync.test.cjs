@@ -64,6 +64,7 @@ assert.equal(new Date(S.londonMidnight(Date.parse("2027-06-30T23:30:00Z"))).toIS
   const say = (v, status = 200) => ({ ok: status < 300, status, text: async () => JSON.stringify(v), json: async () => v });
   global.fetch = async (u, o = {}) => {
     u = String(u);
+    if (u.startsWith("https://db.test") && !/eq\.attendance-teamup/.test(u)) return say([]);      // the first-session look finds nobody here
     if (u.startsWith("https://db.test")) { if (o.method === "PATCH") { Object.assign(row, JSON.parse(o.body)); return say([{ key: "k" }]); } return say([row]); }
     asked.push(u); if (down) return say({ no: 1 }, 403);
     return say({ results: /plans_to_attend/.test(u) ? [bk(1, new Date(Date.now() + 9 * 864e5).toISOString())] : [], next: null });

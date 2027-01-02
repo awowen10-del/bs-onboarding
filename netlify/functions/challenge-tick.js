@@ -680,10 +680,13 @@ async function run({ dryRun }) {
       const p = plan(m, (c.tags || []).map(norm), t0, fromMs);
       if (p.ask) report.waitingStart.push(m.name);
       if (p.paidMidChallenge && !(flags[m.id] && flags[m.id].paid)) {
-        flags[m.id] = { paid: true, seen: new Date(t0).toISOString().slice(0, 10) };
+        flags[m.id] = { ...flags[m.id], paid: true, seen: new Date(t0).toISOString().slice(0, 10) };
         flagsChanged = true;
         report.flagged.push(m.name);
       }
+      // their member emails have begun: the tracker says so if a coach goes to change the date
+      const began = (c.tags || []).map(norm).includes('member start') || p.add.includes('member start');
+      if (began && !(flags[m.id] && flags[m.id].emails)) { flags[m.id] = { ...flags[m.id], emails: new Date(t0).toISOString().slice(0, 10) }; flagsChanged = true; }
       if (!p.add.length && !p.guides.length && !p.weekly.length) continue;
       if (live) {
         await addGuides(m.email, c, p.guides);
@@ -748,6 +751,7 @@ exports.handler = async (event) => {
 };
 exports.run = run;
 exports.plan = plan;
+exports.today0 = today0;
 exports.fillSixStart = fillSixStart;
 exports.testGuides = testGuides;
 exports.testWeekly = testWeekly;

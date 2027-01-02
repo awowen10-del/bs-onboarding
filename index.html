@@ -3031,6 +3031,7 @@
     <div class="field" id="f-mstart-field">
       <label for="f-mstart">Membership start date <span class="lbl-opt">optional — leave blank and it's the day their challenge ends</span></label>
       <input type="date" id="f-mstart">
+      <div class="field-note" id="f-mstart-on"></div>
     </div>
     <div class="field">
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0">
@@ -3083,6 +3084,23 @@
     <div class="modal-acts">
       <button class="btn ghost" onclick="closeFollowUp()">Cancel</button>
       <button class="btn primary" onclick="confirmFollowUp()">Set follow-up</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Stayed on: when their membership starts ===== -->
+<div class="modal-bg" id="stBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+    <h3 id="stTitle">When does their membership start?</h3>
+    <p class="note" id="stSub"></p>
+    <div class="field">
+      <label for="st-date">Membership starts on</label>
+      <input type="date" id="st-date">
+    </div>
+    <div class="nt-msg" id="stMsg" role="status"></div>
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="stClose()">Cancel</button>
+      <button class="btn primary" onclick="stSave()">Stayed on</button>
     </div>
   </div>
 </div>
@@ -3165,6 +3183,7 @@
     <div class="field">
       <label for="rf-joined">Start date <span class="lbl-opt">the day they became a member</span></label>
       <input type="date" id="rf-joined">
+      <div class="field-note" id="rf-joined-on"></div>
       <div class="field-note">Their journey and their attendance weeks are both counted from
         this day, so changing it moves their welcome card, day 30, day 60 and anniversary, and
         renumbers their attendance weeks.</div>
@@ -3380,6 +3399,7 @@ let retention = [];                        // full members
 const FLAGS_ROW_KEY = 'challenge-flags';     // written by the morning job only: who has paid through the memberships link
 const RET_ROW_KEY = 'retention';           // its row in the same `bodysculpt` table
 const RET_CACHE = 'bsj_retention_cache';   // its own offline cache
+const FS_ROW_KEY = 'first-sessions';       // { live, people:{ challengerId:{ day, attended } } }: first PT session, from GoTeamUp (netlify/lib/first-session.js)
 const CK_ROW_KEY = 'checkin-reminders';    // { items:{ memberId:{ on, by, at } } }: who to check back in with, when, and who said so
 const TU_ROW_KEY = 'attendance-teamup';    // written every morning by attendance-sync-background (GoTeamUp)
 /* Welcome cards (v312, built on Ash's dashboard site because it holds the Slack and Claude keys).
@@ -4363,7 +4383,7 @@ function watchIdle(){
 
 /* The rows that are only shown here, or changed through editRow. Any that came back are used. */
 const rowStamps = {};
-const smallRows = () => [FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY];
+const smallRows = () => [FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY, FS_ROW_KEY];
 function applyRows(data){
   const has = k => (data||[]).some(r=>r.key===k);
   (data||[]).forEach(r=>{ rowStamps[r.key] = r.updated_at; });
@@ -4372,6 +4392,8 @@ function applyRows(data){
   const tuRow = (data||[]).find(r=>r.key===TU_ROW_KEY);
   if(has(TU_ROW_KEY)) tuAtt = (tuRow && tuRow.value && typeof tuRow.value==='object') ? tuRow.value : null;
   const ckRow = (data||[]).find(r=>r.key===CK_ROW_KEY);
+  const fsRow = (data||[]).find(r=>r.key===FS_ROW_KEY);
+  if(has(FS_ROW_KEY)) firstSessions = (fsRow.value && fsRow.value.live && fsRow.value.people) || {};
   if(has(CK_ROW_KEY)) ckItems = (ckRow.value && ckRow.value.items) || {};
   const acRow = (data||[]).find(r=>r.key===AC_ROW_KEY);
   if(has(AC_ROW_KEY)) acCards = (acRow && acRow.value && acRow.value.cards && typeof acRow.value.cards==='object') ? acRow.value.cards : {};
@@ -4406,7 +4428,7 @@ async function bootData(){
   try{
     // pull the roster, the member list and a one-time "seeded" marker in one go
     const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at')
-      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY]);
+      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY, FS_ROW_KEY]);
     if(error) throw error;
     const rosterRow = (data||[]).find(r=>r.key===ROW_KEY);
     const retRow = (data||[]).find(r=>r.key===RET_ROW_KEY);
@@ -4872,7 +4894,23 @@ function awaitingStart(m){
 }
 /* The booked date as it reads on the task's chip. Planning only until the clock starts. */
 function bookedLabel(m){
-  return (m && m.booked) ? 'Booked '+fmt(m.booked) : 'No date yet';
+  if(m && !m.booked && m.bookedGone) return (m.bookedGoneWhy==='missed' ? 'They missed ' : 'They cancelled ')+dayWord(m.bookedGone)+'. Ask for a new date';
+  return (m && m.booked) ? 'Booked '+fmt(m.booked)+(m.bookedTu?' on GoTeamUp':'') : 'No date yet';
+}
+/* GoTeamUp has a different first session to the date a coach typed: show both and let the coach say. */
+let firstSessions = {};
+function firstDiffers(m){
+  const f = m && firstSessions[m.id];
+  return f && f.day && m.booked && !m.bookedTu && f.day!==m.booked && m.bookedKeep!==f.day ? f : null;
+}
+function firstUse(id, theirs){
+  const m = members.find(x=>x.id===id), f = firstDiffers(m); if(!f) return;
+  const start = theirs && f.attended;
+  tickFields(id, 'startclock', start ? 'Clock started' : 'Date set', start ? 'Clock started' : 'First session '+dayWord(theirs ? f.day : m.booked), START_FIELDS.concat('booked','bookedTu','bookedKeep'), x=>{
+    if(!theirs){ x.bookedKeep = f.day; return; }
+    x.booked = f.day; x.bookedTu = true;
+    if(start){ x.firstSessionDone = true; x.day0 = f.day; }
+  });
 }
 /* Their booked session date has been and gone and nobody started the clock — exactly the
    drift this task exists to catch, so it earns the same flag a late touchpoint gets. */
@@ -4992,10 +5030,12 @@ function jobSpec(j){
     done:done(`followUpDone(${q(m.id)})`), alt:{ fn:`followUpSnooze(${q(m.id)})`, label:'Snooze 30 days' } });
   if(j.kind==='paymove'){ const end = challengeEnd(m);
     return Object.assign(base, { act:'payment', who:'Ash', person:m, why:`Paid through the memberships link. In GHL, move their next payment to ${end?fmt(monthAfter(end)):'a month after their challenge ends'}`,
-      done:done(`paymentMoved(${q(m.id)})`) }); }
+      done:done(`payMoved(${q(m.id)})`) }); }
   if(j.kind==='start') return Object.assign(base, { act:'person', who:m.coach||ANYONE, person:m,
-    why:`Confirm their first session. ${esc(bookedLabel(m))}${j.late>0?'. Session date passed':''}`,
-    done:done(`startClock(${q(m.id)})`,'They came, start their 6 weeks'), date:true });
+    why:`Confirm their first session. ${esc(bookedLabel(m))}${j.late>0?'. Session date passed':''}${firstDiffers(m)?`. GoTeamUp says ${firstDiffers(m).attended?'they came ':''}${dayWord(firstDiffers(m).day)}`:''}`,
+    extra:firstDiffers(m) ? `<button type="button" class="btn sm" onclick="event.stopPropagation();firstUse(${q(m.id)},true)">Use ${dayWord(firstDiffers(m).day)}</button><button type="button" class="btn sm" onclick="event.stopPropagation();firstUse(${q(m.id)},false)">Keep ${dayWord(m.booked)}</button>` : '',
+    // which date comes first; "They came" is back once they've said
+    done:firstDiffers(m) ? null : done(`startClock(${q(m.id)})`,'They came, start their 6 weeks'), date:true });
   if(j.kind==='birthday'){ const nb = nextBirthday(m), age = birthdayMilestone(m), ret = j.tk==='retention';
     const day = new Date(nb.year, nb.m-1, nb.d).toLocaleDateString('en-GB',{weekday:'long'})+' '+ordinal(nb.d);
     return Object.assign(base, { act:'birthday', person:m, mile:!!age, why:day+(age?` <span class="job-day"><b>Turning ${age}</b></span>`:''),
@@ -6176,7 +6216,7 @@ function payBoxHtml(m){
     return needsPaymentMove(m)
       ? `<div class="paybox"><b>Paid for a membership through the link.</b> Move their next payment to
            <b>${endTs?fmt(monthAfter(endTs)):'a month after their challenge ends'}</b> in GHL: Payments, Subscriptions, their name, change the next payment date.
-           <button class="btn sm primary" onclick="paymentMoved('${m.id}')">Done, payment moved</button></div>` : '';
+           <button class="btn sm primary" onclick="payMoved('${m.id}')">Done, payment moved</button></div>` : '';
 }
 /* The quiet lines: when membership starts, free weeks, added days, how many jobs are done. */
 function cardFactsHtml(m){
@@ -6192,7 +6232,7 @@ function cardFactsHtml(m){
     const applicable = JOURNEY.filter(it=> !it.conditional || m[it.conditional]);
     return `${startNote}${sixNote}${ext}<div class="sub">${applicable.filter(it=> isDone(m,it.id)).length} of ${applicable.length} touchpoints done</div>`;
 }
-const choicesHtml = m => `<button class="btn sm" onclick="setOutcome('${m.id}','stayed')">Stayed on</button>
+const choicesHtml = m => `<button class="btn sm" onclick="stOpen('${m.id}')">Stayed on</button>
            <button class="btn sm" onclick="setOutcome('${m.id}','left')">Left</button>
            <button class="btn sm second" onclick="openFollowUp('${m.id}')">Left, follow up</button>
            <button class="btn sm second" onclick="didntFinish('${m.id}')">Didn’t finish</button>`;
@@ -6388,14 +6428,14 @@ function tableCellTap(mid,iid){ cellTap('members', mid, iid); }
 /* Stopped coming before the six weeks were up. A plain 'left', so everything that already leaves
    leavers alone (check-ins, the chat, the automatic messages) does the same here, and it counts
    as someone who didn't stay. `dnf` only remembers that they never finished. */
-const OUTCOME_FIELDS = ['outcome','signedUp','followUpOn','followUpStatus','dnf','paymentMoved'];
+const OUTCOME_FIELDS = ['outcome','signedUp','followUpOn','followUpStatus','dnf','paymentMoved','memberStart','memberStartWas'];
 /* Record what somebody decided, say so, and offer the way back. "Stayed on" makes them a member on
    the other tracker; undoing it takes that record away again, but only if nobody has added
    anything to it since. */
-function decide(id, outcome, say, more){
+function decide(id, outcome, say, more, start){
   const m=members.find(x=>x.id===id); if(!m) return;
-  const was = OUTCOME_FIELDS.map(f=>[f, f in m, m[f]]), had = memberFromChallenger(id);
-  applyOutcome(m, outcome); if(more) more(m);
+  const was = OUTCOME_FIELDS.map(f=>[f, f in m, m[f]]), had = memberFromChallenger(id), hadJoined = had && had.joined;
+  applyOutcome(m, outcome, start); if(more) more(m);
   const now = memberFromChallenger(id), made = !had && now, gone = had && !now ? had : null;
   save(); renderAll();
   const kept = !outcome && had && now ? '. Their member record stays, as it’s been used' : '';
@@ -6403,6 +6443,7 @@ function decide(id, outcome, say, more){
     const x=members.find(y=>y.id===id); if(!x) return;
     was.forEach(([f,there,v])=>{ if(there) x[f]=v; else delete x[f]; });
     if(made) dropUnusedMember(x);
+    const r = had && memberFromChallenger(id); if(r && r.joined!==hadJoined){ r.joined = hadJoined; saveRetention(); }
     if(gone && !memberFromChallenger(id)){ retention.push(gone); saveRetention(); }
     save(); renderAll();
   }, outcome!=='stayed');
@@ -6413,17 +6454,63 @@ function setOutcome(id,outcome){
 function didntFinish(id){
   decide(id, 'left', 'Didn’t finish', m=>{ m.dnf={ at:toDateInput(today0()), day:currentDay(m) }; });
 }
-function applyOutcome(m,outcome){
+function applyOutcome(m,outcome,start){
   // outcome: 'stayed' | 'left' | null (undecided)
   const before = m.outcome;
   m.outcome = outcome; delete m.dnf;
   // signedUp is only a record of the decision: the whole-journey table reads it for "· Member"
   m.signedUp = outcome==='stayed';
-  if(outcome==='stayed') handOffToRetention(m);          // they become a member on the other tracker
-  else if(before==='stayed') dropUnusedMember(m);
+  if(outcome==='stayed'){
+    // one date: their emails (memberStart) and day 30, day 60 and 1 year (the member record's joined) all run from it
+    if(before!=='stayed') m.memberStartWas = m.memberStart||null;
+    m.memberStart = start || stayDate(m);
+    const r = handOffToRetention(m);                     // they become a member on the other tracker
+    if(r && r.joined!==m.memberStart){ r.joined = m.memberStart; saveRetention(); }
+  }else if(before==='stayed'){
+    dropUnusedMember(m);
+    if('memberStartWas' in m){ m.memberStart = m.memberStartWas; delete m.memberStartWas; }
+  }
   // A scheduled follow-up only makes sense for someone who has left
   if(outcome!=='left'){ m.followUpOn=null; m.followUpStatus=null; }
 }
+/* The end of their six weeks, or today if that's been. */
+const stayDate = m => Math.max(today0(), challengeEnd(m)||0);
+let stFor = null;                            // the window: { id, pay }
+function stOpen(id, pay){
+  const m = members.find(x=>x.id===id); if(!m) return;
+  stFor = { id, pay:!!pay };
+  const end = challengeEnd(m), on = stayDate(m);
+  document.getElementById('stTitle').textContent = `When does ${shortName(m)}’s membership start?`;
+  document.getElementById('stSub').textContent = (end && end>=today0() ? (m.memberStart ? 'This is the date on their card.' : 'This is the day their six weeks end.') : end ? `Their six weeks ended ${fmt(end)}, so this is today.` : 'They haven’t started their six weeks, so this is today.')
+    +' Their member emails, day 30, day 60 and 1 year all count from it.';
+  document.getElementById('st-date').value = toDateInput(on);
+  document.getElementById('stMsg').textContent = '';
+  formShow('stBg');
+}
+function stClose(){ document.getElementById('stBg').classList.remove('show'); stFor = null; }
+function stSave(){
+  if(!stFor) return;
+  const { id, pay } = stFor, on = normalizeJoinedDate(document.getElementById('st-date').value);
+  if(!on){ document.getElementById('stMsg').textContent = 'Pick the day their membership starts.'; return; }
+  stClose(); lastTick = Date.now();
+  decide(id, 'stayed', (pay?'Payment moved, stayed on from ':'Stayed on from ')+fmt(on), pay ? x=>{ x.paymentMoved = true; } : null, on);
+}
+/* "Payment moved" on somebody nobody has marked yet: they paid, so they stayed on, and the same question is asked. */
+function payMoved(id){ const m = members.find(x=>x.id===id); if(m && !m.outcome) stOpen(id, true); else paymentMoved(id); }
+/* Changing the date on either profile changes it in both places. */
+function joinedEverywhere(r, from){
+  const m = r && r.fromChallenger && members.find(x=>x.id===r.fromChallenger);
+  if(!m || m.outcome!=='stayed') return;
+  if(from==='card'){ const on = challengeEnd(m); if(on && r.joined!==on){ r.joined = on; saveRetention(); } }
+  else if(r.joined && m.memberStart!==r.joined){ m.memberStart = r.joined; save(); }
+}
+/* Their member emails have begun. The morning job says so; until it has, go by the date. */
+function memberEmailsOn(m){
+  if(!m || m.outcome!=='stayed') return false;
+  const f = challengeFlags[m.id], on = challengeEnd(m);
+  return !!(f && f.emails) || !!on && on<today0();
+}
+const MEMBER_EMAILS_NOTE = 'Their member emails have already started. A new date here moves day 30, day 60 and 1 year, but those emails carry on from when they began.';
 /* Is this member record still exactly what "Stayed on" made, with nothing added since? */
 function memberUnused(r, m){
   const blank = v => v==null || v===false || v==='' || Array.isArray(v) && !v.length || isObj(v) && !Object.keys(v).length;
@@ -6484,7 +6571,7 @@ function handOffToRetention(m){
     personal: m.personal || '',
     notes: m.notes || '',                     // the shared document travels with them
     dob: m.dob || null,
-    joined: Math.max(today0(), challengeEnd(m) || 0),   // the anchor for day-30, day-60, anniversaries:
+    joined: stayDate(m),   // the anchor for day-30, day-60, anniversaries:
                                               // the day their membership starts, not the day of the tap
     fromChallenger: m.id,
     left: false,                              // they have just JOINED; the cancellation flag is off
@@ -6723,6 +6810,7 @@ function closeNotes(){
 function setBookedDate(id, dateStr){
   const m=members.find(x=>x.id===id); if(!m) return;
   m.booked = dateStr ? parseDate(dateStr) : null;
+  m.bookedTu = false; m.bookedGone = null;                 // a coach's date now: GoTeamUp never changes it
   if(m.firstSessionDone && m.booked){
     // already started: changing the session date moves day0, so the journey
     // shifts and we do need a re-render (re-open the card afterwards).
@@ -6755,12 +6843,13 @@ function markFirstSession(id, done){
   }else{
     m.firstSessionDone = false;
     m.day0 = null;
+    m.startUndone = true;                                    // so GoTeamUp doesn't start them again an hour later
     // resetting the start clears any pause/extension that only made sense once running
     m.pausedAt = null; m.pausedDays = 0; m.extraDays = 0;
   }
   save(); renderAll();
 }
-const START_FIELDS = ['firstSessionDone','day0','pausedAt','pausedDays','extraDays'];
+const START_FIELDS = ['firstSessionDone','day0','pausedAt','pausedDays','extraDays','startUndone'];
 /* Reset start wipes their start date, any pause and any added days, so it asks first by name. */
 function resetStart(id){
   const m=members.find(x=>x.id===id); if(!m) return;
@@ -6768,7 +6857,7 @@ function resetStart(id){
   if(!confirm(`Reset ${m.name}'s start?\n\nThey started on ${fmt(m.day0)}. This clears that date${extra?', '+extra:''} and puts them back to not started.`)) return;
   const was = Object.fromEntries(START_FIELDS.map(f=>[f, m[f]===undefined ? null : m[f]]));
   markFirstSession(id,false);
-  showToast('Start reset: '+shortName(m), ()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); save(); renderAll(); } }, true);
+  showToast('Start reset: '+shortName(m), ()=>{ const x=members.find(y=>y.id===id); if(x){ Object.assign(x, was); if(!was.startUndone) delete x.startUndone; save(); renderAll(); } }, true);
 }
 /* The tick on Today's moves that starts their clock. */
 function startClock(id){
@@ -6868,10 +6957,11 @@ function openEdit(id){
   document.getElementById('f-sixstart').value=m.sixStart?toDateInput(m.sixStart):'';
   document.getElementById('f-mstart').value=m.memberStart?toDateInput(m.memberStart):'';
   document.getElementById('f-mstart-field').style.display='';
+  document.getElementById('f-mstart-on').textContent = memberEmailsOn(m) ? MEMBER_EMAILS_NOTE : '';
   formShow('modalBg');
 }
 /* Add/Edit forms: Escape and a tap outside close them, but ask first if something was changed. */
-const FORMS = { modalBg:()=>closeModal(), retModalBg:()=>closeRetModal(), extBg:()=>closeExt(), fuBg:()=>closeFollowUp(), ckBg:()=>ckClose() };
+const FORMS = { modalBg:()=>closeModal(), retModalBg:()=>closeRetModal(), extBg:()=>closeExt(), fuBg:()=>closeFollowUp(), ckBg:()=>ckClose(), stBg:()=>stClose() };
 const formWas = {};
 function formNow(id){
   const bg = document.getElementById(id); if(!bg || !bg.querySelectorAll) return '';
@@ -6906,6 +6996,7 @@ function saveMember(){
     if(m.sixStart !== sixWas) m.sixStartSet = true;     // a coach decided: the morning job leaves it alone
     const ms=document.getElementById('f-mstart').value;
     m.memberStart = ms ? parseDate(ms) : null;
+    joinedEverywhere(memberFromChallenger(m.id), 'card');
   }else{
     members.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),
       name,booked:null,day0:null,firstSessionDone:false,coach,personal,dob,noAlcohol,
@@ -8863,6 +8954,7 @@ function openRetAdd(){
   document.getElementById('rf-coach').value='Dan';
   document.getElementById('rf-dob').value='';
   document.getElementById('rf-sessions').value='';
+  document.getElementById('rf-joined-on').textContent='';
   document.getElementById('rf-joined').value=toDateInput(today0());   // today, for somebody joining now
   formShow('retModalBg');
 }
@@ -8879,6 +8971,7 @@ function openRetEdit(id){
   // null reads as an empty box, which is exactly what it means: nobody has said yet
   document.getElementById('rf-sessions').value = m.challengeSessions==null ? '' : m.challengeSessions;
   document.getElementById('rf-joined').value = m.joined ? toDateInput(m.joined) : '';
+  document.getElementById('rf-joined-on').textContent = memberEmailsOn(members.find(x=>x.id===m.fromChallenger)) ? MEMBER_EMAILS_NOTE : '';
   formShow('retModalBg');
 }
 function closeRetModal(){ document.getElementById('retModalBg').classList.remove('show'); }
@@ -8918,7 +9011,7 @@ function saveRetMember(){
   if(retEditTarget){
     const m=retention.find(x=>x.id===retEditTarget);
     if(m){ m.name=name; m.email=email; m.coach=coach; m.dob=dob; m.challengeSessions=challengeSessions;
-           m.joined=joined; }
+           m.joined=joined; joinedEverywhere(m, 'member'); }
   }else{
     retention.push({id:newClientId('r'), name, email, coach, dob, challengeSessions, joined,
       personal:'', notes:'', fromChallenger:null, left:false,
@@ -9779,7 +9872,7 @@ function navShow(a){
 }
 const WINDOWS = {                                            // what Back does to each: the forms and notes ask first if something's unsaved
   ciBg:()=>ciClose(), findBg:()=>closeFind(), taProfileBg:()=>closeTaProfile(), cuModalBg:()=>cuClose(), importBg:()=>closeImport(),
-  notesBg:()=>closeNotes(), modalBg:()=>formLeave('modalBg'), extBg:()=>formLeave('extBg'), fuBg:()=>formLeave('fuBg'), ckBg:()=>formLeave('ckBg'), retModalBg:()=>formLeave('retModalBg')
+  notesBg:()=>closeNotes(), modalBg:()=>formLeave('modalBg'), extBg:()=>formLeave('extBg'), fuBg:()=>formLeave('fuBg'), ckBg:()=>formLeave('ckBg'), stBg:()=>formLeave('stBg'), retModalBg:()=>formLeave('retModalBg')
 };
 const winOpen = id => { const e = document.getElementById(id); return !!e && e.classList.contains('show'); };
 function winList(){
@@ -9906,6 +9999,7 @@ document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==
 document.getElementById('extBg').addEventListener('click',e=>{if(e.target.id==='extBg')formLeave('extBg');});
 document.getElementById('fuBg').addEventListener('click',e=>{if(e.target.id==='fuBg')formLeave('fuBg');});
 document.getElementById('ckBg').addEventListener('click',e=>{if(e.target.id==='ckBg')formLeave('ckBg');});
+document.getElementById('stBg').addEventListener('click',e=>{if(e.target.id==='stBg')formLeave('stBg');});
 document.getElementById('importBg').addEventListener('click',e=>{if(e.target.id==='importBg')closeImport();});
 document.getElementById('retModalBg').addEventListener('click',e=>{if(e.target.id==='retModalBg')formLeave('retModalBg');});
 // backdrop-close asks first if a note is half written

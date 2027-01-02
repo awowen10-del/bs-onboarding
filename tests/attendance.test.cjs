@@ -812,7 +812,7 @@ function sliding(id, name, counts, joinedDaysAgo, endWeeksAgo) {
   const RULES = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map((m) => ({ sel: m[1].replace(/\/\*[\s\S]*?\*\//g, "").trim(), body: m[2] }));
   const rule = (sel) => (RULES.find((r) => r.sel.split(",").map((t) => t.trim()).includes(sel)) || { body: "" }).body;
-  assert.ok(/font-size:12/.test(rule(".att-howto")), "compact type: " + rule(".att-howto"));
+  assert.ok(/font-size:13px/.test(rule(".att-howto")), "compact type: " + rule(".att-howto"));
   assert.ok(/overflow-wrap:break-word/.test(rule(".att-steps li")), "…that wraps on a narrow screen");
   assert.ok(!/(^|;)\s*width:\s*\d+px/.test(rule(".att-howto")), "…and is not pinned to a width");
 }

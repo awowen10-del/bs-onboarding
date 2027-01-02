@@ -19,7 +19,7 @@ c.__t.tuAtt = { updated: new Date().toISOString(), members: [
   weeks, last: { "1": ymd(1), "2": ymd(16), "3": ymd(2) } };
 c.renderAttendance();
 const stats = app.html("taStats"), table = app.html("taTable");
-assert.ok(/In their first 90 days now/.test(stats));
+assert.ok(/new members?<span class="wide"> in their first 90 days now/.test(stats));
 assert.ok(table.includes("Sarah Doyle") && table.includes("Mark Lee"), "first-90 view lists the new members");
 assert.ok(!table.includes("Long Timer"), "…and not someone two years in");
 assert.ok(/Week \d+ of 13/.test(table));
@@ -131,7 +131,7 @@ assert.ok(app.html("retMemberList").includes("Stays") && !app.html("retMemberLis
   assert.ok(!JSON.stringify(r).includes("Booked In"), "anyone booked in the next 7 days is not at risk");
   assert.equal(r.top[0].prev4, 12); assert.equal(r.top[0].last4, 2);
   c.setTaView("risk"); const h = app.html("taTable");
-  assert.ok(h.includes("Check in with these 2") && h.includes("Copy message") && /not proof someone will leave/.test(h));
+  assert.ok(h.includes(`Check in with these<span class="gcount">2</span>`) && h.includes("Copy message") && /not proof someone will leave/.test(h));
   assert.ok(/\[first name\]/.test(h), "message shown with a placeholder to personalise");
   assert.ok(/Hi Big, hope you're OK!/.test(c.taCheckinMsg(r.top[0].t)));
   // a check-in note keeps them off the ten for a week

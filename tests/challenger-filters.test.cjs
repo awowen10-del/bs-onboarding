@@ -90,8 +90,8 @@ const names = (app) => ROSTER.map(([, m]) => m.name).filter((n) => app.html("mem
   // the two controls that were asked to stay, stayed
   assert.ok(/id="search"/.test(SECTION) && /openAdd\(\)/.test(SECTION),
     "the search box and “+ Add challenger” are still on the screen");
-  assert.ok(SECTION.indexOf('id="memberFilters"') < SECTION.indexOf("openAdd()"),
-    "…in the toolbar under the row");
+  assert.ok(SECTION.indexOf("openAdd()") < SECTION.indexOf('id="memberFilters"'),
+    "…the button beside the page's title, as it is on Members");
 }
 
 /* ---------- 2: five tabs, named and ordered as asked, each one its own button ---------- */

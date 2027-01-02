@@ -57,10 +57,10 @@
   ]},
 
   { name:'Your home page', line:'Open it at the start of your shift. Check it at the end.', steps:[
-    { h:'Your checklist is waiting', p:'If you’re coaching today, this is here. The tracker reads the timetable on GoTeamUp, so it knows it’s your shift.', go:()=>{ goHome(); renderShiftHome(); }, at:'#homeUrgent .sh-job' },
-    { h:'Red means late', p:'If a checklist isn’t in 24 hours after the last session, this box goes red and Ash can see it’s missing.', go:()=>{ goHome(); shHome.mine.forEach(s=>{ s.late = true; }); renderShiftHome(); shHome.mine.forEach(s=>{ s.late = false; }); }, at:'#homeUrgent .sh-job' },
-    { h:'Every Monday: the At Risk members', p:'Members who’ve gone quiet. Press it to see who. We check in with them by the end of Tuesday. It goes red on Wednesday.', go:goHome, at:text('#homeUrgent .sh-job','at risk') },
-    { h:'Your jobs, then everyone else’s', p:'Yours come first, with the latest at the top. Each one says what to do, who it’s for and how late it is. Tap one to open it.', go:goHome, at:'#homeUrgent' },
+    { h:'Your checklist is waiting', p:'If you’re coaching today, this is here. The tracker reads the timetable on GoTeamUp, so it knows it’s your shift.', go:()=>{ goHome(); renderShiftHome(); }, at:'#homeUrgent .job-shift' },
+    { h:'Red means late', p:'If a checklist isn’t in 24 hours after the last session, it moves up to Overdue and Ash can see it’s missing.', go:()=>{ goHome(); shHome.mine.forEach(s=>{ s.late = true; }); renderShiftHome(); shHome.mine.forEach(s=>{ s.late = false; }); }, at:'#homeUrgent .job-shift' },
+    { h:'Every Monday: the At Risk members', p:'Members who’ve gone quiet. Press it to see who. We check in with them by the end of Tuesday. On Wednesday it says Overdue.', go:goHome, at:'#homeUrgent .job-risk' },
+    { h:'Your jobs, then everyone else’s', p:'Yours come first: Overdue, then Today. Everyone else’s are under For the team. Tap a name to open it.', go:goHome, at:'#homeUrgent' },
     { h:'What did the last shift say?', p:'Tap here to read everyone’s shift notes before you start.', go:goHome, at:'.sh-homelink[onclick*="shiftNotes"]' },
   ]},
 
@@ -88,7 +88,7 @@
 
   { name:'Someone new joins', line:'From paying us, to their first session.', steps:[
     { k:'flow', h:'Someone buys the 6 Week Challenge', n:[['client','Pays on our website.'],['ghl','Takes the payment and tells the tracker.'],['tracker','Adds them to our Challengers list.'],['trainerize','They get their app login.'],['teamup','They get an account, so they can book in.']] },
-    { h:'This is Today’s moves', p:'One list for everyone on their 6 weeks. Late jobs come first. Work down it until it’s empty.', go:today, at:'#todayList' },
+    { h:'This is Today’s moves', p:'One list for everyone on their 6 weeks. Overdue jobs come first. Work down it until it’s empty.', go:today, at:'#todayList' },
     { h:'Job one: the Intro', p:'Nina’s just joined. Tap her card to see everything she needs.', go:()=>openCard('c1','intro'), at:'#act-c1-intro' },
     { h:'Tick each thing as you do it', p:'GoTeamUp, Trainerize, InBody, and her welcome pack. Someone else can carry on where you stopped.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .checklist, #act-c1-intro .detail' },
     { h:'Then press Done', p:'Press it once she’s been to her intro. It starts her emails and puts her guides on Trainerize, so don’t press it early.', go:()=>openCard('c1','intro'), at:'#act-c1-intro .mark-btns' },
@@ -136,7 +136,7 @@
     { h:'One year: a card and a water bottle', p:'The card message and the words for the bottle are written for you. Copy them, order it, send it.', go:cards, at:text('#retTodayList .action','Ann Iversary') },
     { h:'The Members list', p:'Everyone who’s with us now. If they’re paused or leaving, it says so next to their name.', go:()=>ret('ret-members'), at:'#retMemberList' },
     { h:'Tap a name to see how they’re doing', p:'How often they come, week by week. Two sessions a week is good.', go:profile('Mia Member'), at:'#taProfileBg .modal, #taProfileBg > div' },
-    { h:'The little notes icon', p:'You’ll see this next to people’s names. If it’s filled in, there’s something to read.', go:()=>ret('ret-members'), at:()=>{ const c = text('#retMemberList .mcard','Ruby Risk')(); return c && c.querySelector('.notes-btn'); } },
+    { h:'The little notes icon', p:'You’ll see this next to people’s names. If it’s darker, there’s something to read.', go:()=>ret('ret-members'), at:()=>{ const c = text('#retMemberList .mcard','Ruby Risk')(); return c && c.querySelector('.notes-btn'); } },
     { h:'Notes are shared with GHL', p:'Write one here and it’s saved in GHL. Write one in GHL and it shows up here. One set of notes, two places to see it.', go:()=>{ ret('ret-members'); openNotes('r5'); }, at:'#notesBg .modal, #notesBg > div' },
     { k:'quiz', h:'You write a note about Ruby in GHL. Do you need to write it in here as well?', a:'No. It shows up on Ruby by itself.' },
   ]},
@@ -162,7 +162,7 @@
     { h:'It’s on Today’s moves as well', p:'New bookings, and anyone coming in today. Press “Got it” when you’ve seen it, and Done when you’ve had the chat.', go:()=>ret(), at:'#retTodayList [data-kind="booking"], #retTodayList [data-kind="catchup"]' },
     { h:'Busy at that time? Block it', p:'Tap a free time and say why. Members can’t book it then. Tap it again to free it up.', go:()=>ret('ret-catchups'), at:'.cu-cell.blocked' },
     { h:'If you cancel one, tell them', p:'The tracker won’t email them. Message them yourself first, then cancel it here.', go:()=>{ ret('ret-catchups'); cuOpen('booking','b1'); }, at:text('#cuModalBg button','Cancel booking') },
-    { h:'Want to send someone the link?', p:'Copy it here. They can book themselves in.', go:()=>ret('ret-catchups'), at:'#view-ret-catchups .sec-head button' },
+    { h:'Want to send someone the link?', p:'Copy it here. They can book themselves in.', go:()=>ret('ret-catchups'), at:'#view-ret-catchups .page-head button' },
     { k:'quiz', h:'You’ve got an intro on Wednesday at 4. What should you do?', a:'Block that time on Catch-ups, so nobody can book it.' },
   ]},
 
@@ -192,8 +192,8 @@
   ]},
 
   { name:'Your shift, start to finish', line:'If you only remember one part, remember this one.', steps:[
-    { k:'flow', h:'Every shift', n:[['1','Check the bar says your name.'],['2','Open Home. Do the red ones first.'],['3','Work down Today’s moves.'],['4','Coach. Tick everyone off on GoTeamUp.'],['5','Do the checklist. Go home.']] },
-    { k:'flow', h:'Every Monday', n:[['1','Press the at risk box on Home.'],['2','Text or ring them from GHL.'],['3','Write a note in GHL.'],['4','Press Checked in on the tracker.'],['5','All done by the end of Tuesday.']] },
+    { k:'flow', h:'Every shift', n:[['1','Check the bar says your name.'],['2','Open Home. Do the Overdue ones first.'],['3','Work down Today’s moves.'],['4','Coach. Tick everyone off on GoTeamUp.'],['5','Do the checklist. Go home.']] },
+    { k:'flow', h:'Every Monday', n:[['1','Press the at risk job on Home.'],['2','Text or ring them from GHL.'],['3','Write a note in GHL.'],['4','Press Checked in on the tracker.'],['5','All done by the end of Tuesday.']] },
     { k:'say', h:'You can’t break it', p:'Nearly everything has an undo. If you’re not sure, ask. We’d much rather you asked.' },
   ]},
   ];

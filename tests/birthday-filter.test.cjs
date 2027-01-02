@@ -235,7 +235,7 @@ const gym = () => boot({
   app.ctx.setBirthdayFilter("left");
   const h = app.html("birthdayList");
 
-  assert.ok(/<div class="group-label">/.test(h), "the months are still months");
+  assert.ok(/<h2 class="g-h">/.test(h), "the months are still months");
   assert.ok(/<span class="bday-day">/.test(h), "…with ordinal days down the side");
   assert.ok(/class="bday-today"/.test(h), "…and today's birthday is still flagged as today's");
   assert.ok(/Challenger/i.test(h) && /full member/i.test(h),

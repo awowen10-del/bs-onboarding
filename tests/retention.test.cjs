@@ -300,7 +300,8 @@ function member(id, name, extra) {
   const h = app.html("retMemberList");
 
   assert.ok(h.includes("Mo Member"), "a member is listed");
-  assert.ok(h.includes("mo@example.com"), "with their email");
+  assert.ok(!h.includes("mo@example.com"), "without their email: that is in their window");
+  assert.ok(!/removeRetMember|>Edit</.test(h), "Edit and Remove are in their window too");
   assert.ok(h.includes("Coach Grace"), "their coach");
   assert.ok(h.includes("Born 23rd April"), "and their date of birth");
   assert.ok(h.includes("notes-btn"), "the shared notes icon travels here too");

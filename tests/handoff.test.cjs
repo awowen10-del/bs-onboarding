@@ -83,7 +83,7 @@ const SAM = () => challenger("sam", "Sam Doyle", {
   // moves them there, and it is the same card either way
   app.ctx.setMemberFilter("stayed");
   assert.ok(app.html("memberList").includes("Sam Doyle"), "they still render on a challenger card");
-  assert.ok(app.html("memberList").includes("Stayed ✓"), "…still marked as stayed");
+  assert.ok(/class="mstate">Stayed on/.test(app.html("memberList")), "…still marked as stayed");
   // Currently Active is the masthead's on-the-journey rule now, and that rule does not care
   // about a decision having been recorded — only about the clock. Sam converted with days
   // still to run, so he is on both tabs until his 42 days are up.
@@ -194,30 +194,30 @@ const SAM = () => challenger("sam", "Sam Doyle", {
 /* ---------- 5: the challenger card says they have moved across ---------- */
 {
   const app = boot({ members: [SAM()] });
-  assert.ok(!app.html("memberList").includes("→ Member"), "no badge before they convert");
+  assert.ok(!/now a member/i.test(app.html("memberList")), "no badge before they convert");
 
   app.ctx.setOutcome("sam", "stayed");
   app.ctx.setMemberFilter("stayed");             // follow them to the tab converting moved them to
-  assert.ok(app.html("memberList").includes("→ Member"), "the badge appears on their card");
-  assert.ok(app.html("memberList").includes("Stayed ✓"), "…alongside the outcome tag, not instead of it");
+  assert.ok(/now a member/i.test(app.html("memberList")), "the badge appears on their card");
+  assert.ok(/class="mstate">Stayed on/.test(app.html("memberList")), "…alongside the outcome tag, not instead of it");
 
   app.retention()[0].completed.push("welcome_card");      // something on it, so undoing won't remove it
   // it tracks the member, not the outcome: undoing the decision leaves both in place. Undoing
   // it puts them back among the open cases, so the tab follows them back too.
   app.ctx.setOutcome("sam", null);
   app.ctx.setMemberFilter("active");
-  assert.ok(app.html("memberList").includes("→ Member"),
+  assert.ok(/now a member/i.test(app.html("memberList")),
     "they are still a member, so the badge stays");
 
   // …and it is gone if the member is removed from the retention tracker
   app.ctx.removeRetMember(app.retention()[0].id);
   assert.strictEqual(app.retention().length, 0);
-  assert.ok(!app.html("memberList").includes("→ Member"), "badge goes with them");
+  assert.ok(!/now a member/i.test(app.html("memberList")), "badge goes with them");
 
   // a challenger who never converted never shows it
   const plain = boot({ members: [challenger("nel", "Nel Never")] });
   plain.ctx.setOutcome("nel", "left");
-  assert.ok(!plain.html("memberList").includes("→ Member"));
+  assert.ok(!plain.html("memberList").includes("now a member"));
   assert.strictEqual(plain.retention().length, 0, "leaving creates no member");
 }
 

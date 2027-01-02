@@ -26,7 +26,7 @@ const D = 864e5, y = (d) => new Date(Date.now() - d * D).toISOString().slice(0, 
 
   // the screen: every group has its heading, and staff aren't on it
   c.setTaView("risk"); const h = app.html("taTable");
-  const at = ["Check in with these 4", "Not been in for 8 weeks or more", "Check their membership", "Also no bookings"].map((t) => h.indexOf(t));
+  const at = ['Check in with these<span class="gcount">4</span>', "Not been in for 8 weeks or more", "Check their membership", "Also no bookings"].map((t) => h.indexOf(t));
   assert.ok(at.every((n, i) => n > (i ? at[i - 1] : 0)), JSON.stringify(at));
   assert.ok(!h.includes("Stella") && !h.includes("Zero Paused"));
   assert.ok(/little while since we've seen you/.test(c.taCheckinMsg(members[4])) && /not got any sessions booked/.test(c.taCheckinMsg(members[0])));
@@ -63,7 +63,7 @@ const D = 864e5, y = (d) => new Date(Date.now() - d * D).toISOString().slice(0, 
   const app = boot({ retention: [M("a", "Three Ago", -3), M("b", "Seven Ago", -7), M("c", "Eight Ago", -8), M("d", "In Two", 2), M("e", "Joined Since", -4, 2), M("f", "Ignored", -2, 200, { birthdayIgnored: true })] });
   const h = app.html("retTodayList");
   assert.deepEqual([...h.matchAll(/id="act-(\w)-birthday"/g)].map((m) => m[1]), ["b", "a", "d"]);
-  assert.ok(h.includes("Belated, 3 days ago") && h.includes("Belated, 7 days ago") && /happy belated birthday/.test(h));
+  assert.ok(h.includes(">3 days late<") && h.includes(">7 days late<") && /happy belated birthday/.test(h));
   app.ctx.birthdayTick("a", "retention"); app.releaseNow();
   assert.ok(!app.html("retTodayList").includes('id="act-a-birthday"'), "ticked: it doesn't come back as next year's");
   assert.equal(app.ctx.birthdayDue(app.findMember("a")), false);

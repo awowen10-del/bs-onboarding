@@ -122,7 +122,7 @@ function setFollowUp(app, id, ts) {
   assert.strictEqual(app.ctx.isInactive(m), true);
 
   const today = app.html("todayList");
-  assert.ok(today.includes(">Due today<"), "…yet it is due today");
+  assert.ok(/<h2 class="g-h">Today</.test(today), "…yet it is due today");
   assert.ok(today.includes("Kelly Finished"), "…with their name on it");
   assert.ok(today.includes("followUpDone(&#39;fin&#39;)") || today.includes("followUpDone('fin')"), "Done button present");
   assert.ok(today.includes("followUpSnooze"), "Snooze button present");

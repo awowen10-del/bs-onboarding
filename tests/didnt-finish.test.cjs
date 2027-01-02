@@ -8,7 +8,7 @@ assert.ok(/didntFinish\('w'\)/.test(c.memberCardHtml(w())), "and their card, now
 c.didntFinish("w");
 assert.equal(w().outcome, "left"); assert.equal(w().dnf.day, 40);
 assert.ok(!c.ciPeople().length && !c.chatDue(w()), "off the check-ins, no chat due");
-assert.ok(/Didn’t finish<\/span>/.test(c.memberCardHtml(w())) && /Undo decision \(didn’t finish\)/.test(a.html("ciDrawer")));
+assert.ok(/class="mstate">Didn’t finish</.test(c.memberCardHtml(w())) && /Undo decision \(didn’t finish\)/.test(a.html("ciDrawer")));
 c.renderConvBar(); assert.ok(/left \(1 didn’t finish\)/.test(a.html("convBar")) && /0%/.test(a.html("convBar")));
 c.toastUndoGo(); assert.equal(w().outcome, null); assert.ok(!w().dnf && c.ciPeople().length === 1, "undo puts them straight back");
 c.didntFinish("w"); c.setOutcome("w", "left"); assert.ok(!w().dnf, "a plain Left is a plain Left");

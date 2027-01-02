@@ -231,8 +231,8 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
   // of mistake — it moved into the toolbar rather than going away.
   const members = /<section class="view" id="view-members"[\s\S]*?<\/section>/.exec(HTML)[0];
   assert.ok(/openAdd\(\)/.test(members), "“+ Add challenger” is still on the Challengers screen");
-  assert.ok(/<div class="toolbar"[\s\S]*openAdd\(\)[\s\S]*<\/div>/.test(members),
-    "…in the toolbar, above the list, beside the search and filter");
+  assert.ok(/<div class="page-head">\s*<h1 class="home-date">Challengers<\/h1>\s*<button[^>]*openAdd\(\)/.test(members),
+    "…beside the page's title, above the list");
   assert.ok(members.indexOf("openAdd()") < members.indexOf('id="memberList"'),
     "…and still ahead of the list it adds to");
   // the search it now sits with is untouched, and the filter it used to sit with has become
@@ -248,10 +248,10 @@ const rulesFor = (sel) => RULES.filter((r) => r.sel.split(",").map((s) => s.trim
    The row's body dissolves its box, so the opened detail gets the whole card rather than the
    strip beside the buttons, and a long name wraps instead of pushing the page sideways. */
 {
-  assert.ok(/display:contents/.test(rulesFor(".action.job .body")[0].body), "the row's body dissolves its box");
-  assert.ok(/flex:1 1 100%/.test(rulesFor(".action.job .detail")[0].body), "…and the detail takes a full-width row");
-  assert.ok(/flex-wrap:wrap/.test(rulesFor(".action.job")[0].body), "the row wraps rather than squeezing");
-  const who = rulesFor(".action.job .who")[0].body;
+  assert.ok(/display:contents/.test(rulesFor(".action .body")[0].body), "the row's body dissolves its box");
+  assert.ok(/grid-column:2\/-1/.test(rulesFor(".action .detail")[0].body), "…and the detail takes a full-width row");
+  assert.ok(/minmax\(0,1fr\)/.test(rulesFor(".action")[0].body), "the name's column gives way rather than squeezing the buttons");
+  const who = rulesFor(".action .who")[0].body;
   assert.ok(/min-width:0/.test(who) && /overflow-wrap:break-word/.test(who), "a long name wraps between words");
   assert.ok(!/\.week-tab|\.weekfolder|\.board-col/.test(CSS), "nothing is left of the week tabs");
 

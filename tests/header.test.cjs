@@ -60,11 +60,11 @@ const lit = (isoDob) => boot({ members: [live("a", "A", 8, { dob: isoDob })] })
   const app = boot({ members: [live("a", "Sam Live", 8), live("b", "Bo Live", 20)] });
   assert.strictEqual(app.el("liveCount").textContent, "2", "two challengers are on the journey");
 
-  const banner = app.html("todayBanner");
-  assert.ok(/^It’s <strong>[^<]+<\/strong>\.$/.test(banner.trim()),
+  const banner = app.el("todayBanner").textContent;
+  assert.ok(/^[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+$/.test(app.el("todayBanner").textContent.trim()),
     "the banner is the date and nothing after it. Found: " + banner);
   assert.ok(!/challenger/.test(banner), "…so it does not quote a headcount");
-  assert.ok(!/\d/.test(banner.replace(/<strong>[^<]*<\/strong>/, "")),
+  assert.ok(!/\d/.test(banner.replace(/\d{1,2}/, "")),
     "…and the only number left in it is the day of the month");
 
   // and the whole page says the number once — the corner

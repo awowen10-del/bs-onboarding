@@ -93,7 +93,7 @@ const tabRow = (app, name) =>
     + " " + app.ctx.ordinal(d.getDate());
   assert.strictEqual(field(rowFor(app, "Milo Midweek"), "ttl"), expect, "the day is named");
 
-  assert.ok(/class="ch act-birthday">/.test(rowFor(app, "Milo Midweek")), "the pill reads Birthday");
+  assert.ok(/class="sr">Birthday\. </.test(rowFor(app, "Milo Midweek")), "it still says Birthday to a screen reader; the heading says it to everyone else");
   assert.ok(/notes-btn/.test(rowFor(app, "Tara Today")), "the notes icon is on the card");
 }
 
@@ -220,9 +220,9 @@ const tabRow = (app, name) =>
   ] });
   const h = app.html("todayList");
 
-  assert.ok(/<div class="group-label">Birthdays this week<span class="gcount">1<\/span>/.test(h),
+  assert.ok(/<h2 class="g-h">Birthdays this week<span class="gcount">1<\/span>/.test(h),
     "the group is labelled and counted like the others");
-  assert.ok(h.indexOf(">Late<") >= 0 && h.indexOf(">Late<") < h.indexOf("Birthdays this week"), "…under the work that's late");
+  assert.ok(h.indexOf(">Overdue<") >= 0 && h.indexOf(">Overdue<") < h.indexOf("Birthdays this week"), "…under the work that's late");
   const row = rowFor(app, "Tara Today");
   assert.ok(/>Done</.test(row) && !/markMissed/.test(row), "Done, and nothing else: the day happens whether or not you act");
   assert.ok(!/act-j-birthday/.test(h));

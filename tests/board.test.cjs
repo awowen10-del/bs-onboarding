@@ -25,7 +25,7 @@ const preStart = (id, name) => ({
 });
 
 const M = (id, name, joined, more) => ({ id, name, coach: "Dan", joined: daysFromToday(-joined), completed: ["welcome_card"], missed: [], doneMeta: {}, ...more });
-const heads = (h) => [...h.matchAll(/<div class="group-label">([^<]*)<span class="gcount">(\d+)/g)].map((m) => m[1] + " " + m[2]);
+const heads = (h) => [...h.matchAll(/<h2 class="g-h[^"]*">([^<]*)<span class="gcount">(\d+)/g)].map((m) => m[1] + " " + m[2]);
 const ids = (h) => [...h.matchAll(/<div class="action job[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
 const rowOf = (h, id) => { const i = h.indexOf('id="' + id + '"'); return i < 0 ? "" : h.slice(i).split('<div class="action job')[0]; };
 const words = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -39,11 +39,11 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
     { ...preStart("x", "Xan Gone"), completed: ["intro"], booked: daysFromToday(-4) },
   ] });
   const h = app.html("todayList");
-  assert.deepStrictEqual(heads(h), ["Intro sessions to run 1", "Late 4", "Due today 1", "Birthdays this week 1", "Waiting on a first session 1"]);
+  assert.deepStrictEqual(heads(h), ["Intro sessions to run 1", "Overdue 4", "Today 1", "Birthdays this week 1", "Waiting on a first session 1"]);
   assert.deepStrictEqual(ids(h), ["act-p-intro", "act-x-startclock", "act-a-wk2", "act-b-wk4", "act-c-d1_text", "act-t-wk2", "act-d-birthday", "act-w-startclock"], "longest late at the top");
   assert.strictEqual(app.el("todayCount").textContent, "7", "somebody whose first session is tomorrow isn't a job for today");
   // an empty section isn't on the screen
-  assert.deepStrictEqual(heads(boot({ members: [live("a", "Ann Two", 9)] }).html("todayList")), ["Late 1"]);
+  assert.deepStrictEqual(heads(boot({ members: [live("a", "Ann Two", 9)] }).html("todayList")), ["Overdue 1"]);
   assert.ok(boot({ members: [] }).html("todayList").includes("All caught up"));
 }
 
@@ -51,11 +51,11 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
 {
   const app = boot({ members: [live("a", "ANN TWO", 9), live("t", "TOM TEXT", 1), preStart("p", "Ned New")], retention: [M("m", "Mo Month", 60), M("c", "Cal Card", 5, { completed: [] })] });
   const h = app.html("todayList"), r = app.html("retTodayList");
-  assert.ok(/^.*Voice note Ann Two Notes Week 2 check-in Day 9 2 days late Grace Done Couldn’t reach them/.test(words("<" + rowOf(h, "act-a-wk2"))), words(rowOf(h, "act-a-wk2")));
-  assert.ok(/Text Tom Text .*The morning after their first session Day 1 Due today Grace Done/.test(words(rowOf(h, "act-t-d1_text"))), "names shouted in capitals are tidied");
-  assert.ok(/In person Ned New .*Grace Done Didn’t happen/.test(words(rowOf(h, "act-p-intro"))));
-  assert.ok(/Voice note Mo Month .*Day 60 as a member .*Due today Gaz Done Couldn’t reach them/.test(words(rowOf(r, "act-m-day60"))), "what, who for, why, when, who by");
-  assert.ok(/Card Cal Card .*Joined .* 5 days late Anyone Done Not sent/.test(words(rowOf(r, "act-c-welcome_card"))));
+  assert.ok(/Ann Two Notes Voice note · Week 2 check-in Day 9 Grace 2 days late Done Couldn’t reach them/.test(words("<" + rowOf(h, "act-a-wk2"))), words(rowOf(h, "act-a-wk2")));
+  assert.ok(/Tom Text .*Text · The morning after their first session Day 1 Grace Done/.test(words(rowOf(h, "act-t-d1_text"))), "names shouted in capitals are tidied");
+  assert.ok(/Ned New .*In person · .*Grace Done Didn’t happen/.test(words(rowOf(h, "act-p-intro"))));
+  assert.ok(/Mo Month .*Voice note\. .*Day 60 as a member .*Gaz Today Done Couldn’t reach them/.test(words(rowOf(r, "act-m-day60"))), "who for, what, why, who by, when");
+  assert.ok(/Cal Card .*Card · Joined .* Anyone 5 days late Done Not sent/.test(words(rowOf(r, "act-c-welcome_card"))));
   assert.ok(!/Digital|Physical|— voice note/.test(h + r + app.html("playbookList")), "the old labels have gone");
   // a check-in opens the same panel as the Check-ins board: what to do, the message, then the numbers
   assert.ok(/onclick="ciOpen\(&#39;a&#39;\)"/.test(rowOf(h, "act-a-wk2")));
@@ -74,9 +74,9 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
   const h = app.html("retTodayList");
   assert.deepStrictEqual(heads(h), ["Voice notes 2", "Birthdays this week 1"]);
   assert.deepStrictEqual(ids(h), ["act-v-day60", "act-w-day30", "act-b-birthday", "act-c-welcome_card", "act-g-anniversary"]);
-  assert.ok(/<details class="job-fold" ontoggle[^>]*><summary><span>Cards and gifts to send<\/span><span class="gcount">2<\/span><span class="overdue-flag">2 late/.test(h), "cards and gifts are one line until you open it");
+  assert.ok(/<details class="g-fold" ontoggle[^>]*><summary class="g-h"><span>Cards and gifts to send<\/span><span class="gcount">2<\/span><span class="od">2 overdue/.test(h), "cards and gifts are one line until you open it");
   app.ctx.jobGo("retention", "c", "welcome_card", null);
-  assert.ok(/<details class="job-fold" open/.test(app.html("retTodayList")), "opening one from Home unfolds them");
+  assert.ok(/<details class="g-fold" open/.test(app.html("retTodayList")), "opening one from Home unfolds them");
 }
 
 /* ---------- 4: Home: yours first, then the team, then decisions ---------- */
@@ -86,8 +86,8 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
     retention: Array.from({ length: 7 }, (_, i) => M("m" + i, "Mem " + i, 40)) }, auth: { session: { access_token: "t", user: { email: "dan@x" } } } }, fetch: async () => ({ ok: true, json: async () => ({ mine: [], missed: [] }) }) });
   await settle(80); app.ctx.renderAll();
   const h = app.html("homeUrgent"), lead = () => words(app.html("homeLead"));
-  assert.strictEqual(lead(), "Dan, 2 to do today, 1 late");
-  assert.deepStrictEqual(heads(h), ["Yours 2", "Rest of the team 8", "Decisions needed 2"]);
+  assert.strictEqual(lead(), "Dan, 2 to do today");
+  assert.deepStrictEqual(heads(h), ["Overdue 1", "Today 1", "For the team 8", "Decisions needed 2"]);
   assert.deepStrictEqual(ids(h).slice(0, 2), ["home-act-c-wk4", "home-act-b-wk2"]);
   assert.strictEqual(ids(h).length, 7); assert.ok(/homeMore\('team'\)">Show 3 more</.test(h));
   app.ctx.homeMore("team"); assert.strictEqual(ids(app.html("homeUrgent")).length, 10);
@@ -96,14 +96,14 @@ const dob = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return "1
   assert.strictEqual(Number(app.el("todayCount").textContent) + Number(app.el("retTodayCount").textContent), 10);
   // done from Home: off the count at once, still there with its Undo
   app.ctx.toggleDone("c", "wk4", true);
-  assert.strictEqual(lead(), "Dan, 1 to do today"); assert.ok(/undoHeld/.test(rowOf(app.html("homeUrgent"), "home-act-c-wk4")));
-  app.ctx.undoHeld("c|wk4"); assert.ok(/1 late/.test(lead()));
+  assert.strictEqual(lead(), "Dan, 1 to do today"); assert.deepStrictEqual(heads(app.html("homeUrgent")).slice(0, 2), ["Overdue 0", "Today 1"]); assert.ok(/undoHeld/.test(rowOf(app.html("homeUrgent"), "home-act-c-wk4")));
+  app.ctx.undoHeld("c|wk4"); assert.strictEqual(lead(), "Dan, 2 to do today"); assert.deepStrictEqual(heads(app.html("homeUrgent")).slice(0, 2), ["Overdue 1", "Today 1"], "undone: back on both numbers");
 
   /* ---------- 5: decisions: four plain buttons, in the window until the chat is due, then on the card ---------- */
   const early = app.ctx.memberCardHtml(app.find("a")), due = app.ctx.memberCardHtml(app.find("k"));
   assert.ok(!/setOutcome|pause\(|openExt|resetStart|openEdit|removeMember/.test(early) && !/pause\(|openEdit|removeMember/.test(due), "a card is for reading");
   app.ctx.openPerson("a"); assert.ok(/Leaving early, or already decided\?/.test(app.html("ciDrawer")) && ["pause(", "openExt(", "resetStart(", "openEdit(", "removeMember(", "didntFinish("].every((x) => app.html("ciDrawer").includes(x))); app.ctx.closePerson();
-  assert.deepStrictEqual([...due.matchAll(/<button class="([^"]*)"[^>]*>(Stayed on|Left|Left, follow up|Didn’t finish)</g)].map((m) => m[1] + ":" + m[2]), ["btn sm:Stayed on", "btn sm:Left", "btn sm:Left, follow up", "btn sm:Didn’t finish"]);
+  assert.deepStrictEqual([...due.matchAll(/<button class="([^"]*)"[^>]*>(Stayed on|Left|Left, follow up|Didn’t finish)</g)].map((m) => m[1] + ":" + m[2]), ["btn sm:Stayed on", "btn sm:Left", "btn sm second:Left, follow up", "btn sm second:Didn’t finish"]);
   app.ctx.setTodayView("table"); app.ctx.navGo("onboarding"); assert.ok(app.el("todayTable").classList.contains("hide"), "the menu always opens the list, not the table");
   console.log("board.test.cjs: OK"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

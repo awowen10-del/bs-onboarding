@@ -48,7 +48,7 @@ const hasStartTask = (app) => /id="act-c1-startclock"/.test(app.html("todayList"
   // it is a waiting-for state, so there is nothing to mark done or missed on it.
   // The task's own slice ends at whatever comes next: another stacked group, or the board of
   // channel columns that now sits below these standing rows.
-  const task = /<div class="[^"]*" id="act-c1-startclock"[\s\S]*?(?=<div class="group-label"|<div class="board"|$)/
+  const task = /<div class="[^"]*" id="act-c1-startclock"[\s\S]*?(?=<h2 class="g-h|<div class="board"|$)/
     .exec(today)[0];
   assert.ok(!/toggleDone\('c1'/.test(task), "no Done button — only the clock resolves this");
   assert.ok(!/markMissed\('c1'/.test(task), "and no Missed button either");

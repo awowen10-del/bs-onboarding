@@ -3087,6 +3087,31 @@
   </div>
 </div>
 
+<!-- ===== Checked in: a note and a reminder, both optional ===== -->
+<div class="modal-bg" id="ckBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+    <h3 id="ckTitle">Checked in</h3>
+    <p class="note" id="ckSub"></p>
+    <div class="field" id="ck-note-field">
+      <label for="ck-note">Note <span class="lbl-opt">optional, saves to GHL with your name on it</span></label>
+      <textarea id="ck-note" maxlength="5000" placeholder="How are they? Anything we should know next time?"></textarea>
+    </div>
+    <div class="field" id="ck-when-field">
+      <label for="ck-when">Remind me to check back in <span class="lbl-opt">optional</span></label>
+      <select id="ck-when" onchange="ckWhen()"><option value="">None</option><option value="week">In a week</option><option value="date">Pick a date</option></select>
+    </div>
+    <div class="field" id="ck-date-field">
+      <label for="ck-date">Check back in on</label>
+      <input type="date" id="ck-date">
+    </div>
+    <div class="nt-msg" id="ckMsg" role="status"></div>
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="ckClose()">Cancel</button>
+      <button class="btn primary" onclick="ckSave()">Save</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== CSV import modal (one-off DOB backfill) ===== -->
 <div class="modal-bg" id="importBg">
   <div class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
@@ -3355,6 +3380,7 @@ let retention = [];                        // full members
 const FLAGS_ROW_KEY = 'challenge-flags';     // written by the morning job only: who has paid through the memberships link
 const RET_ROW_KEY = 'retention';           // its row in the same `bodysculpt` table
 const RET_CACHE = 'bsj_retention_cache';   // its own offline cache
+const CK_ROW_KEY = 'checkin-reminders';    // { items:{ memberId:{ on, by, at } } }: who to check back in with, when, and who said so
 const TU_ROW_KEY = 'attendance-teamup';    // written every morning by attendance-sync-background (GoTeamUp)
 /* Welcome cards (v312, built on Ash's dashboard site because it holds the Slack and Claude keys).
    Every 5 minutes it finds anyone newly tagged `member start` in GHL, makes a GHL task for Ash and
@@ -4337,7 +4363,7 @@ function watchIdle(){
 
 /* The rows that are only shown here, or changed through editRow. Any that came back are used. */
 const rowStamps = {};
-const smallRows = () => [FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY];
+const smallRows = () => [FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY];
 function applyRows(data){
   const has = k => (data||[]).some(r=>r.key===k);
   (data||[]).forEach(r=>{ rowStamps[r.key] = r.updated_at; });
@@ -4345,6 +4371,8 @@ function applyRows(data){
   if(has(FLAGS_ROW_KEY)) challengeFlags = (flagsRow && flagsRow.value && typeof flagsRow.value==='object') ? flagsRow.value : {};
   const tuRow = (data||[]).find(r=>r.key===TU_ROW_KEY);
   if(has(TU_ROW_KEY)) tuAtt = (tuRow && tuRow.value && typeof tuRow.value==='object') ? tuRow.value : null;
+  const ckRow = (data||[]).find(r=>r.key===CK_ROW_KEY);
+  if(has(CK_ROW_KEY)) ckItems = (ckRow.value && ckRow.value.items) || {};
   const acRow = (data||[]).find(r=>r.key===AC_ROW_KEY);
   if(has(AC_ROW_KEY)) acCards = (acRow && acRow.value && acRow.value.cards && typeof acRow.value.cards==='object') ? acRow.value.cards : {};
   const wcRow = (data||[]).find(r=>r.key===WC_ROW_KEY);
@@ -4378,7 +4406,7 @@ async function bootData(){
   try{
     // pull the roster, the member list and a one-time "seeded" marker in one go
     const { data, error } = await sb.from('bodysculpt').select('key,value,updated_at')
-      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY]);
+      .in('key', [ROW_KEY, RET_ROW_KEY, PB_ROW_KEY, 'seeded', FLAGS_ROW_KEY, TU_ROW_KEY, WC_ROW_KEY, AC_ROW_KEY, CU_BOOK_KEY, CU_BLOCK_KEY, CB_ROW_KEY, NC_ROW_KEY, NM_ROW_KEY, CK_ROW_KEY]);
     if(error) throw error;
     const rosterRow = (data||[]).find(r=>r.key===ROW_KEY);
     const retRow = (data||[]).find(r=>r.key===RET_ROW_KEY);
@@ -4893,6 +4921,7 @@ function retJobs(withHeld){
   // the At Risk ten from GoTeamUp (taRisk leaves out anyone who already has a journey job today)
   const risk = taRisk();
   if(risk) risk.top.forEach(r=>add('risk', r.t, 'risk', r.t.id, 'Check in: no sessions booked', null, { r }));
+  ckDue().forEach(({t,r})=>add('remind', t, 'remind', t.id, 'Check back in', parseDate(r.on), { r }));
   wcLooseCards().forEach(c=>add('welcome', c, 'wc', c.contactId, 'Welcome card', new Date(c.createdAt).setHours(0,0,0,0), { c }));
   acLooseCards().filter(c=>!giftAway(tuMembers().find(t=>String(t.id)===String(c.contactId)))).forEach(c=>add('anniversary', c, 'ac', c.contactId, '1-year anniversary: card and '+acGift(c), parseDate(c.date), { c }));
   const cu = cuTodayRows();
@@ -4974,7 +5003,11 @@ function jobSpec(j){
   if(j.kind==='risk'){ const r = j.r;
     return Object.assign(base, { why:taRiskLine(r),
       open:`openTaProfile(${q(r.t.id)})`, tid:r.t, extra:`<button class="btn sm" onclick="event.stopPropagation();taCopyMsg(${q(r.t.id)},this)">Copy message</button>`,
-      done:done(`taMarkCheckedIn(${q(r.t.id)})`,'Checked in') }); }
+      done:done(`ckOpen(${q(r.t.id)})`,'Checked in') }); }
+  if(j.kind==='remind'){ const n = taSinceCheckin(m, j.r);
+    return Object.assign(base, { who:j.r.by||ANYONE, label:'Check back in with '+ciName(m.name), tid:m, open:`openTaProfile(${q(m.id)})`,
+      why:`${n===null?'':taSessions(n)+' since the last check-in · '}${taBookedWord(m)||'Nothing booked'}`,
+      done:done(`ckOpen(${q(m.id)},'remind')`), alt:{ fn:`ckMove(${q(m.id)})`, label:'Move the date' } }); }
   if(j.kind==='welcome') return Object.assign(base, { act:'card', why:'Joined '+esc(new Date(j.c.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})),
     detail:'They have just joined. Send a welcome card to their house to mark them properly joining the Bodysculpt family.'+wcDetailHtml(j.c), done:done(`wcMarkSent(${q(j.c.contactId)})`) });
   if(j.kind==='anniversary'){ const t = tuMembers().find(x=>String(x.id)===String(j.c.contactId));
@@ -5015,14 +5048,14 @@ function jobRow(j, home, under={}){
   const btn = (b,cls)=> b ? `<button type="button" class="btn sm ${cls}" onclick="event.stopPropagation();${b.fn}">${b.label}</button>` : '';
   const btns = only ? `<button type="button" class="btn sm" onclick="event.stopPropagation();${esc(open)}">Open</button>` : (x.extra||'')+btn(x.done,'mark')+btn(x.alt,'second missed-btn');
   const date = x.date && !home && !heldNow ? `<input type="date" class="await-date" value="${x.person.booked?toDateInput(x.person.booked):''}" aria-label="First session date for ${esc(ciName(x.person.name))}" onclick="event.stopPropagation()" onchange="setBookedDate('${id}', this.value)">` : '';
-  const nm = home || !x.person || x.open ? (open ? rowName(ciName(x.name), open) : `<span class="nm">${esc(ciName(x.name))}</span>`) : (j.tk==='retention'?memberLink:nameLink)(x.person);
+  const nm = home || !x.person || x.open ? (open ? rowName(x.label || ciName(x.name), open) : `<span class="nm">${esc(ciName(x.name))}</span>`) : (j.tk==='retention'?memberLink:nameLink)(x.person);
   const type = ACTS[x.act][0];
   return rowHtml({ act:x.act, tap:open, who:x.who, when:jobWhen(j, under),
     cls:`${j.late>0?' late':''}${x.mile?' milestone':''}${heldCls(x.id,j.key)}${!home && x.detail && cbOpen.has(k)?' open':''}`,
     attrs:` id="${home?'home-':''}act-${id}-${key}" data-kind="${j.kind}"`,
     name:nm+(home?'':x.person?notesBtn(x.person,true):x.tid?taNoteBtn(x.tid):''),
     // the heading already says "Voice notes", so the row doesn't
-    sr:under.type?type:'', why:(under.type?'':`${type} · `)+x.why, detail:home ? '' : x.detail,
+    sr:under.type?type:'', why:(under.type || x.label?'':`${type} · `)+x.why, detail:home ? '' : x.detail,
     btns:date+markBtns(x.id, j.key, btns)+(!home && !x.open && open ? `<button type="button" class="chev" aria-expanded="${cbOpen.has(k)}" aria-label="More about this: ${esc(ciName(x.name))}" onclick="event.stopPropagation();${esc(open)}"></button>` : '') });
 }
 /* From Home: straight to that person's job. The check-in panel opens where you are; anything
@@ -5841,7 +5874,10 @@ function undoHeld(k){
   hideToast(); renderAll();
 }
 /* What each waiting tick does once its time is up. Safe to run twice. */
+const jobsGoing = new Set();                   // one at a time each: the minute's look mustn't start one that's still going
 async function runHeldJob(j){
+  if(jobsGoing.has(j.jid)) return;
+  jobsGoing.add(j.jid);
   try{
     if(j.do==='tick'){
       const list = j.list==='retention' ? retention : members, m = list.find(x=>x.id===j.id);
@@ -5854,12 +5890,19 @@ async function runHeldJob(j){
     }else if(j.do==='card'){
       const v = await editRow(j.row, { cards:{} }, v=>{ v.cards = v.cards||{}; const c = v.cards[j.id]; if(c && !c.sent) c.sent = { by:j.who, at:j.at }; });
       if(j.row===WC_ROW_KEY) wcCards = v.cards; else acCards = v.cards;
-    }else if(j.do==='checkedin'){
+    }else if(j.do==='remind'){
+      await ckWrite(j.id, r=>r && Object.assign({}, r, { on:j.on }));
+      if(taOpen===j.id) openTaProfile(taOpen, true);
+    }else if(j.do==='checkedin' && !j.saved){
       const all = await editRow('member-notes', {}, v=>{ const l = Array.isArray(v[j.id]) ? v[j.id] : []; if(!l.some(n=>n.id===j.jid)) v[j.id] = l.concat({ id:j.jid, type:'attendance', text:j.text, by:j.who, at:j.at }); });
       taNotes = all;
+      if(j.remind!==undefined) await ckWrite(j.id, r=> r && r.at>j.at ? r : j.remind ? { on:j.remind, by:j.who, at:j.at } : null);
+      if(j.note){ j.saved = true; writeHeldJobs(readHeldJobs().map(x=>x.jid===j.jid ? j : x)); }      // from here only the note is left to do
     }
+    if(j.note && !(await ckSendNote(j))){ renderAll(); return; }
     dropHeldJob(j.jid); renderAll();
-  }catch(e){ showToast('Not saved yet. It’ll try again when you’re back online.', null, true); }
+  }catch(e){ showToast(j.saved ? 'The check-in is saved. The note hasn’t reached GHL yet: it’ll try again.' : 'Not saved yet. It’ll try again when you’re back online.', null, true); }
+  finally{ jobsGoing.delete(j.jid); }
 }
 /* Anything left waiting when the page was shut, or when there was no signal. */
 let heldRun = null;
@@ -6511,7 +6554,8 @@ function followUpSnooze(id){
 /* ---------------- Notes: one set per client, kept in GHL ----------------
    GHL is the only home for notes. This shows them and adds to them through the client-notes
    function, which holds the GHL key and checks the team is signed in. Nothing said in a note is
-   saved in the tracker or on the device: only how many there are, to light the icon.
+   saved in the tracker: only how many there are, to light the icon. (A note typed in the Checked in
+   window waits on the device until its Undo time is up and GHL has it, then it's wiped.)
 
    Notes written here before that (m.notes, and the 'member-notes' row) are still shown under
    "Older tracker notes" until they have been copied across. 'notes-moved' says which have. */
@@ -6827,7 +6871,7 @@ function openEdit(id){
   formShow('modalBg');
 }
 /* Add/Edit forms: Escape and a tap outside close them, but ask first if something was changed. */
-const FORMS = { modalBg:()=>closeModal(), retModalBg:()=>closeRetModal(), extBg:()=>closeExt(), fuBg:()=>closeFollowUp() };
+const FORMS = { modalBg:()=>closeModal(), retModalBg:()=>closeRetModal(), extBg:()=>closeExt(), fuBg:()=>closeFollowUp(), ckBg:()=>ckClose() };
 const formWas = {};
 function formNow(id){
   const bg = document.getElementById(id); if(!bg || !bg.querySelectorAll) return '';
@@ -7944,6 +7988,7 @@ function renderRetentionToday(){
   const cards = of('touch','welcome','anniversary').filter(isCard).sort(jobSort), left = cards.filter(j=>!isHeld(jobId(j),j.key)), late = left.filter(j=>j.late>0).length;
   list.innerHTML = jobGroup('Voice notes', of('touch').filter(j=>!isCard(j)).sort(jobSort), false, '', { type:true })
     + jobGroup('Catch-ups', of('catchup','booking'))
+    + jobGroup('Check back in', of('remind').sort(jobSort), false, '', { type:true })
     + (of('risk','alert').length ? `<div id="retRisk">${jobGroup('At risk: check in with them', of('risk','alert'), false, taQuietWeeksHtml(), { type:true })}</div>` : '')
     + jobGroup('Birthdays this week', of('birthday').sort(jobSort), false, '', { type:true })
     + (cards.length ? `<details class="g-fold"${retCardsOpen?' open':''} ontoggle="retCardsOpen=this.open"><summary class="g-h"><span>Cards and gifts to send</span><span class="gcount">${left.length}</span>${late?`<span class="od">${late} overdue</span>`:''}</summary>${cards.map(j=>jobRow(j)).join('')}</details>` : '')
@@ -8172,11 +8217,13 @@ function taInfo(t){
   else if(daysSince===null ? (sinceDays!==null && sinceDays>=TA_QUIET_DAYS) : daysSince>=TA_QUIET_DAYS) status = 'quiet';
   else if(dropping) status = 'dropping';
   else if(avg!==null && avg < TA_LOW) status = 'low';
+  // booked in: their numbers still show, but nobody chases someone who's coming (Ash, 2 Jan 2027)
+  if(['quiet','dropping','low'].includes(status) && taUpcoming(t).length) status = taUpcoming(t).every(x=>taWaiting(t,x)) ? 'waiting' : 'booked';
   return { weeks, done, first, inFirst, weekNo: Math.min(weeks.length, TA_FIRST_WEEKS), lastDay, daysSince,
     recent4, aim, avg, avgFirst, avgRecent, status, thisWeek: n(now) };
 }
 const TA_STATUS = {
-  ok:{cls:'ok',label:'On track'}, new:{cls:'new',label:'Just started'}, quiet:{cls:'quiet',label:'Gone quiet'},
+  ok:{cls:'ok',label:'On track'}, booked:{cls:'ok',label:'Booked in'}, waiting:{cls:'new',label:'Waiting list'}, new:{cls:'new',label:'Just started'}, quiet:{cls:'quiet',label:'Gone quiet'},
   dropping:{cls:'slip',label:'Dropping'}, low:{cls:'slip',label:'Under 2 a week'}, unknown:{cls:'new',label:'Not on GoTeamUp'},
   risk:{cls:'slip',label:'At risk'}, nobook:{cls:'slip',label:'Nothing booked'}, check:{cls:'quiet',label:'Check their membership'}, staff:{cls:'new',label:'Staff'},
   paused:{cls:'paused',label:'Paused'}, left:{cls:'new',label:'Left'}, leaving:{cls:'new',label:'Leaving'}
@@ -8200,7 +8247,7 @@ function renderAttendance(){
     host.innerHTML = `<div class="tbl-scroll"><div class="ta-empty">Attendance comes from GoTeamUp every morning. The first load hasn't happened yet.</div></div>`;
     document.getElementById('taStats').innerHTML=''; if(upd) upd.textContent=''; return;
   }
-  if(upd) upd.textContent = 'From GoTeamUp · updated '+new Date(tuAtt.updated).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+  if(upd) upd.textContent = 'From GoTeamUp · updated '+taTime(tuAtt.updated)+(tuAtt.bookingsAt ? ' · bookings '+taTime(tuAtt.bookingsAt) : '');
   if(!taExtrasLoaded) taLoadExtras();
   const rows = tuMembers().map(t=>({t, i:taInfo(t)})).filter(r=>r.i.status!=='left');
   const first = rows.filter(r=>r.i.inFirst && !r.t.staff), risk = taRisk(), riskMap = taRiskMap();
@@ -8220,7 +8267,7 @@ function renderAttendance(){
   if(taView==='risk'){ host.innerHTML = taRiskHtml(q); return; }
   let list = taView==='first90' ? first : rows;
   if(q) list = list.filter(r=>normName(r.t.name).includes(q));
-  const order = {check:0,quiet:0,dropping:1,risk:1,low:2,nobook:3,new:4,ok:5,paused:6,leaving:7,unknown:8,staff:9}, at = r=>order[riskMap[r.t.id]||r.i.status];
+  const order = {check:0,quiet:0,dropping:1,risk:1,low:2,nobook:3,new:4,waiting:4.4,booked:4.5,ok:5,paused:6,leaving:7,unknown:8,staff:9}, at = r=>order[riskMap[r.t.id]||r.i.status];
   list = list.slice().sort((a,b)=>(at(a)-at(b)) || String(a.t.name).localeCompare(String(b.t.name)));
   if(!list.length){
     host.innerHTML = `<div class="tbl-scroll"><div class="ta-empty">${q?'Nobody matches that name.':taView==='first90'?'Nobody is in their first 90 days right now.':'No members yet.'}</div></div>`;
@@ -8234,11 +8281,11 @@ function renderAttendance(){
       : `<div class="ta-wk">${t.since?new Date(t.since).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–'}</div>`;
     const wks = i.recent4.length ? `<span class="ta-weeks" aria-label="Last ${i.recent4.length} weeks: ${i.recent4.join(', ')}">${i.recent4.map(n=>`<span${n===0?' class="z"':''}>${n}</span>`).join('')}</span>` : '<span class="ta-last">–</span>';
     return `<tr tabindex="0" onclick="openTaProfile('${esc(t.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTaProfile('${esc(t.id)}')}" aria-label="Open ${esc(ciName(t.name))}">
-      <td class="ta-who"><div class="ta-name">${esc(ciName(t.name))}${taNoteBtn(t)}</div><div class="ta-line">${i.inFirst?`Week ${i.weekNo} of ${TA_FIRST_WEEKS} · `:''}${i.avg===null?'':i.avg.toFixed(1)+' a week · '}${lastSeenWord(i.lastDay?i.daysSince:null)}</div><div class="ta-plan">${esc(t.plan||'')}${t.paused?' · on hold':''}</div></td>
+      <td class="ta-who"><div class="ta-name">${esc(ciName(t.name))}${taNoteBtn(t)}${taBookedHtml(t)}</div><div class="ta-line">${i.inFirst?`Week ${i.weekNo} of ${TA_FIRST_WEEKS} · `:''}${i.avg===null?'':i.avg.toFixed(1)+' a week · '}${lastSeenWord(i.lastDay?i.daysSince:null)}</div><div class="ta-plan">${esc(t.plan||'')}${t.paused?' · on hold':''}</div></td>
       <td${isFirst?'':' class="lo"'} data-l="${isFirst||i.inFirst?'Week':'Member since'}">${second}</td><td data-l="${isFirst?'Average a week':'Average, last 8 weeks'}">${taAvgHtml(i)}</td><td data-l="Last 4 weeks">${wks}</td><td data-l="Last session">${taLastHtml(i)}</td><td class="ta-st">${taChip(i, riskMap[t.id])}</td></tr>`;
   }).join('');
   host.innerHTML = `<div class="tbl-scroll"><table class="ta">${head}<tbody>${body}</tbody></table></div>
-    ${taHow(`<p>Counts sessions they <b>attended</b> (PT, BUILD, SWEAT, Capacity): not intros or reviews, and never no-shows or late cancels. <b>2 a week</b> is what we're looking for. <b>Gone quiet</b>: no session in ${TA_QUIET_DAYS} days. <b>Dropping</b>: three weeks each lower than the last, and now under 2. <b>Under 2 a week</b>: averaging less than 1.5. Who to message is on <b>At risk</b>. Tap a name for their weeks.</p>`)}`;
+    ${taHow(`<p>Counts sessions they <b>attended</b> (PT, BUILD, SWEAT, Capacity): not intros or reviews, and never no-shows or late cancels. <b>2 a week</b> is what we're looking for. <b>Gone quiet</b>: no session in ${TA_QUIET_DAYS} days. <b>Dropping</b>: three weeks each lower than the last, and now under 2. <b>Under 2 a week</b>: averaging less than 1.5. Anyone with a session booked in the next ${TA_BOOKED_DAYS} days says <b>Booked in</b> or <b>Waiting list</b> instead. Who to message is on <b>At risk</b>. Tap a name for their weeks.</p>`)}`;
 }
 /* The small print, folded away under the list. */
 const taHow = inside => `<details class="ta-how"${foldOpen.taHow?' open':''} ontoggle="foldOpen.taHow=this.open"><summary>How this is worked out</summary>${inside}</details>`;
@@ -8333,7 +8380,7 @@ function taNotesMount(t){
 }
 
 /* ===== AT RISK =====
-   Members (not staff, paused, leaving or left) with NOTHING booked in the next 7 days, in groups:
+   Members (not staff, paused, leaving or left) with NOTHING booked in the next 14 days, in groups:
      top    who to check in with first, ten at most: gone quiet in their first 90 days, then the
             biggest drop on their own previous 4 weeks
      open   still booking open gym, so less of a worry
@@ -8343,8 +8390,87 @@ function taNotesMount(t){
      fresh  joined in the last 30 days: the onboarding journey looks after them
    No booking is a reason to check in, not proof someone will leave, and the message says so by
    tone. "Checked in" adds an Attendance note, which keeps that person off the ten for 7 days. */
-const TA_RISK_TOP = 10, TA_NEW_DAYS = 30, TA_CHECKIN_QUIET_DAYS = 7, TA_LONG_WEEKS = 8, TA_GONE_DAYS = 365;
-function taUpcoming(t){ const u = tuAtt && tuAtt.upcoming && tuAtt.upcoming[t.tid]; return Array.isArray(u) ? u : []; }
+const TA_RISK_TOP = 10, TA_NEW_DAYS = 30, TA_CHECKIN_QUIET_DAYS = 7, TA_LONG_WEEKS = 8, TA_GONE_DAYS = 365, TA_BOOKED_DAYS = 14;
+const taWaiting = (t,x) => !!(tuAtt && tuAtt.waiting && (tuAtt.waiting[t.tid]||[]).includes(x));
+/* What they're booked on, from this morning on, soonest first. A waiting list place counts until it's been. */
+function taUpcoming(t){
+  const u = t && tuAtt && tuAtt.upcoming && tuAtt.upcoming[t.tid];
+  return Array.isArray(u) ? u.filter(x=>Date.parse(x) >= (taWaiting(t,x) ? Date.now() : today0())).sort((a,b)=>Date.parse(a)-Date.parse(b)) : [];
+}
+const dayWord = ts => dayGap(today0(), new Date(ts).setHours(0,0,0,0))===0 ? 'today' : new Date(ts).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+/* "Booked Tue 5 Jan", or "On the waiting list, Tue 5 Jan" if that's all they have. '' for nothing booked. */
+function taBookedWord(t){
+  const l = taUpcoming(t); if(!l.length) return '';
+  const ahead = l.filter(x=>Date.parse(x)>=Date.now()), firm = ahead.find(x=>!taWaiting(t,x));
+  return firm ? 'Booked '+dayWord(Date.parse(firm)) : ahead[0] ? 'On the waiting list, '+dayWord(Date.parse(ahead[0])) : 'Booked today';
+}
+const taBookedHtml = t => { const w = taBookedWord(t); return w ? ` <small class="ta-last">${w}</small>` : ''; };
+const taTime = at => new Date(at).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+/* GoTeamUp didn't answer, or hasn't been asked for a day: the list is the last good one, and says so. */
+function taStaleHtml(){
+  const at = Date.parse(tuAtt.bookingsAt||tuAtt.updated), failed = Date.parse(tuAtt.bookingsFailed||0) > at;
+  return failed || Date.now()-at > 86400000 ? `<p class="ta-quiet"><b>Bookings might be out of date</b> ${failed?'GoTeamUp didn’t answer at '+taTime(tuAtt.bookingsFailed)+'. ':''}This is the list from ${taTime(at)}.</p>` : '';
+}
+
+/* ===== Checked in: a note, and a reminder to check back in =====
+   The note goes to GHL, signed by the coach. The reminder is a date in its own small row, one a
+   person: until that day they're off the At Risk list, and on it they're a job for whoever set it. */
+let ckItems = {}, ck = null;                 // ck = the window: { id, from:'risk'|'remind', move }
+const ckMember = id => { const t = tuMembers().find(x=>String(x.id)===String(id)); return t && taInfo(t).status!=='left' ? t : null; };      // gone: so has the reminder
+const ckList = () => Object.keys(ckItems).map(id=>({ t:ckMember(id), r:ckItems[id] })).filter(x=>x.t && x.r && x.r.on);
+const ckDue = () => ckList().filter(x=>parseDate(x.r.on)<=today0());
+const ckAhead = () => ckList().filter(x=>parseDate(x.r.on)>today0());
+/* Sessions attended after the day of the last check-in, as of this morning. null if we can't tell. */
+function taSinceCheckin(t, r){
+  if(!tuAtt || !tuAtt.days) return null;
+  const last = Math.max(Date.parse(r.at)||0, ...taNotesFor(t.id).filter(x=>/^Checked in/i.test(x.text||'')).map(x=>Date.parse(x.at)||0));
+  return last ? (tuAtt.days[t.tid]||[]).filter(d=>d>toDateInput(last)).length : null;
+}
+async function ckWrite(id, change){
+  const v = await editRow(CK_ROW_KEY, { items:{} }, v=>{ v.items = v.items||{}; const r = change(v.items[id]); if(r) v.items[id] = r; else delete v.items[id]; });
+  ckItems = v.items;
+}
+function ckShow(t, o){
+  const r = ckItems[t.id], ahead = r && parseDate(r.on)>today0() ? r : null, el = id=>document.getElementById(id);
+  ck = Object.assign({ id:t.id }, o);
+  el('ckTitle').textContent = o.move ? 'Move the reminder' : 'Checked in with '+ciName(t.name);
+  el('ckSub').textContent = o.move ? `When should ${r.by||'we'} check back in with ${ciName(t.name)}?`
+    : ahead ? `${ahead.by||'Somebody'} has a reminder set for ${dayWord(parseDate(ahead.on))}. Leave it, or change it below.` : (taBookedWord(t)||'Nothing booked')+'.';
+  el('ck-note').value = '';
+  el('ck-when').value = o.move || ahead ? 'date' : '';
+  el('ck-date').value = ahead ? ahead.on : '';
+  el('ck-date').min = toDateInput(addDays(today0(),1));
+  el('ck-note-field').classList.toggle('hide', !!o.move); el('ck-when-field').classList.toggle('hide', !!o.move);
+  ckWhen(); formShow('ckBg');
+}
+function ckOpen(id, from){ const t = ckMember(id); if(t && taWho()) ckShow(t, { from:from||'risk' }); }
+function ckMove(id){ const t = ckMember(id); if(t && ckItems[id]) ckShow(t, { move:true }); }
+function ckWhen(){
+  document.getElementById('ck-date-field').classList.toggle('hide', document.getElementById('ck-when').value!=='date');
+  document.getElementById('ckMsg').textContent = '';
+}
+function ckClose(){ document.getElementById('ckBg').classList.remove('show'); document.getElementById('ck-note').value = ''; ck = null; }
+function ckSave(){
+  if(!ck) return;
+  const at = ck, when = document.getElementById('ck-when').value, day = document.getElementById('ck-date').value, note = document.getElementById('ck-note').value.trim();
+  const on = when==='week' ? toDateInput(addDays(today0(),7)) : when==='date' ? day : null;
+  if(when==='date' && !(day && parseDate(day)>today0())){ document.getElementById('ckMsg').textContent = day ? 'Pick a day after today.' : 'Pick a date for the reminder.'; return; }
+  ckClose(); lastTick = Date.now();                       // a second tap on Save mustn't land on the row behind it
+  if(at.move){ const t = ckMember(at.id); if(t) hold('remind', at.id, { word:'Moved', text:`Reminder moved to ${dayWord(parseDate(on))}: ${shortName(t)}`, job:{ do:'remind', id:at.id, on } }); return; }
+  const r = ckItems[at.id];
+  taMarkCheckedIn(at.id, Object.assign({ from:at.from }, note ? { note } : {}, r && r.on===on ? {} : { remind:on }));      // somebody's reminder left as it was stays theirs
+}
+/* The note, once. If the answer was lost last time, look for it before sending it again. False = not ours to send. */
+async function ckSendNote(j){
+  if(j.who!==taWho()) return false;                       // typed by someone else on this device: it waits for them, so the name on it is right
+  const t = tuMembers().find(x=>x.id===j.id) || {}, person = { id:j.id, ghlId:j.id, name:t.name||'', email:t.email||'' };
+  const r = await notesCall({ action:'list', person });
+  if(!r.contact) throw new Error('not found in GHL');
+  let notes = r.notes||[];
+  if(!notes.some(n=>n.text===j.note && Date.parse(n.at)>=Date.parse(j.at)-60000)) notes = (await notesCall({ action:'add', person, contactId:r.contact.id, text:j.note, type:'Attendance' })).notes || notes;
+  noteCounts[j.id] = notes.length;
+  return true;
+}
 function taCheckedInDays(t){
   const n = taNotesFor(t.id).filter(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'')).map(x=>Date.parse(x.at)).sort((a,b)=>b-a)[0];
   return n ? dayGap(new Date(n).setHours(0,0,0,0), today0()) : null;
@@ -8357,12 +8483,12 @@ function taOpenGym(t){
 }
 function taRisk(){
   if(!tuAtt || !tuAtt.upcomingRead) return null;
-  const out = { top: [], rest: [], fresh: [], open: [], long: [], check: [] };
+  const out = { top: [], rest: [], fresh: [], open: [], long: [], check: [] }, ahead = new Set(ckAhead().map(x=>x.t.id));
   tuMembers().forEach(t=>{
     if(!t.tid || t.staff) return;
     const i = taInfo(t);
     if(['paused','leaving','left','unknown'].includes(i.status)) return;
-    if(taUpcoming(t).length) return;
+    if(taUpcoming(t).length || ahead.has(t.id)) return;
     const done = i.done, n = w => tuCount(t.tid, w);
     const last4 = done.slice(-4).reduce((a,w)=>a+n(w),0), prev4 = done.slice(-8,-4).reduce((a,w)=>a+n(w),0);
     const joinedDays = t.since ? dayGap(parseDate(t.since), today0()) : 9999;
@@ -8382,7 +8508,7 @@ function taRisk(){
   const longest = (a,b)=> b.away-a.away;
   out.top.sort((a,b)=> b.quiet90-a.quiet90 || (a.quiet90 ? longest(a,b) : b.drop-a.drop || longest(a,b)));
   // someone with a voice note or card due today is already being looked after: no second message
-  const busy = new Set(out.top.length ? retention.filter(m=>memberJobsToday(m,true).length).map(m=>(tuFor(m)||{}).id) : []), twice = out.top.filter(r=>busy.has(r.t.id));
+  const busy = new Set(out.top.length ? retention.filter(m=>memberJobsToday(m,true).length).map(m=>(tuFor(m)||{}).id).concat(ckDue().map(x=>x.t.id)) : []), twice = out.top.filter(r=>busy.has(r.t.id));
   out.top = out.top.filter(r=>!busy.has(r.t.id));
   out.rest = out.rest.concat(twice, out.top.splice(Math.max(0, TA_RISK_TOP-riskDoneThisWeek()))).sort(longest);
   out.open.sort((a,b)=> b.openGym-a.openGym);
@@ -8438,10 +8564,10 @@ function taQuietWeeksHtml(){
   const mon = new Date(today0()); mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
   const start = new Date(mon); start.setDate(start.getDate()-28);
   const and = l => l.length<2 ? l.join('') : l.slice(0,-1).join(', ')+' and '+l[l.length-1];
-  const past = closuresBetween(start.getTime(), mon.getTime()-1), next = closuresBetween(today0(), addDays(today0(),7));
+  const past = closuresBetween(start.getTime(), mon.getTime()-1), next = closuresBetween(today0(), addDays(today0(),TA_BOOKED_DAYS));
   const say = [];
   if(past.length) say.push(`The last 4 weeks include ${and(past)}, so everyone’s numbers dip a bit.`);
-  if(next.length) say.push(`The next 7 days include ${and(next)}, so fewer people will have booked.`);
+  if(next.length) say.push(`The next ${TA_BOOKED_DAYS} days include ${and(next)}, so fewer people will have booked.`);
   return say.length ? `<p class="ta-quiet"><b>Bear in mind</b> ${esc(say.join(' '))}</p>` : '';
 }
 /* The check-in, in Ash's voice, for a coach to personalise. */
@@ -8458,11 +8584,12 @@ async function taCopyMsg(id, btn){
   try{ await navigator.clipboard.writeText(txt); if(btn){ btn.textContent='Copied ✓'; setTimeout(()=>{btn.textContent='Copy message';},1600); } }
   catch(e){ prompt('Copy this message:', txt); }
 }
-function taMarkCheckedIn(id){
+function taMarkCheckedIn(id, o={}){
   const who = taWho();
   if(!who) return;
-  const t = tuMembers().find(x=>x.id===id)||{};
-  hold('risk', id, { word:'Checked in', text:'Checked in: '+shortName(t), job:{ do:'checkedin', id, text: taOpenGym(t) ? 'Checked in: using open gym' : (((taRisk()||{}).long)||[]).some(r=>r.t.id===id) ? 'Checked in: been away a while' : 'Checked in: no sessions booked' } });
+  const t = tuMembers().find(x=>x.id===id)||{}, more = {};
+  ['note','remind'].forEach(k=>{ if(o[k]!==undefined) more[k] = o[k]; });
+  hold(o.from||'risk', id, { word:'Checked in', text:'Checked in: '+shortName(t), job:Object.assign({ do:'checkedin', id, text: o.from==='remind' ? 'Checked in: from a reminder' : taOpenGym(t) ? 'Checked in: using open gym' : (((taRisk()||{}).long)||[]).some(r=>r.t.id===id) ? 'Checked in: been away a while' : 'Checked in: no sessions booked' }, more) });
 }
 const taSessions = n => n===1 ? '1 session' : n+' sessions';
 /* "28 Sep – 25 Oct" for a run of finished ISO weeks (Monday of the first to Sunday of the last). */
@@ -8475,7 +8602,7 @@ function taSpan(keys){
 const taRiskLine = (r,opts={}) => `${opts.open?`Open gym ${r.openGym===1?'once':r.openGym+' times'} in 2 weeks`:opts.fresh?'Joined '+daysWord(r.joinedDays)+' ago':r.quiet90?'Gone quiet in their first 90 days':taSessions(r.last4)+' in 4 weeks, was '+r.prev4} <span class="job-day">${lastSeenWord(r.i.daysSince)}</span>`;
 function taRiskTable(list, opts){
   if(!list.length) return '';
-  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th${opts.open?'':' class="lo"'}>${opts.open?'Open gym, last 2 weeks':'Booked, next 7 days'}</th>${opts.top?'<th></th>':''}</tr></thead>`;
+  const head = `<thead><tr><th>Member</th><th>Last session</th><th>Last 4 weeks</th><th>4 weeks before</th><th>Change</th><th${opts.open?'':' class="lo"'}>${opts.open?'Open gym, last 2 weeks':'Booked, next 14 days'}</th>${opts.top?'<th></th>':''}</tr></thead>`;
   const body = list.map(r=>{
     const ch = r.drop>0 ? `<span class="ta-avg low">−${r.drop}</span>` : r.drop<0 ? `<span class="ta-avg good">+${-r.drop}</span>` : '<span class="ta-last">same</span>';
     const checked = r.checked!==null && r.checked < TA_CHECKIN_QUIET_DAYS ? `<div class="ta-plan">Checked in ${r.checked===0?'today':r.checked===1?'yesterday':r.checked+' days ago'}</div>` : '';
@@ -8485,8 +8612,8 @@ function taRiskTable(list, opts){
       <td data-l="Last 4 weeks"><span class="ta-avg">${r.last4}</span></td>
       <td data-l="4 weeks before"><span class="ta-last">${r.prev4}</span></td>
       <td data-l="Change">${ch}</td>
-      ${opts.open?`<td data-l="Open gym, last 2 weeks"><span class="ta-avg">${r.openGym}</span></td>`:'<td class="lo" data-l="Booked, next 7 days"><span class="ta-weeks"><span class="z">0</span></span></td>'}
-      ${opts.top?`<td class="ta-st" onclick="event.stopPropagation()"><button type="button" class="btn sm" onclick="taMarkCheckedIn('${esc(r.t.id)}')">Checked in</button> <button type="button" class="btn sm second" onclick="taCopyMsg('${esc(r.t.id)}',this)">Copy message</button></td>`:''}
+      ${opts.open?`<td data-l="Open gym, last 2 weeks"><span class="ta-avg">${r.openGym}</span></td>`:'<td class="lo" data-l="Booked, next 14 days"><span class="ta-weeks"><span class="z">0</span></span></td>'}
+      ${opts.top?`<td class="ta-st" onclick="event.stopPropagation()"><button type="button" class="btn sm" onclick="ckOpen('${esc(r.t.id)}')">Checked in</button> <button type="button" class="btn sm second" onclick="taCopyMsg('${esc(r.t.id)}',this)">Copy message</button></td>`:''}
     </tr>`;
   }).join('');
   return `<div class="tbl-scroll risk-list"><table class="ta">${head}<tbody>${body}</tbody></table></div>`;
@@ -8501,12 +8628,14 @@ function taFold(k, label, note, html, q){
 }
 function taRiskHtml(q){
   const risk = taRisk();
-  if(!risk) return `<div class="tbl-scroll"><div class="ta-empty">Upcoming bookings come in with tomorrow morning's update.</div></div>`;
+  if(!risk) return `<div class="tbl-scroll"><div class="ta-empty">Upcoming bookings come in from GoTeamUp every hour. The first look hasn't worked yet.</div></div>`;
   const f = list => q ? list.filter(r=>normName(r.t.name).includes(q)) : list;
   const top = f(risk.top), open = f(risk.open), rest = f(risk.rest), fresh = f(risk.fresh), long = f(risk.long), check = f(risk.check);
   const sample = top[0] || rest[0];
   const todo = riskJobLeft(), all = taRiskCount(risk);
-  return `<p class="ta-sum"><b>${todo}</b> to check in with, <b>${all}</b> with nothing booked in the next 7 days</p>
+  const ahead = ckAhead().length;
+  return `<p class="ta-sum"><b>${todo}</b> to check in with, <b>${all}</b> with nothing booked in the next ${TA_BOOKED_DAYS} days${ahead?`, <b>${ahead}</b> more with a reminder set`:''}</p>
+    ${taStaleHtml()}
     ${taQuietWeeksHtml()}
     ${secHead('Check in with these', top.length)}<p class="g-note">Gone quiet in their first 90 days, then the biggest drops.</p>
     ${top.length ? taRiskTable(top, {top:true}) : `<div class="ta-empty">${q?'Nobody here matches that name.':todo?'':'Nobody left to check in with this week. 👍'}</div>`}
@@ -8516,7 +8645,7 @@ function taRiskHtml(q){
     ${check.length?taFold('check','Check their membership',`${check.length} · not seen for a year or more`,`<p class="sub" style="margin:0 0 10px">Are they still paying? Tap a name to see their notes, or mark them as left.</p>${taRiskTable(check, {})}`,q):''}
     ${rest.length?taFold('rest','Also no bookings',String(rest.length),taRiskTable(rest, {}),q):''}
     ${fresh.length?taFold('fresh','Joined in the last 30 days',`${fresh.length} · the onboarding journey looks after these`,taRiskTable(fresh, {fresh:true}),q):''}
-    ${taHow(`<p>Members with <b>nothing booked in the next 7 days</b>, not counting staff or anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p><p>“Last 4 weeks” and “4 weeks before” count finished weeks only. Marking someone <b>Checked in</b> adds an Attendance note and takes them off the ten for 7 days.</p>`)}`;
+    ${taHow(`<p>Members with <b>nothing booked in the next ${TA_BOOKED_DAYS} days</b>, not counting staff or anyone paused or leaving. No booking is a reason to check in, not proof someone will leave.</p><p>“Last 4 weeks” and “4 weeks before” count finished weeks only. Marking someone <b>Checked in</b> takes them off the ten for 7 days. Set a reminder and they stay off this list until that day, then it’s a job for whoever set it.</p>`)}`;
 }
 
 let taOpen = null;
@@ -8529,7 +8658,9 @@ function openTaProfile(id, keep){
   let html = `<div class="ta-ph"><div><h3 id="taProfileName">${esc(ciName(t.name))}</h3>
       <div class="meta">${esc(t.plan||'No plan on GoTeamUp')}${t.paused?' · on hold':''} · Member since ${esc(since)}</div></div>
       <button type="button" class="btn sm ghost" onclick="closeTaProfile()">Close</button></div>
-    <div style="margin-top:10px">${taChip(i, taRiskMap()[t.id])}${st.pausedUntil?` <span class="ta-last" style="margin-left:6px">until ${esc(new Date(st.pausedUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div>`;
+    <div style="margin-top:10px">${taChip(i, taRiskMap()[t.id])}${st.pausedUntil?` <span class="ta-last" style="margin-left:6px">until ${esc(new Date(st.pausedUntil).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''} ${taBookedHtml(t)}</div>`;
+  const rem = ckMember(t.id) && ckItems[t.id];
+  if(rem) html += `<div class="ta-actions"><span class="ta-last">${esc(rem.by||'Somebody')} to check back in ${dayWord(parseDate(rem.on))}</span><button type="button" class="btn sm" onclick="ckMove('${esc(t.id)}')">Move the date</button></div>`;
   const card = retention.find(m=>!m.left && tuFor(m)===t);
   const editBtn = card ? `<button type="button" class="btn sm" onclick="openRetEdit('${card.id}')">Edit details</button><button type="button" class="btn sm ghost danger" onclick="removeFromWindow('${card.id}')">Remove</button>` : '';
   if(editBtn && !(taExtrasLoaded && !st.left && !taPanel && !taMenu)) html += `<div class="ta-actions">${editBtn}</div>`;
@@ -9067,7 +9198,7 @@ async function shiftHomeLoad(force){
 let riskReadAt = 0;
 function riskDoneThisWeek(){
   const mon = new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
-  return tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && !/open gym|been away a while/i.test(x.text) && Date.parse(x.at)>=+mon)).length;
+  return tuMembers().filter(t=>taNotesFor(t.id).some(x=>x.type==='attendance' && /^Checked in/i.test(x.text||'') && !/open gym|been away a while|from a reminder/i.test(x.text) && Date.parse(x.at)>=+mon)).length;
 }
 /* How many are left: the ones listed on Today's moves and on the At risk report, so all three agree. */
 function riskJobLeft(){ return retJobs().filter(j=>j.kind==='risk').length; }
@@ -9648,7 +9779,7 @@ function navShow(a){
 }
 const WINDOWS = {                                            // what Back does to each: the forms and notes ask first if something's unsaved
   ciBg:()=>ciClose(), findBg:()=>closeFind(), taProfileBg:()=>closeTaProfile(), cuModalBg:()=>cuClose(), importBg:()=>closeImport(),
-  notesBg:()=>closeNotes(), modalBg:()=>formLeave('modalBg'), extBg:()=>formLeave('extBg'), fuBg:()=>formLeave('fuBg'), retModalBg:()=>formLeave('retModalBg')
+  notesBg:()=>closeNotes(), modalBg:()=>formLeave('modalBg'), extBg:()=>formLeave('extBg'), fuBg:()=>formLeave('fuBg'), ckBg:()=>formLeave('ckBg'), retModalBg:()=>formLeave('retModalBg')
 };
 const winOpen = id => { const e = document.getElementById(id); return !!e && e.classList.contains('show'); };
 function winList(){
@@ -9774,6 +9905,7 @@ if(typeof window!=='undefined' && typeof window.addEventListener==='function'){
 document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')formLeave('modalBg');});
 document.getElementById('extBg').addEventListener('click',e=>{if(e.target.id==='extBg')formLeave('extBg');});
 document.getElementById('fuBg').addEventListener('click',e=>{if(e.target.id==='fuBg')formLeave('fuBg');});
+document.getElementById('ckBg').addEventListener('click',e=>{if(e.target.id==='ckBg')formLeave('ckBg');});
 document.getElementById('importBg').addEventListener('click',e=>{if(e.target.id==='importBg')closeImport();});
 document.getElementById('retModalBg').addEventListener('click',e=>{if(e.target.id==='retModalBg')formLeave('retModalBg');});
 // backdrop-close asks first if a note is half written

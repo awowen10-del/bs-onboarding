@@ -20,6 +20,9 @@
  * Started by attendance-sync-daily.js (schedule in netlify.toml), or by hand:
  *   POST /.netlify/functions/attendance-sync-background  with header x-webhook-secret
  *   body {"full":true} redoes the whole backfill.
+ *   body {"bookings":true} only re-reads who is booked in (bookings-hourly.js, every hour the gym is
+ *   open). About ten calls. If GoTeamUp doesn't answer, the last good list stays and the time it
+ *   failed is kept beside it, so nobody looks unbooked because of a bad connection.
  *
  * ENV: TEAMUP_TOKEN, GHL_TOKEN, GHL_LOCATION_ID, SUPABASE_URL, SUPABASE_SERVICE_KEY, WEBHOOK_SECRET
  */
@@ -32,6 +35,9 @@ const LOCATION = process.env.GHL_LOCATION_ID || 'I88mpb966qBRVCCDbEx5';
 const ROW = 'attendance-teamup';
 const DAY = 86400000;
 const RECHECK_DAYS = 21;
+const BOOKED_DAYS = 14;        // how far ahead a booking keeps someone off the At Risk list
+const DAYS_KEPT = 190;         // which days they attended, for "sessions since the last check-in"
+const REMINDERS = 'checkin-reminders';
 const CHAIN_GAP_DAYS = 45;     // a gap longer than this between memberships means they left and came back
 /* GHL contact id -> TeamUp customer id, for members whose email differs between the two systems.
    Checked by hand on 25 Nov 2026 (same person, different address). Emails are left as they are:
@@ -84,7 +90,7 @@ function memberSince(ms) {
 
 /* Fold ATTENDED sessions into weeks[tid][wk] = count and last[tid] = latest attended day. Anything not
    'attended' is ignored even if it arrives. */
-function foldAttendances(rows, weeks, last, keep) {
+function foldAttendances(rows, weeks, last, keep, days) {
   for (const a of rows) {
     const tid = String(a.customer && a.customer.id != null ? a.customer.id : a.customer);
     if (keep && !keep.has(tid)) continue;
@@ -96,6 +102,7 @@ function foldAttendances(rows, weeks, last, keep) {
     const w = (weeks[tid] = weeks[tid] || {});
     w[wk] = (w[wk] || 0) + 1;
     const d = at.slice(0, 10); if (!last[tid] || d > last[tid]) last[tid] = d;
+    if (days) (days[tid] = days[tid] || []).push(d);
   }
 }
 
@@ -109,6 +116,37 @@ function openGymBy(rows, keep) {
     (out[tid] = out[tid] || []).push(a.event.starts_at);
   }
   return out;
+}
+
+/* Who is booked in from GoTeamUp's rows. GoTeamUp's 'plans_to_attend' is "registered or on the
+   waitlist"; only the registered ones have a place. `upcoming` has both, `waiting` the waiting list
+   ones again, so a screen can say which. Somebody who has already trained today counts for today.
+   {upcoming:{tid:[when]}, waiting:{tid:[when]}}. Pure. */
+function bookingsBy(rows, keep) {
+  const upcoming = {}, waiting = {}, put = (o, tid, at) => { const l = (o[tid] = o[tid] || []); if (!l.includes(at)) l.push(at); };
+  for (const a of rows) {
+    const tid = String(a.customer && a.customer.id != null ? a.customer.id : a.customer), at = a.event && a.event.starts_at;
+    if (!keep.has(tid) || !at) continue;
+    put(upcoming, tid, at);
+    if (a.status === 'not_registered') put(waiting, tid, at);
+  }
+  for (const o of [upcoming, waiting]) for (const l of Object.values(o)) l.sort((a, b) => Date.parse(a) - Date.parse(b));
+  return { upcoming, waiting };
+}
+/* Put a bookings read into the row, or keep the last good one if it failed (got = null). Pure. */
+function withBookings(row, got, at) {
+  if (got) { const out = { ...row, ...got, upcomingRead: true, bookingsAt: at }; delete out.bookingsFailed; return out; }
+  return { ...row, bookingsFailed: at };
+}
+/* Reminders for people who are no longer members go. Returns undefined when there's nothing to drop. Pure. */
+function dropReminders(value, ids) {
+  const items = (value && value.items) || {}, gone = Object.keys(items).filter((id) => !ids.has(id));
+  return ids.size && gone.length ? { ...value, items: Object.fromEntries(Object.entries(items).filter(([id]) => ids.has(id))) } : undefined;
+}
+/* Midnight this morning in Warrington, as a UTC time. */
+function londonMidnight(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now)).map((x) => [x.type, Number(x.value)]));
+  return Math.floor(now / 1000) * 1000 - (p.hour * 3600 + p.minute * 60 + p.second) * 1000;
 }
 
 /* ---------- I/O ---------- */
@@ -170,6 +208,30 @@ async function writeRow(key, value) {
 const ATT_Q = (from, to) => `attendances?status=attended&event_starts_at_gte=${from}T00:00:00Z&event_starts_at_lte=${to}T23:59:59Z`
   + `&expand=event,event.offering_type&fields=customer,status,event.starts_at,event.offering_type.name&page_size=100&sort=event_starts_at`;
 
+/* Everything booked from this morning to two weeks ahead. Today's finished sessions are asked for too:
+   once they're ticked off GoTeamUp stops calling them a booking, but the sessions themselves aren't
+   read until tomorrow morning. Throws if GoTeamUp doesn't answer. */
+async function readBookings(keep, now) {
+  const from = new Date(londonMidnight(now)).toISOString(), q = (status, to) => `attendances?status=${status}&event_starts_at_gte=${from}&event_starts_at_lte=${new Date(to).toISOString()}`
+    + '&expand=event&fields=customer,status,event.starts_at&page_size=100&sort=event_starts_at';
+  return bookingsBy([...await tuAll(q('plans_to_attend', now + BOOKED_DAYS * DAY)), ...await tuAll(q('attended', now))], keep);
+}
+/* The hourly look. Only the bookings change; everything else in the row is left as it is. */
+async function refreshBookings() {
+  const row = await readRow(ROW);
+  if (!row || !Array.isArray(row.members)) return { skipped: 'no attendance yet' };
+  const now = Date.now(), keep = new Set(row.members.map((m) => m.tid).filter(Boolean).map(String));
+  let got = null, error = '';
+  try { got = await readBookings(keep, now); } catch (e) { error = e.message; console.log('BOOKINGS not read: ' + e.message); }
+  await editRow(ROW, (v) => {
+    if (!v || !Array.isArray(v.members)) return undefined;
+    if (got && Date.parse(v.bookingsAt || 0) > now) return undefined;              // the morning run has read them since
+    return withBookings(v, got, new Date(now).toISOString());
+  });
+  console.log(`BOOKINGS: ${got ? Object.keys(got.upcoming).length + ' members booked in' : 'kept the last list'}, ${Math.round((Date.now() - now) / 1000)}s`);
+  return got ? { booked: Object.keys(got.upcoming).length } : { error };
+}
+
 /* Progress and errors go to a small row of their own, because background function logs are hard to reach. */
 async function status(stage, extra) {
   await writeRow(ROW + '-status', Object.assign({ at: new Date().toISOString(), stage }, extra || {})).catch(() => {});
@@ -216,8 +278,9 @@ async function run({ full = false } = {}) {
   await status('matched to TeamUp', { members: members.length, matched: keep.size, memberships: cms.length });
 
   // 3. attendance: whole history the first time (or for anyone whose start is earlier than we hold), else the last three weeks
-  const weeks = (before && before.weeks) || {}, last = (before && before.last) || {};
+  const weeks = (before && before.weeks) || {}, last = (before && before.last) || {}, days = (before && before.days) || {};
   for (const tid of Object.keys(weeks)) if (!keep.has(tid)) { delete weeks[tid]; delete last[tid]; }
+  for (const tid of Object.keys(days)) if (!keep.has(tid)) delete days[tid];
   const earliest = members.map((m) => m.since).filter(Boolean).sort()[0] || ymd(now - 365 * DAY);
   const heldFrom = before && before.heldFrom;
   const recheckFrom = ymd(mondayOf(now - RECHECK_DAYS * DAY));
@@ -225,7 +288,8 @@ async function run({ full = false } = {}) {
   const recheckWeeks = new Set(); for (let t = Date.parse(recheckFrom); t <= now; t += 7 * DAY) recheckWeeks.add(isoWeekKey(t));
   for (const tid of Object.keys(weeks)) for (const wk of recheckWeeks) delete weeks[tid][wk];
   for (const tid of Object.keys(last)) if (last[tid] >= recheckFrom) delete last[tid];
-  foldAttendances(await tuAll(ATT_Q(recheckFrom, ymd(now))), weeks, last, keep);
+  for (const tid of Object.keys(days)) days[tid] = days[tid].filter((d) => d < recheckFrom);
+  foldAttendances(await tuAll(ATT_Q(recheckFrom, ymd(now))), weeks, last, keep, days);
 
   /* Backfill, newest month first, from just before the recheck window (or just before what we
      already hold) back to the earliest start. Newest first so that if time runs out, what we
@@ -237,21 +301,16 @@ async function run({ full = false } = {}) {
     const to = ymd(Date.parse(held) - DAY);
     const m = new Date(to + 'T00:00:00Z'); m.setUTCDate(1);
     const from = ymd(Math.max(m.getTime(), Date.parse(earliest)));
-    foldAttendances(await tuAll(ATT_Q(from, to)), weeks, last, keep);
+    foldAttendances(await tuAll(ATT_Q(from, to)), weeks, last, keep, days);
     held = from;
     await status('backfilling', { heldFrom: held, seconds: Math.round((Date.now() - t0) / 1000) });
   }
-  /* Upcoming bookings, next 7 days (booked or on a waitlist): who has nothing in, for the At Risk list. */
-  const upcoming = {};
-  try {
-    const rows = await tuAll(`attendances?status=plans_to_attend&event_starts_at_gte=${new Date(now).toISOString()}&event_starts_at_lte=${new Date(now + 7 * DAY).toISOString()}`
-      + `&expand=event&fields=customer,event.starts_at&page_size=100&sort=event_starts_at`);
-    for (const a of rows) {
-      const tid = String(a.customer && a.customer.id != null ? a.customer.id : a.customer);
-      if (!keep.has(tid) || !a.event || !a.event.starts_at) continue;
-      (upcoming[tid] = upcoming[tid] || []).push(a.event.starts_at);
-    }
-  } catch (e) { console.log('ATTENDANCE: upcoming bookings not read: ' + e.message); }
+  const daysFrom = ymd(now - DAYS_KEPT * DAY);
+  for (const tid of Object.keys(days)) { days[tid] = days[tid].filter((d) => d >= daysFrom).sort(); if (!days[tid].length) delete days[tid]; }
+  /* Bookings, the next 14 days. null = GoTeamUp didn't answer: the last good list stays. */
+  const bookedAt = new Date().toISOString();
+  let booked = null;
+  try { booked = await readBookings(keep, now); } catch (e) { console.log('ATTENDANCE: upcoming bookings not read: ' + e.message); }
   /* Open gym, last 2 weeks. No coach is there to tick anyone off, so a booking is all there is to go on:
      it isn't counted as a session, but the At Risk list treats them as much less of a worry. */
   let openGym = {};
@@ -262,9 +321,14 @@ async function run({ full = false } = {}) {
   // last attended day for anyone whose last session is before the recheck window: from their weeks we can't tell the day,
   // so keep what we had (cleared above only when inside the window)
   const value = { updated: new Date().toISOString(), heldFrom: held, complete: done, attendedOnly: true,
-    counted: 'attended training sessions only (not intros, reviews, workshops or socials; never no-shows or late cancels)', members, weeks, last,
-    upcoming, upcomingRead: true, openGym };
-  await writeRow(ROW, value);
+    counted: 'attended training sessions only (not intros, reviews, workshops or socials; never no-shows or late cancels)', members, weeks, last, days, openGym };
+  await editRow(ROW, (v) => {
+    const o = v || {}, kept = {};
+    for (const k of ['upcoming', 'waiting', 'upcomingRead', 'bookingsAt', 'bookingsFailed']) if (o[k] !== undefined) kept[k] = o[k];
+    return withBookings({ ...value, ...kept }, booked, bookedAt);
+  });
+  // a reminder to check back in with someone goes when they do
+  await editRow(REMINDERS, (v) => dropReminders(v, new Set(members.map((m) => String(m.id))))).catch((e) => console.log('ATTENDANCE: reminders not tidied: ' + e.message));
   // the Members tab: anyone GHL says has gone gets 'left' (same flag the old Ontraport webhook set)
   let markedLeft = [];
   try {
@@ -289,6 +353,7 @@ exports.handler = async (event) => {
   const h = event.headers || {};
   if (!process.env.WEBHOOK_SECRET || h['x-webhook-secret'] !== process.env.WEBHOOK_SECRET) return { statusCode: 401, body: 'Unauthorized' };
   let body = {}; try { body = JSON.parse(event.body || '{}'); } catch (e) { /* empty */ }
+  if (body.bookings) { try { await refreshBookings(); } catch (e) { console.error('BOOKINGS failed: ' + e.message); } return { statusCode: 202 }; }
   try { await run({ full: !!body.full }); } catch (e) { console.error('ATTENDANCE failed: ' + e.message); await status('failed', { error: String(e.message).slice(0, 500) }); }
   return { statusCode: 202 };
 };
@@ -298,4 +363,5 @@ exports.memberSince = memberSince;
 exports.foldAttendances = foldAttendances;
 exports.isTraining = isTraining;
 exports.openGymBy = openGymBy;
+Object.assign(exports, { bookingsBy, withBookings, dropReminders, londonMidnight, refreshBookings });
 exports.goneFromTracker = goneFromTracker;

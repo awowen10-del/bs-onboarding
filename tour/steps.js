@@ -144,15 +144,15 @@
   { name:'The At Risk report', line:'Every Monday. Finished by the end of Tuesday.', steps:[
     { h:'Attendance: our early warning', p:'People don’t leave overnight. They come a bit less, then a bit less again. We can spot it here.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taStats' },
     { h:'First 90 days', p:'Our newest members, week by week. Two sessions a week is what we’re after.', go:()=>{ ret('ret-attendance'); setTaView('first90'); }, at:'#taTable' },
-    { h:'At risk', p:'The full report: everyone with nothing booked for the next 7 days. The ones to check in with come first, and the same people are on Today’s moves.', go:risk, at:'#taTable .tbl-scroll' },
+    { h:'At risk', p:'The full report: everyone with nothing booked for the next 14 days. The ones to check in with come first, and the same people are on Today’s moves.', go:risk, at:'#taTable .tbl-scroll' },
     { h:'Here’s Ruby, on Today’s moves', p:'She used to come three times a week. She hasn’t been for nearly two weeks, and she’s got nothing booked.', go:riskJobs, at:riskJob('Ruby Risk') },
     { h:'Copy the message', p:'It’s a friendly hello to start you off. Change it so it sounds like you.', go:riskJobs, at:()=>{ const r = riskJob('Ruby Risk')(); return r && r.querySelector('button.btn'); } },
     { k:'flow', h:'Now go to GHL to text or ring her', n:[['ghl','Find Ruby by her name.'],['ghl','Send her a text, or press call and ring her from there.'],['ghl','Write a note about what she said.'],['tracker','Your note shows up on Ruby here, by itself.']] },
     { h:'Here’s that note', p:'The next coach can see you rang, and what she said. Nobody asks her the same thing twice.', go:()=>{ riskJobs(); openNotes('r5'); }, at:'#notesBg .nt-list' },
-    { h:'Then come back and press Checked in', p:'GHL can’t do this bit for you. It takes Ruby off the list for a week and counts towards Monday’s job.', go:riskJobs, at:()=>{ const r = riskJob('Ruby Risk')(); return r && [...r.querySelectorAll('button')].find(b=>/Checked in/.test(b.textContent)); } },
+    { h:'Then come back and press Checked in', p:'A small window opens. Add a note and a reminder if you want them, then Save. Ruby comes off the list for a week.', go:riskJobs, at:()=>{ const r = riskJob('Ruby Risk')(); return r && [...r.querySelectorAll('button')].find(b=>/Checked in/.test(b.textContent)); } },
     { h:'Using open gym?', p:'Less of a worry. They’re still coming in, just not to sessions. Ask how they’re getting on.', go:risk, at:riskRow('Olly Open') },
     { h:'Everyone', p:'The full list, if you want to look someone up.', go:()=>{ ret('ret-attendance'); setTaView('all'); }, at:'.ta-bar' },
-    { k:'quiz', h:'You’ve rung Ruby and written a note in GHL. What’s left to do?', a:'Press Checked in on the tracker, so nobody rings her again.' },
+    { k:'quiz', h:'You’ve rung Ruby and written a note in GHL. What’s left to do?', a:'Press Checked in on the tracker and Save, so nobody rings her again.' },
   ]},
 
   { name:'Catch-ups', line:'When a member wants a proper chat.', steps:[
@@ -193,7 +193,7 @@
 
   { name:'Your shift, start to finish', line:'If you only remember one part, remember this one.', steps:[
     { k:'flow', h:'Every shift', n:[['1','Check the bar says your name.'],['2','Open Home. Do the Overdue ones first.'],['3','Work down Today’s moves.'],['4','Coach. Tick everyone off on GoTeamUp.'],['5','Do the checklist. Go home.']] },
-    { k:'flow', h:'Every Monday', n:[['1','Press the at risk job on Home.'],['2','Text or ring them from GHL.'],['3','Write a note in GHL.'],['4','Press Checked in on the tracker.'],['5','All done by the end of Tuesday.']] },
+    { k:'flow', h:'Every Monday', n:[['1','Press the at risk job on Home.'],['2','Text or ring them from GHL.'],['3','Press Checked in on the tracker.'],['4','Add a note, and a reminder if you need one. Save.'],['5','All done by the end of Tuesday.']] },
     { k:'say', h:'You can’t break it', p:'Nearly everything has an undo. If you’re not sure, ask. We’d much rather you asked.' },
   ]},
   ];

@@ -11,6 +11,11 @@
 [functions."attendance-sync-daily"]
   schedule = "30 6 * * *"
 
+# Who is booked in, for the At Risk list: every hour the gym is open, 05:20 to 20:20 UTC
+# (5:20am to 8:20pm in Warrington in winter, 6:20am to 9:20pm in summer). About ten GoTeamUp calls, well clear of the 06:30 run
+[functions."bookings-hourly"]
+  schedule = "20 5-20 * * *"
+
 # Check-in briefs (sessions, Trainerize, coaches' shift notes, a message to send): every morning at 06:50 UTC
 [functions."checkin-brief-daily"]
   schedule = "50 6 * * *"
